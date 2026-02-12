@@ -8,12 +8,12 @@ import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { Plus, Trash2, GripVertical, ArrowRight } from 'lucide-react';
 import { PageCategory } from '@/types/project';
-import { cn } from '@/lib/utils';
+import { ChoiceConditionsEditor } from '@/components/ChoiceConditionsEditor';
 
 export function PageEditor() {
   const {
     currentProject, selectedPageId, updatePage, deletePage,
-    addChoice, updateChoice, deleteChoice, addPage, selectPage,
+    addChoice, updateChoice, deleteChoice, addPage,
   } = useProjectStore();
 
   if (!currentProject || !selectedPageId) return null;
@@ -35,12 +35,9 @@ export function PageEditor() {
       <div className="flex items-center justify-between">
         <span className="font-mono text-xs text-muted-foreground">Página #{page.number}</span>
         <Button
-          variant="ghost"
-          size="sm"
+          variant="ghost" size="sm"
           className="text-destructive hover:text-destructive h-7 text-xs"
-          onClick={() => {
-            deletePage(page.id);
-          }}
+          onClick={() => deletePage(page.id)}
         >
           <Trash2 className="h-3 w-3 mr-1" /> Eliminar
         </Button>
@@ -79,9 +76,7 @@ export function PageEditor() {
             value={page.category}
             onValueChange={v => updatePage(page.id, { category: v as PageCategory })}
           >
-            <SelectTrigger className="h-8 text-xs">
-              <SelectValue />
-            </SelectTrigger>
+            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="normal">Normal</SelectItem>
               <SelectItem value="ending">Final</SelectItem>
@@ -107,9 +102,7 @@ export function PageEditor() {
         <div className="flex items-center justify-between">
           <Label className="text-xs font-semibold">Decisiones</Label>
           <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 text-xs gap-1"
+            variant="ghost" size="sm" className="h-7 text-xs gap-1"
             onClick={() => addChoice(page.id)}
             disabled={page.isEnding}
           >
@@ -149,19 +142,18 @@ export function PageEditor() {
                     </SelectContent>
                   </Select>
                   <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 shrink-0"
+                    variant="ghost" size="icon" className="h-7 w-7 shrink-0"
                     title="Crear nueva página y enlazar"
                     onClick={() => handleCreateAndLink(choice.id)}
                   >
                     <Plus className="h-3 w-3" />
                   </Button>
                 </div>
+                {/* Conditions & Effects */}
+                <ChoiceConditionsEditor pageId={page.id} choice={choice} />
               </div>
               <Button
-                variant="ghost"
-                size="icon"
+                variant="ghost" size="icon"
                 className="h-6 w-6 text-destructive hover:text-destructive shrink-0"
                 onClick={() => deleteChoice(page.id, choice.id)}
               >
