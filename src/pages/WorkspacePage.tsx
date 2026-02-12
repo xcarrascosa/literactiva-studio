@@ -2,7 +2,8 @@ import { useProjectStore } from '@/stores/ProjectProvider';
 import { useState, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Save, Undo2, Redo2, Eye, Download, ArrowLeft, Map, List, BookOpen,
+  Save, Eye, Download, ArrowLeft, Map, List, BookOpen,
+  Package, Variable,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,10 +12,12 @@ import { MapView } from '@/components/MapView';
 import { PageEditor } from '@/components/PageEditor';
 import { PageList } from '@/components/PageList';
 import { PreviewPanel } from '@/components/PreviewPanel';
+import { ItemsPanel } from '@/components/ItemsPanel';
+import { VariablesPanel } from '@/components/VariablesPanel';
 import { exportToHTML } from '@/lib/exportHTML';
 import { cn } from '@/lib/utils';
 
-type Tab = 'map' | 'pages' | 'preview';
+type Tab = 'map' | 'pages' | 'preview' | 'items' | 'variables';
 
 export default function WorkspacePage() {
   const { currentProject, closeProject, updateProjectTitle, saveNow, selectedPageId } = useProjectStore();
@@ -26,16 +29,7 @@ export default function WorkspacePage() {
     if (currentProject) setTitleValue(currentProject.title);
   }, [currentProject?.title]);
 
-  // When a page is selected from map, switch context
-  useEffect(() => {
-    if (selectedPageId && activeTab === 'map') {
-      // Stay on map, editor opens in panel
-    }
-  }, [selectedPageId]);
-
-  const handleSave = useCallback(() => {
-    saveNow();
-  }, [saveNow]);
+  const handleSave = useCallback(() => { saveNow(); }, [saveNow]);
 
   const handleExportHTML = useCallback(() => {
     if (!currentProject) return;
@@ -43,10 +37,8 @@ export default function WorkspacePage() {
     const blob = new Blob([html], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
-    a.download = `${currentProject.title.replace(/\s+/g, '_')}.html`;
-    a.click();
-    URL.revokeObjectURL(url);
+    a.href = url; a.download = `${currentProject.title.replace(/\s+/g, '_')}.html`;
+    a.click(); URL.revokeObjectURL(url);
   }, [currentProject]);
 
   const handleExportJSON = useCallback(() => {
@@ -55,18 +47,13 @@ export default function WorkspacePage() {
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
-    a.download = `${currentProject.title.replace(/\s+/g, '_')}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    a.href = url; a.download = `${currentProject.title.replace(/\s+/g, '_')}.json`;
+    a.click(); URL.revokeObjectURL(url);
   }, [currentProject]);
 
-  // Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey) {
-        if (e.key === 's') { e.preventDefault(); handleSave(); }
-      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); handleSave(); }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
@@ -77,6 +64,8 @@ export default function WorkspacePage() {
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'map', label: 'Mapa', icon: <Map className="h-4 w-4" /> },
     { id: 'pages', label: 'Páginas', icon: <List className="h-4 w-4" /> },
+    { id: 'items', label: 'Items', icon: <Package className="h-4 w-4" /> },
+    { id: 'variables', label: 'Variables', icon: <Variable className="h-4 w-4" /> },
     { id: 'preview', label: 'Vista previa', icon: <Eye className="h-4 w-4" /> },
   ];
 
@@ -106,9 +95,7 @@ export default function WorkspacePage() {
           </button>
         )}
         <span className="text-xs text-muted-foreground ml-1">{currentProject.genre}</span>
-
         <div className="flex-1" />
-
         <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={handleSave}>
           <Save className="h-3 w-3" /> Guardar
         </Button>
@@ -139,7 +126,7 @@ export default function WorkspacePage() {
         ))}
         <div className="flex-1" />
         <span className="text-xs text-muted-foreground">
-          {currentProject.pages.length} página{currentProject.pages.length !== 1 ? 's' : ''}
+          {currentProject.pages.length} pág. · {currentProject.items.length} items · {currentProject.variables.length} vars
         </span>
       </div>
 
@@ -174,6 +161,16 @@ export default function WorkspacePage() {
               )}
             </div>
           </>
+        )}
+        {activeTab === 'items' && (
+          <div className="flex-1 overflow-y-auto max-w-2xl mx-auto">
+            <ItemsPanel />
+          </div>
+        )}
+        {activeTab === 'variables' && (
+          <div className="flex-1 overflow-y-auto max-w-2xl mx-auto">
+            <VariablesPanel />
+          </div>
         )}
         {activeTab === 'preview' && (
           <div className="flex-1 overflow-y-auto">
