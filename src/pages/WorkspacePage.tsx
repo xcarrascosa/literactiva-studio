@@ -3,7 +3,8 @@ import { useState, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   Save, Eye, Download, ArrowLeft, Map, List, BookOpen,
-  Package, Variable, Image as ImageIcon,
+  Package, Variable, Image as ImageIcon, CheckCircle, Clock,
+  FileText, FileArchive,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,10 +16,17 @@ import { PreviewPanel } from '@/components/PreviewPanel';
 import { ItemsPanel } from '@/components/ItemsPanel';
 import { VariablesPanel } from '@/components/VariablesPanel';
 import { CoverEditor } from '@/components/CoverEditor';
+import { ValidationPanel } from '@/components/ValidationPanel';
+import { VersionHistoryPanel } from '@/components/VersionHistoryPanel';
 import { exportToHTML } from '@/lib/exportHTML';
+import { exportToPDF } from '@/lib/exportPDF';
+import { exportToEPub } from '@/lib/exportEPub';
 import { cn } from '@/lib/utils';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
-type Tab = 'map' | 'pages' | 'cover' | 'items' | 'variables' | 'preview';
+type Tab = 'map' | 'pages' | 'cover' | 'items' | 'variables' | 'preview' | 'validation' | 'history';
 
 export default function WorkspacePage() {
   const { currentProject, closeProject, updateProjectTitle, saveNow, selectedPageId } = useProjectStore();
@@ -52,6 +60,16 @@ export default function WorkspacePage() {
     a.click(); URL.revokeObjectURL(url);
   }, [currentProject]);
 
+  const handleExportPDF = useCallback(() => {
+    if (!currentProject) return;
+    exportToPDF(currentProject);
+  }, [currentProject]);
+
+  const handleExportEPub = useCallback(async () => {
+    if (!currentProject) return;
+    await exportToEPub(currentProject);
+  }, [currentProject]);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); handleSave(); }
@@ -69,6 +87,8 @@ export default function WorkspacePage() {
     { id: 'items', label: 'Items', icon: <Package className="h-4 w-4" /> },
     { id: 'variables', label: 'Variables', icon: <Variable className="h-4 w-4" /> },
     { id: 'preview', label: 'Vista previa', icon: <Eye className="h-4 w-4" /> },
+    { id: 'validation', label: 'Validación', icon: <CheckCircle className="h-4 w-4" /> },
+    { id: 'history', label: 'Historial', icon: <Clock className="h-4 w-4" /> },
   ];
 
   return (
@@ -102,22 +122,37 @@ export default function WorkspacePage() {
           <Save className="h-3 w-3" /> Guardar
         </Button>
         <Separator orientation="vertical" className="h-5" />
-        <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={handleExportHTML}>
-          <Download className="h-3 w-3" /> HTML
-        </Button>
-        <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={handleExportJSON}>
-          <Download className="h-3 w-3" /> JSON
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1">
+              <Download className="h-3 w-3" /> Exportar
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={handleExportHTML} className="text-xs gap-2">
+              <FileText className="h-3 w-3" /> HTML (Web interactiva)
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleExportPDF} className="text-xs gap-2">
+              <FileText className="h-3 w-3" /> PDF (A5)
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleExportEPub} className="text-xs gap-2">
+              <FileArchive className="h-3 w-3" /> ePub
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleExportJSON} className="text-xs gap-2">
+              <FileText className="h-3 w-3" /> JSON (Backup)
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </header>
 
       {/* Tab Bar */}
-      <div className="h-10 border-b border-border flex items-center px-3 gap-1 shrink-0">
+      <div className="h-10 border-b border-border flex items-center px-3 gap-1 shrink-0 overflow-x-auto">
         {tabs.map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all",
+              "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all whitespace-nowrap",
               activeTab === tab.id
                 ? "bg-primary/10 text-primary"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -127,7 +162,7 @@ export default function WorkspacePage() {
           </button>
         ))}
         <div className="flex-1" />
-        <span className="text-xs text-muted-foreground">
+        <span className="text-xs text-muted-foreground whitespace-nowrap">
           {currentProject.pages.length} pág. · {currentProject.items.length} items · {currentProject.variables.length} vars
         </span>
       </div>
@@ -182,6 +217,16 @@ export default function WorkspacePage() {
         {activeTab === 'preview' && (
           <div className="flex-1 overflow-y-auto">
             <PreviewPanel />
+          </div>
+        )}
+        {activeTab === 'validation' && (
+          <div className="flex-1 overflow-y-auto">
+            <ValidationPanel />
+          </div>
+        )}
+        {activeTab === 'history' && (
+          <div className="flex-1 overflow-y-auto">
+            <VersionHistoryPanel />
           </div>
         )}
       </div>
