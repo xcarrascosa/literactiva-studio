@@ -5,7 +5,8 @@ import {
   createDefaultPage, createDefaultProject,
 } from '@/types/project';
 
-const STORAGE_KEY = 'librojuego-projects';
+const STORAGE_KEY = 'literactiva-projects';
+const OLD_STORAGE_KEY = 'librojuego-projects';
 
 interface ProjectStore {
   projects: Project[];
@@ -21,6 +22,7 @@ interface ProjectStore {
   exportProjectJSON: () => string | null;
 
   updateProjectTitle: (title: string) => void;
+  updateCurrent: (updater: (p: Project) => Project) => void;
 
   selectPage: (id: string | null) => void;
   addPage: (x?: number, y?: number) => BookPage;
@@ -69,7 +71,15 @@ function saveToStorage(projects: Project[]) {
 
 function loadFromStorage(): Project[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    let raw = localStorage.getItem(STORAGE_KEY);
+    // Migrate from old key
+    if (!raw) {
+      raw = localStorage.getItem(OLD_STORAGE_KEY);
+      if (raw) {
+        localStorage.setItem(STORAGE_KEY, raw);
+        localStorage.removeItem(OLD_STORAGE_KEY);
+      }
+    }
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Project[];
     // Migration: ensure items/variables arrays exist
@@ -324,7 +334,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     <ProjectContext.Provider value={{
       projects, currentProject, selectedPageId,
       loadProjects, createProject, openProject, closeProject, deleteProject,
-      importProject, exportProjectJSON, updateProjectTitle,
+      importProject, exportProjectJSON, updateProjectTitle, updateCurrent,
       selectPage, addPage, updatePage, deletePage,
       addChoice, updateChoice, deleteChoice,
       addCondition, removeCondition, addEffect, removeEffect,

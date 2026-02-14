@@ -3,7 +3,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   Save, Eye, Download, ArrowLeft, Map, List, BookOpen,
-  Package, Variable,
+  Package, Variable, Image as ImageIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,10 +14,11 @@ import { PageList } from '@/components/PageList';
 import { PreviewPanel } from '@/components/PreviewPanel';
 import { ItemsPanel } from '@/components/ItemsPanel';
 import { VariablesPanel } from '@/components/VariablesPanel';
+import { CoverEditor } from '@/components/CoverEditor';
 import { exportToHTML } from '@/lib/exportHTML';
 import { cn } from '@/lib/utils';
 
-type Tab = 'map' | 'pages' | 'preview' | 'items' | 'variables';
+type Tab = 'map' | 'pages' | 'cover' | 'items' | 'variables' | 'preview';
 
 export default function WorkspacePage() {
   const { currentProject, closeProject, updateProjectTitle, saveNow, selectedPageId } = useProjectStore();
@@ -64,6 +65,7 @@ export default function WorkspacePage() {
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'map', label: 'Mapa', icon: <Map className="h-4 w-4" /> },
     { id: 'pages', label: 'Páginas', icon: <List className="h-4 w-4" /> },
+    { id: 'cover', label: 'Portada', icon: <ImageIcon className="h-4 w-4" /> },
     { id: 'items', label: 'Items', icon: <Package className="h-4 w-4" /> },
     { id: 'variables', label: 'Variables', icon: <Variable className="h-4 w-4" /> },
     { id: 'preview', label: 'Vista previa', icon: <Eye className="h-4 w-4" /> },
@@ -161,6 +163,11 @@ export default function WorkspacePage() {
               )}
             </div>
           </>
+        )}
+        {activeTab === 'cover' && (
+          <div className="flex-1 overflow-auto">
+            <CoverEditor />
+          </div>
         )}
         {activeTab === 'items' && (
           <div className="flex-1 overflow-y-auto max-w-2xl mx-auto">

@@ -161,15 +161,34 @@ export function ChoiceConditionsEditor({ pageId, choice }: Props) {
                     {variables.map(v => <SelectItem key={v.id} value={v.id}>{v.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
-                <Select value={condOp} onValueChange={v => setCondOp(v as ConditionOperator)}>
-                  <SelectTrigger className="h-6 text-[10px] w-14"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {['==', '!=', '>', '<', '>=', '<='].map(op => (
-                      <SelectItem key={op} value={op}>{opLabels[op]}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Input value={condValue} onChange={e => setCondValue(e.target.value)} className="h-6 text-[10px] w-16" placeholder="valor" />
+                {(() => {
+                  const selectedVar = variables.find(v => v.id === condVarId);
+                  const isBool = selectedVar?.type === 'boolean';
+                  const opsForType = isBool ? ['==', '!='] : ['==', '!=', '>', '<', '>=', '<='];
+                  return (
+                    <>
+                      <Select value={condOp} onValueChange={v => setCondOp(v as ConditionOperator)}>
+                        <SelectTrigger className="h-6 text-[10px] w-14"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {opsForType.map(op => (
+                            <SelectItem key={op} value={op}>{opLabels[op]}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {isBool ? (
+                        <Select value={condValue} onValueChange={setCondValue}>
+                          <SelectTrigger className="h-6 text-[10px] w-20"><SelectValue placeholder="valor" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="true">true</SelectItem>
+                            <SelectItem value="false">false</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Input value={condValue} onChange={e => setCondValue(e.target.value)} className="h-6 text-[10px] w-16" placeholder="valor" />
+                      )}
+                    </>
+                  );
+                })()}
               </>
             )}
           </div>
@@ -208,15 +227,33 @@ export function ChoiceConditionsEditor({ pageId, choice }: Props) {
                     {variables.map(v => <SelectItem key={v.id} value={v.id}>{v.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
-                <Select value={effOp} onValueChange={v => setEffOp(v as any)}>
-                  <SelectTrigger className="h-6 text-[10px] w-14"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="set">= (fijar)</SelectItem>
-                    <SelectItem value="add">+ (sumar)</SelectItem>
-                    <SelectItem value="subtract">− (restar)</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Input value={effValue} onChange={e => setEffValue(e.target.value)} className="h-6 text-[10px] w-16" placeholder="valor" />
+                {(() => {
+                  const selectedVar = variables.find(v => v.id === effVarId);
+                  const isBool = selectedVar?.type === 'boolean';
+                  return (
+                    <>
+                      <Select value={effOp} onValueChange={v => setEffOp(v as any)}>
+                        <SelectTrigger className="h-6 text-[10px] w-14"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="set">= (fijar)</SelectItem>
+                          {!isBool && <SelectItem value="add">+ (sumar)</SelectItem>}
+                          {!isBool && <SelectItem value="subtract">− (restar)</SelectItem>}
+                        </SelectContent>
+                      </Select>
+                      {isBool ? (
+                        <Select value={effValue} onValueChange={setEffValue}>
+                          <SelectTrigger className="h-6 text-[10px] w-20"><SelectValue placeholder="valor" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="true">true</SelectItem>
+                            <SelectItem value="false">false</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Input value={effValue} onChange={e => setEffValue(e.target.value)} className="h-6 text-[10px] w-16" placeholder="valor" />
+                      )}
+                    </>
+                  );
+                })()}
               </>
             )}
           </div>

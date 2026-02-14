@@ -139,9 +139,10 @@ export function PreviewPanel() {
           {activePage.title && (
             <h2 className="text-xl font-bold font-narrative mb-4">{activePage.title}</h2>
           )}
-          <div className="font-narrative leading-relaxed text-foreground/90 whitespace-pre-wrap mb-8">
-            {activePage.content || <span className="text-muted-foreground italic">(sin contenido)</span>}
-          </div>
+          <div
+            className="font-narrative leading-relaxed text-foreground/90 mb-8 prose prose-invert prose-sm max-w-none"
+            dangerouslySetInnerHTML={{ __html: activePage.content || '<p class="text-muted-foreground italic">(sin contenido)</p>' }}
+          />
 
           {activePage.isEnding ? (
             <div className="text-center py-6">
