@@ -26,7 +26,7 @@ export function exportToHTML(project: Project): string {
       <div class="page-number">Página ${page.number}</div>
       ${page.title ? `<h2>${page.title}</h2>` : ''}
       ${page.image ? `<img src="${page.image.url}" class="page-image img-${page.image.position}" />` : ''}
-      <div class="content">${page.content.replace(/\n/g, '<br/>')}</div>
+      <div class="content">${page.content}</div>
       ${choicesHTML}
     </div>`;
   }).join('\n');

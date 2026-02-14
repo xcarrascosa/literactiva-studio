@@ -2,19 +2,22 @@ import { useProjectStore } from '@/stores/ProjectProvider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Trash2, GripVertical, ArrowRight } from 'lucide-react';
+import { Plus, Trash2, GripVertical, ArrowRight, ImageIcon, X } from 'lucide-react';
 import { PageCategory } from '@/types/project';
 import { ChoiceConditionsEditor } from '@/components/ChoiceConditionsEditor';
+import { RichTextEditor } from '@/components/RichTextEditor';
+import { useState } from 'react';
 
 export function PageEditor() {
   const {
     currentProject, selectedPageId, updatePage, deletePage,
     addChoice, updateChoice, deleteChoice, addPage,
   } = useProjectStore();
+  const [showImageForm, setShowImageForm] = useState(false);
+  const [imageUrl, setImageUrl] = useState('');
 
   if (!currentProject || !selectedPageId) return null;
 
@@ -22,11 +25,30 @@ export function PageEditor() {
   if (!page) return null;
 
   const otherPages = currentProject.pages.filter(p => p.id !== page.id);
-  const wordCount = page.content.trim().split(/\s+/).filter(Boolean).length;
 
   const handleCreateAndLink = (choiceId: string) => {
     const newPage = addPage(page.position.x + 300, page.position.y + 200);
     updateChoice(page.id, choiceId, { targetPageId: newPage.id });
+  };
+
+  const handleAddImage = () => {
+    if (imageUrl.trim()) {
+      updatePage(page.id, { image: { url: imageUrl.trim(), position: 'top' } });
+      setImageUrl('');
+      setShowImageForm(false);
+    }
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      updatePage(page.id, { image: { url: ev.target?.result as string, position: 'top' } });
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+    setShowImageForm(false);
   };
 
   return (
@@ -54,16 +76,60 @@ export function PageEditor() {
         />
       </div>
 
-      {/* Content */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between">
-          <Label className="text-xs">Contenido</Label>
-          <span className="text-[10px] text-muted-foreground">{wordCount} palabras</span>
+      {/* Page Image */}
+      {page.image && (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <Label className="text-xs">Imagen</Label>
+            <Button variant="ghost" size="sm" className="h-6 text-xs text-destructive" onClick={() => updatePage(page.id, { image: null })}>
+              <X className="h-3 w-3 mr-1" /> Quitar
+            </Button>
+          </div>
+          <div className="rounded-lg overflow-hidden border border-border">
+            <img src={page.image.url} alt="" className="w-full max-h-40 object-cover" />
+          </div>
+          <Select
+            value={page.image.position}
+            onValueChange={v => updatePage(page.id, { image: { ...page.image!, position: v as any } })}
+          >
+            <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="top">Arriba</SelectItem>
+              <SelectItem value="center">Centro</SelectItem>
+              <SelectItem value="bottom">Abajo</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-        <Textarea
-          value={page.content}
-          onChange={e => updatePage(page.id, { content: e.target.value })}
-          className="min-h-[180px] text-sm font-narrative leading-relaxed resize-y"
+      )}
+
+      {!page.image && !showImageForm && (
+        <Button variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={() => setShowImageForm(true)}>
+          <ImageIcon className="h-3 w-3" /> Añadir imagen
+        </Button>
+      )}
+
+      {showImageForm && !page.image && (
+        <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-2">
+          <div className="flex gap-2">
+            <Input value={imageUrl} onChange={e => setImageUrl(e.target.value)} placeholder="URL de la imagen" className="h-7 text-xs flex-1" />
+            <Button size="sm" className="h-7 text-xs" onClick={handleAddImage} disabled={!imageUrl.trim()}>Añadir</Button>
+          </div>
+          <div className="flex gap-2">
+            <label className="cursor-pointer text-xs text-primary hover:underline flex items-center gap-1">
+              <ImageIcon className="h-3 w-3" /> Subir archivo
+              <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+            </label>
+            <Button variant="ghost" size="sm" className="h-6 text-xs ml-auto" onClick={() => setShowImageForm(false)}>Cancelar</Button>
+          </div>
+        </div>
+      )}
+
+      {/* Rich Text Content */}
+      <div className="space-y-1.5">
+        <Label className="text-xs">Contenido</Label>
+        <RichTextEditor
+          content={page.content}
+          onChange={html => updatePage(page.id, { content: html })}
           placeholder="Escribe el contenido de esta página..."
         />
       </div>
@@ -149,7 +215,6 @@ export function PageEditor() {
                     <Plus className="h-3 w-3" />
                   </Button>
                 </div>
-                {/* Conditions & Effects */}
                 <ChoiceConditionsEditor pageId={page.id} choice={choice} />
               </div>
               <Button
