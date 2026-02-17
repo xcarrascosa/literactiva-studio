@@ -115,6 +115,7 @@ export interface Project {
   description: string;
   genre: Genre;
   cover: CoverConfig;
+  credits: string; // HTML content for credits page
   pages: BookPage[];
   items: GameItem[];
   variables: GameVariable[];
@@ -152,6 +153,7 @@ export function createDefaultProject(title: string, author: string, description:
       authorText: author,
       textPosition: { x: 50, y: 50 },
     },
+    credits: '',
     pages: [firstPage],
     items: [],
     variables: [],

@@ -4,12 +4,10 @@ export function exportToHTML(project: Project): string {
   const pages = project.pages;
   const { items, variables } = project;
 
-  // Build items data
   const itemsJSON = JSON.stringify(items.map(i => ({ id: i.id, name: i.name, icon: i.icon, description: i.description, category: i.category })));
   const varsJSON = JSON.stringify(variables.map(v => ({ id: v.id, name: v.name, key: v.key, type: v.type, defaultValue: v.defaultValue })));
 
   const pagesHTML = pages.map(page => {
-    // Build choices with data attributes for conditions/effects
     const choicesHTML = page.choices.length > 0
       ? `<div class="choices">${page.choices.map(c => {
           if (!c.targetPageId) return `<div class="choice disabled">${c.text || '(sin destino)'}</div>`;
@@ -35,6 +33,36 @@ export function exportToHTML(project: Project): string {
   const hasItems = items.length > 0;
   const hasVars = variables.length > 0;
   const hasGameSystem = hasItems || hasVars;
+  const hasCredits = !!project.credits;
+
+  // Cover HTML with image
+  const coverStyle = project.cover.backgroundImage
+    ? `background-image: url(${project.cover.backgroundImage}); background-size: cover; background-position: center; min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;`
+    : `text-align: center; padding: 4rem 2rem; border-bottom: 1px solid #2a2d3a; margin-bottom: 2rem;`;
+
+  let coverTextHTML = '';
+  if (project.cover.showTextOverlay && (project.cover.titleText || project.cover.subtitleText || project.cover.authorText)) {
+    const pos = project.cover.textPosition || { x: 50, y: 50 };
+    coverTextHTML = `<div style="position:absolute; left:${pos.x}%; top:${pos.y}%; transform:translate(-50%,-50%); background:rgba(0,0,0,0.9); padding:1.5rem 2rem; font-family:Helvetica,Arial,sans-serif; text-align:center;">
+      ${project.cover.titleText ? `<h1 style="color:white; font-size:2rem; margin-bottom:0.3rem;">${project.cover.titleText}</h1>` : ''}
+      ${project.cover.subtitleText ? `<p style="color:#ddd; font-style:italic; font-size:0.9rem;">${project.cover.subtitleText}</p>` : ''}
+      ${project.cover.authorText ? `<p style="color:#bbb; font-size:0.85rem; margin-top:0.5rem;">${project.cover.authorText}</p>` : ''}
+    </div>`;
+  } else if (!project.cover.backgroundImage) {
+    coverTextHTML = `<h1 style="font-size:2.5rem; margin-bottom:0.5rem; color:#a78bfa;">${project.title}</h1>
+      <p class="subtitle">${project.description}</p>
+      <p class="author">por ${project.author}</p>`;
+  }
+
+  // Credits page (clickable)
+  const creditsPageHTML = hasCredits ? `
+    <div id="credits-page" class="page" style="display:none;">
+      <h2 style="color:#a78bfa; margin-bottom:1rem;">Créditos</h2>
+      <div class="content">${project.credits}</div>
+      <div style="margin-top:2rem; text-align:center;">
+        <a class="choice" href="#" onclick="hideCredits(event)">Continuar</a>
+      </div>
+    </div>` : '';
 
   return `<!DOCTYPE html>
 <html lang="es">
@@ -49,10 +77,7 @@ export function exportToHTML(project: Project): string {
     min-height: 100vh; display: flex; justify-content: center; padding: 2rem;
   }
   .book { max-width: 700px; width: 100%; position: relative; }
-  .cover { text-align: center; padding: 4rem 2rem; border-bottom: 1px solid #2a2d3a; margin-bottom: 2rem; }
-  .cover h1 { font-size: 2.5rem; margin-bottom: 0.5rem; color: #a78bfa; }
-  .cover .subtitle { font-style: italic; color: #9ca3af; margin-bottom: 1rem; }
-  .cover .author { color: #6b7280; }
+  .cover { position: relative; border-bottom: 1px solid #2a2d3a; margin-bottom: 2rem; }
   .page { padding: 2rem 0; }
   .page-number { color: #6b7280; font-size: 0.85rem; margin-bottom: 0.5rem; }
   .page h2 { font-size: 1.5rem; margin-bottom: 1rem; color: #c4b5fd; }
@@ -74,8 +99,6 @@ export function exportToHTML(project: Project): string {
     background: #a78bfa; color: #0f1117; border-radius: 8px; cursor: pointer;
     text-decoration: none; font-weight: bold; font-style: normal; font-size: 0.9rem;
   }
-
-  /* Inventory & Stats Panel */
   .game-panel {
     position: fixed; top: 1rem; right: 1rem; width: 280px;
     background: #161825; border: 1px solid #2a2d3a; border-radius: 12px;
@@ -87,16 +110,13 @@ export function exportToHTML(project: Project): string {
   .game-panel h3 { color: #a78bfa; font-size: 0.85rem; margin-bottom: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
   .game-panel .section { margin-bottom: 1rem; }
   .game-panel .section-title { color: #9ca3af; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
-  
   .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0; border-bottom: 1px solid #1e1f2e; }
   .stat-name { color: #d1d5db; font-size: 0.8rem; }
   .stat-value { color: #a78bfa; font-size: 0.8rem; font-weight: 600; font-family: monospace; }
-
   .inv-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem; background: #1e1f2e; border-radius: 6px; margin-bottom: 0.3rem; }
   .inv-item .icon { font-size: 1.1rem; }
   .inv-item .name { color: #d1d5db; font-size: 0.8rem; }
   .inv-empty { color: #4b5563; font-style: italic; font-size: 0.75rem; }
-
   .panel-toggle {
     position: fixed; top: 1rem; right: 1rem; z-index: 101;
     background: #a78bfa; color: #0f1117; border: none; padding: 0.5rem 0.75rem;
@@ -104,7 +124,6 @@ export function exportToHTML(project: Project): string {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
   .panel-toggle:hover { background: #8b5cf6; }
-
   .effect-toast {
     position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
     background: #1e1f2e; border: 1px solid #a78bfa; color: #e2e4ea;
@@ -113,7 +132,7 @@ export function exportToHTML(project: Project): string {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
   .effect-toast.show { opacity: 1; }
-
+  .cover-buttons { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 2rem; align-items: center; }
   @media (max-width: 900px) {
     .game-panel { width: 240px; top: auto; bottom: 1rem; right: 1rem; max-height: 50vh; }
     .panel-toggle { top: auto; bottom: 1rem; }
@@ -122,13 +141,14 @@ export function exportToHTML(project: Project): string {
 </head>
 <body>
 <div class="book">
-  <div class="cover" id="cover">
-    <h1>${project.title}</h1>
-    <p class="subtitle">${project.description}</p>
-    <p class="author">por ${project.author}</p>
-    <br/>
-    <a class="choice" href="#" onclick="startGame(event)">Comenzar la aventura</a>
+  <div class="cover" id="cover" style="${coverStyle}">
+    ${coverTextHTML}
+    <div class="cover-buttons">
+      ${hasCredits ? `<a class="choice" href="#" onclick="showCredits(event)">Créditos</a>` : ''}
+      <a class="choice" href="#" onclick="startGame(event)">Comenzar la aventura</a>
+    </div>
   </div>
+  ${creditsPageHTML}
   ${pagesHTML}
 </div>
 
@@ -148,10 +168,9 @@ ${hasGameSystem ? `
 <div class="effect-toast" id="effectToast"></div>
 
 <script>
-  // Game state
   const ITEMS_DEF = ${itemsJSON};
   const VARS_DEF = ${varsJSON};
-  let inventory = []; // array of item IDs
+  let inventory = [];
   let gameVars = {};
   let currentPageId = null;
   let panelOpen = false;
@@ -159,15 +178,27 @@ ${hasGameSystem ? `
   function initGameState() {
     inventory = [];
     gameVars = {};
-    VARS_DEF.forEach(v => {
-      gameVars[v.id] = v.defaultValue;
-    });
+    VARS_DEF.forEach(v => { gameVars[v.id] = v.defaultValue; });
+  }
+
+  function showCredits(e) {
+    e.preventDefault();
+    document.getElementById('cover').style.display = 'none';
+    document.getElementById('credits-page').style.display = 'block';
+  }
+
+  function hideCredits(e) {
+    e.preventDefault();
+    document.getElementById('credits-page').style.display = 'none';
+    document.getElementById('cover').style.display = '';
   }
 
   function startGame(e) {
     e.preventDefault();
     initGameState();
     document.getElementById('cover').style.display = 'none';
+    var cp = document.getElementById('credits-page');
+    if (cp) cp.style.display = 'none';
     ${hasGameSystem ? "document.getElementById('panelToggle').style.display = 'block';" : ''}
     showPage('${firstPageId}');
   }
@@ -181,15 +212,14 @@ ${hasGameSystem ? `
 
   function showPage(id) {
     document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
-    const target = document.getElementById('page-' + id);
+    var target = document.getElementById('page-' + id);
     if (target) {
       target.style.display = 'block';
       window.scrollTo(0, 0);
       currentPageId = id;
-      // Evaluate conditions on choices
       target.querySelectorAll('.choice[data-conditions]').forEach(el => {
-        const conds = JSON.parse(el.getAttribute('data-conditions'));
-        const visible = evaluateConditions(conds);
+        var conds = JSON.parse(el.getAttribute('data-conditions'));
+        var visible = evaluateConditions(conds);
         el.classList.toggle('hidden-choice', !visible);
       });
       updatePanel();
@@ -198,12 +228,10 @@ ${hasGameSystem ? `
 
   function evaluateConditions(conditions) {
     return conditions.every(cond => {
-      if (cond.type === 'hasItem') {
-        return inventory.includes(cond.itemId);
-      }
+      if (cond.type === 'hasItem') return inventory.includes(cond.itemId);
       if (cond.type === 'variable') {
-        const val = gameVars[cond.variableId];
-        const target = cond.value;
+        var val = gameVars[cond.variableId];
+        var target = cond.value;
         switch (cond.operator) {
           case '==': return val == target;
           case '!=': return val != target;
@@ -218,25 +246,25 @@ ${hasGameSystem ? `
   }
 
   function applyEffects(effects) {
-    const messages = [];
+    var messages = [];
     effects.forEach(eff => {
       if (eff.type === 'giveItem') {
         if (!inventory.includes(eff.itemId)) {
           inventory.push(eff.itemId);
-          const item = ITEMS_DEF.find(i => i.id === eff.itemId);
+          var item = ITEMS_DEF.find(i => i.id === eff.itemId);
           if (item) messages.push(item.icon + ' Obtienes: ' + item.name);
         }
       }
       if (eff.type === 'removeItem') {
-        const idx = inventory.indexOf(eff.itemId);
+        var idx = inventory.indexOf(eff.itemId);
         if (idx >= 0) {
           inventory.splice(idx, 1);
-          const item = ITEMS_DEF.find(i => i.id === eff.itemId);
+          var item = ITEMS_DEF.find(i => i.id === eff.itemId);
           if (item) messages.push('❌ Pierdes: ' + item.name);
         }
       }
       if (eff.type === 'modifyVariable') {
-        const v = VARS_DEF.find(vr => vr.id === eff.variableId);
+        var v = VARS_DEF.find(vr => vr.id === eff.variableId);
         if (v) {
           if (eff.operation === 'set') gameVars[eff.variableId] = eff.value;
           else if (eff.operation === 'add') gameVars[eff.variableId] = Number(gameVars[eff.variableId] || 0) + Number(eff.value);
@@ -250,14 +278,14 @@ ${hasGameSystem ? `
 
   function handleChoice(el, e) {
     e.preventDefault();
-    const target = el.getAttribute('data-target');
-    const effects = el.getAttribute('data-effects');
+    var target = el.getAttribute('data-target');
+    var effects = el.getAttribute('data-effects');
     if (effects) applyEffects(JSON.parse(effects));
     if (target) showPage(target);
   }
 
   function showToast(msg) {
-    const toast = document.getElementById('effectToast');
+    var toast = document.getElementById('effectToast');
     toast.textContent = msg;
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 3000);
@@ -265,26 +293,23 @@ ${hasGameSystem ? `
 
   function togglePanel() {
     panelOpen = !panelOpen;
-    const panel = document.getElementById('gamePanel');
-    panel.classList.toggle('visible', panelOpen);
+    document.getElementById('gamePanel').classList.toggle('visible', panelOpen);
   }
 
   function updatePanel() {
-    // Stats
-    const statsEl = document.getElementById('statsContainer');
+    var statsEl = document.getElementById('statsContainer');
     if (statsEl) {
       statsEl.innerHTML = VARS_DEF.map(v =>
         '<div class="stat-row"><span class="stat-name">' + v.name + '</span><span class="stat-value">' + gameVars[v.id] + '</span></div>'
       ).join('');
     }
-    // Inventory
-    const invEl = document.getElementById('invContainer');
+    var invEl = document.getElementById('invContainer');
     if (invEl) {
       if (inventory.length === 0) {
         invEl.innerHTML = '<p class="inv-empty">Sin objetos</p>';
       } else {
         invEl.innerHTML = inventory.map(id => {
-          const item = ITEMS_DEF.find(i => i.id === id);
+          var item = ITEMS_DEF.find(i => i.id === id);
           if (!item) return '';
           return '<div class="inv-item"><span class="icon">' + item.icon + '</span><span class="name">' + item.name + '</span></div>';
         }).join('');
@@ -293,34 +318,34 @@ ${hasGameSystem ? `
   }
 
   function saveGame() {
-    const state = { currentPageId, inventory, gameVars };
+    var state = { currentPageId, inventory, gameVars };
     localStorage.setItem('${project.id}-save', JSON.stringify(state));
     showToast('💾 Partida guardada');
   }
 
   function loadGame() {
-    const raw = localStorage.getItem('${project.id}-save');
+    var raw = localStorage.getItem('${project.id}-save');
     if (!raw) { showToast('No hay partida guardada'); return; }
-    const state = JSON.parse(raw);
+    var state = JSON.parse(raw);
     inventory = state.inventory || [];
     gameVars = state.gameVars || {};
     document.getElementById('cover').style.display = 'none';
+    var cp = document.getElementById('credits-page');
+    if (cp) cp.style.display = 'none';
     ${hasGameSystem ? "document.getElementById('panelToggle').style.display = 'block';" : ''}
     showPage(state.currentPageId);
     showToast('📂 Partida cargada');
   }
 
-  // Auto-load
-  const hasSave = localStorage.getItem('${project.id}-save');
+  var hasSave = localStorage.getItem('${project.id}-save');
   if (hasSave) {
-    // Show resume option on cover
-    const cover = document.getElementById('cover');
-    const resumeBtn = document.createElement('a');
+    var cover = document.getElementById('cover');
+    var resumeBtn = document.createElement('a');
     resumeBtn.className = 'choice';
     resumeBtn.href = '#';
     resumeBtn.textContent = '📂 Continuar partida guardada';
     resumeBtn.onclick = function(e) { e.preventDefault(); loadGame(); };
-    cover.appendChild(resumeBtn);
+    cover.querySelector('.cover-buttons').appendChild(resumeBtn);
   }
 </script>
 </body>
