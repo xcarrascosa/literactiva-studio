@@ -5,10 +5,8 @@ import { Project } from '@/types/project';
 export async function exportToEPub(project: Project) {
   const zip = new JSZip();
 
-  // mimetype (must be first, uncompressed)
   zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
 
-  // META-INF
   zip.file('META-INF/container.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
   <rootfiles>
@@ -18,17 +16,21 @@ export async function exportToEPub(project: Project) {
 
   const sortedPages = [...project.pages].sort((a, b) => a.number - b.number);
   const uuid = project.id;
+  const hasCredits = !!project.credits;
 
-  // content.opf
+  // Manifest & spine items for pages
   const manifestItems = sortedPages.map((_, i) =>
     `    <item id="page${i}" href="page${i}.xhtml" media-type="application/xhtml+xml"/>`
   ).join('\n');
-
   const spineItems = sortedPages.map((_, i) =>
     `    <itemref idref="page${i}"/>`
   ).join('\n');
 
-  const hasCharSheet = project.items.length > 0 || project.variables.length > 0;
+  // Cover image in manifest if available
+  const hasCoverImage = !!project.cover.backgroundImage;
+  const coverImageManifest = hasCoverImage
+    ? '    <item id="cover-image" href="cover-image.jpg" media-type="image/jpeg" properties="cover-image"/>\n'
+    : '';
 
   zip.file('OEBPS/content.opf', `<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" unique-identifier="bookid" version="3.0">
@@ -44,17 +46,148 @@ export async function exportToEPub(project: Project) {
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
     <item id="style" href="style.css" media-type="text/css"/>
     <item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>
-${hasCharSheet ? '    <item id="charsheet" href="charsheet.xhtml" media-type="application/xhtml+xml"/>\n' : ''}${manifestItems}
+${coverImageManifest}${hasCredits ? '    <item id="credits" href="credits.xhtml" media-type="application/xhtml+xml"/>\n' : ''}${manifestItems}
+    <item id="index" href="index.xhtml" media-type="application/xhtml+xml"/>
   </manifest>
   <spine>
     <itemref idref="cover"/>
-${hasCharSheet ? '    <itemref idref="charsheet"/>\n' : ''}${spineItems}
+${hasCredits ? '    <itemref idref="credits"/>\n' : ''}${spineItems}
+    <itemref idref="index"/>
   </spine>
 </package>`);
 
-  // nav.xhtml (Table of Contents)
-  const tocEntries = sortedPages.map((p, i) =>
-    `      <li><a href="page${i}.xhtml">Pág. ${p.number}: ${escXML(p.title)}</a></li>`
+  // Style
+  zip.file('OEBPS/style.css', `body { font-family: Georgia, serif; color: #222; line-height: 1.8; margin: 1em; }
+h1 { font-size: 1.8em; color: #4c1d95; margin-bottom: 0.3em; }
+h2 { font-size: 1.4em; color: #5b21b6; margin-bottom: 0.3em; }
+.page-num { color: #888; font-size: 0.8em; }
+.choices { margin-top: 1.5em; }
+.choice { display: block; margin: 0.5em 0; padding: 0.5em; border: 1px solid #d1d5db; border-radius: 4px; color: #5b21b6; text-decoration: none; }
+.ending { text-align: center; font-style: italic; color: #5b21b6; font-size: 1.2em; margin-top: 2em; }
+.subtitle { font-style: italic; color: #666; }
+.author { color: #888; }
+.drop-cap::first-letter { font-size: 3em; float: left; line-height: 0.8; margin-right: 0.1em; color: #4c1d95; font-weight: bold; }
+.cover-overlay { background: rgba(0,0,0,0.9); color: white; padding: 1em 1.5em; display: inline-block; font-family: Helvetica, Arial, sans-serif; }
+.cover-overlay h1 { color: white; }
+.cover-overlay .subtitle { color: #ddd; }
+.cover-overlay .author { color: #bbb; }
+.index-entry { margin: 0.3em 0; }
+.index-h2 { margin-left: 1.5em; }
+`);
+
+  // Cover page
+  let coverBody = '';
+  if (hasCoverImage) {
+    coverBody += '<div style="text-align:center;"><img src="cover-image.jpg" alt="Cover" style="max-width:100%;max-height:90vh;"/></div>\n';
+  }
+  if (project.cover.showTextOverlay && (project.cover.titleText || project.cover.subtitleText || project.cover.authorText)) {
+    coverBody += '<div class="cover-overlay" style="text-align:center;margin-top:1em;">\n';
+    if (project.cover.titleText) coverBody += `  <h1>${escXML(project.cover.titleText)}</h1>\n`;
+    if (project.cover.subtitleText) coverBody += `  <p class="subtitle">${escXML(project.cover.subtitleText)}</p>\n`;
+    if (project.cover.authorText) coverBody += `  <p class="author">${escXML(project.cover.authorText)}</p>\n`;
+    coverBody += '</div>\n';
+  }
+  if (!coverBody) {
+    coverBody = `<div style="text-align:center;padding-top:30%;"><h1>${escXML(project.title)}</h1><p class="author">por ${escXML(project.author || 'Anónimo')}</p></div>`;
+  }
+
+  zip.file('OEBPS/cover.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>${escXML(project.title)}</title><link rel="stylesheet" href="style.css"/></head>
+<body>${coverBody}</body>
+</html>`);
+
+  // Save cover image if base64
+  if (hasCoverImage && project.cover.backgroundImage!.startsWith('data:')) {
+    const base64 = project.cover.backgroundImage!.split(',')[1];
+    zip.file('OEBPS/cover-image.jpg', base64, { base64: true });
+  }
+
+  // Credits page
+  if (hasCredits) {
+    const creditsContent = sanitizeForXHTML(project.credits);
+    zip.file('OEBPS/credits.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>Créditos</title><link rel="stylesheet" href="style.css"/></head>
+<body>
+<h1>Créditos</h1>
+${creditsContent}
+</body>
+</html>`);
+  }
+
+  // Collect index entries (H1/H2 only)
+  const indexEntries: { level: number; text: string; pageIdx: number; pageNum: number }[] = [];
+
+  // Pages
+  sortedPages.forEach((page, i) => {
+    let html = `<p class="page-num">Página ${page.number}</p>\n`;
+
+    if (page.title) {
+      html += `<h2>${escXML(page.title)}</h2>\n`;
+      indexEntries.push({ level: 1, text: page.title, pageIdx: i, pageNum: page.number });
+    }
+
+    // Extract H1/H2 from content for index
+    const headingRegex = /<h([12])[^>]*>(.*?)<\/h\1>/gi;
+    let match;
+    const contentStr = page.content || '';
+    while ((match = headingRegex.exec(contentStr)) !== null) {
+      const div = document.createElement('div');
+      div.innerHTML = match[2];
+      const plainText = div.textContent || '';
+      indexEntries.push({ level: parseInt(match[1]), text: plainText, pageIdx: i, pageNum: page.number });
+    }
+
+    // Content with drop cap class
+    const content = sanitizeForXHTML(page.content);
+    if (content) html += `<div class="drop-cap">${content}</div>\n`;
+
+    if (page.isEnding) {
+      html += '<p class="ending">— FIN —</p>\n';
+    } else if (page.choices.length > 0) {
+      html += '<div class="choices">\n';
+      page.choices.forEach(choice => {
+        const targetPage = project.pages.find(p => p.id === choice.targetPageId);
+        const targetIdx = targetPage ? sortedPages.findIndex(sp => sp.id === targetPage.id) : -1;
+
+        if (targetIdx >= 0) {
+          html += `<a class="choice" href="page${targetIdx}.xhtml">➤ ${escXML(choice.text || '...')} → Pág. ${targetPage!.number}</a>\n`;
+        } else {
+          html += `<span class="choice">➤ ${escXML(choice.text || '...')} → ???</span>\n`;
+        }
+      });
+      html += '</div>\n';
+    }
+
+    zip.file(`OEBPS/page${i}.xhtml`, `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>Pág. ${page.number} - ${escXML(page.title)}</title><link rel="stylesheet" href="style.css"/></head>
+<body>${html}</body>
+</html>`);
+  });
+
+  // Index page at the end
+  let indexHTML = '<h1>Índice</h1>\n<div>\n';
+  indexEntries.forEach(entry => {
+    const cls = entry.level === 2 ? ' class="index-entry index-h2"' : ' class="index-entry"';
+    indexHTML += `<p${cls}><a href="page${entry.pageIdx}.xhtml">${escXML(entry.text)}</a> — Pág. ${entry.pageNum}</p>\n`;
+  });
+  indexHTML += '</div>\n';
+
+  zip.file('OEBPS/index.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>Índice</title><link rel="stylesheet" href="style.css"/></head>
+<body>${indexHTML}</body>
+</html>`);
+
+  // Nav (TOC for readers) - also only H1/H2
+  const tocEntries = indexEntries.map(entry =>
+    `      <li><a href="page${entry.pageIdx}.xhtml">${escXML(entry.text)}</a></li>`
   ).join('\n');
 
   zip.file('OEBPS/nav.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
@@ -71,134 +204,6 @@ ${tocEntries}
 </body>
 </html>`);
 
-  // style.css
-  zip.file('OEBPS/style.css', `body { font-family: Georgia, serif; color: #222; line-height: 1.8; margin: 1em; }
-h1 { font-size: 1.8em; color: #4c1d95; margin-bottom: 0.3em; }
-h2 { font-size: 1.4em; color: #5b21b6; margin-bottom: 0.3em; }
-.page-num { color: #888; font-size: 0.8em; }
-.choices { margin-top: 1.5em; }
-.choice { display: block; margin: 0.5em 0; padding: 0.5em; border: 1px solid #d1d5db; border-radius: 4px; color: #5b21b6; text-decoration: none; }
-.ending { text-align: center; font-style: italic; color: #5b21b6; font-size: 1.2em; margin-top: 2em; }
-.condition-note { color: #888; font-size: 0.8em; font-style: italic; margin-bottom: 0.3em; }
-.effect-note { color: #059669; font-size: 0.8em; font-style: italic; }
-.char-sheet { border: 1px solid #d1d5db; padding: 1em; border-radius: 8px; margin: 1em 0; }
-.char-sheet h3 { color: #5b21b6; margin-bottom: 0.5em; }
-.char-item { margin: 0.3em 0; }
-.subtitle { font-style: italic; color: #666; }
-.author { color: #888; }
-`);
-
-  // Cover
-  zip.file('OEBPS/cover.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head><title>${escXML(project.title)}</title><link rel="stylesheet" href="style.css"/></head>
-<body style="text-align:center; padding-top:30%;">
-  <h1>${escXML(project.title)}</h1>
-  ${project.description ? `<p class="subtitle">${escXML(project.description)}</p>` : ''}
-  <p class="author">por ${escXML(project.author || 'Anónimo')}</p>
-</body>
-</html>`);
-
-  // Character sheet
-  if (hasCharSheet) {
-    let sheetContent = '<h2>Hoja de Personaje</h2>\n<p class="subtitle">Usa esta página para apuntar tus estadísticas e inventario.</p>\n';
-
-    if (project.variables.length > 0) {
-      sheetContent += '<div class="char-sheet"><h3>Estadísticas</h3>\n';
-      project.variables.forEach(v => {
-        sheetContent += `<p class="char-item"><strong>${escXML(v.name)}:</strong> ______ (inicial: ${escXML(String(v.defaultValue))})</p>\n`;
-      });
-      sheetContent += '</div>\n';
-    }
-
-    if (project.items.length > 0) {
-      sheetContent += '<div class="char-sheet"><h3>Inventario</h3>\n<p class="subtitle">Marca los objetos que obtengas:</p>\n';
-      project.items.forEach(item => {
-        sheetContent += `<p class="char-item">☐ <strong>${escXML(item.name)}</strong> — ${escXML(item.description || '')}</p>\n`;
-      });
-      sheetContent += '</div>\n';
-    }
-
-    zip.file('OEBPS/charsheet.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head><title>Hoja de Personaje</title><link rel="stylesheet" href="style.css"/></head>
-<body>${sheetContent}</body>
-</html>`);
-  }
-
-  // Pages
-  sortedPages.forEach((page, i) => {
-    let html = `<p class="page-num">Página ${page.number}</p>\n`;
-
-    if (page.title) html += `<h2>${escXML(page.title)}</h2>\n`;
-
-    // Content - sanitize for XHTML
-    const content = sanitizeForXHTML(page.content);
-    if (content) html += `<div>${content}</div>\n`;
-
-    if (page.isEnding) {
-      html += '<p class="ending">— FIN —</p>\n';
-    } else if (page.choices.length > 0) {
-      html += '<div class="choices">\n';
-      page.choices.forEach(choice => {
-        const targetPage = project.pages.find(p => p.id === choice.targetPageId);
-        const targetIdx = targetPage ? sortedPages.findIndex(sp => sp.id === targetPage.id) : -1;
-
-        // Conditions
-        if (choice.conditions.length > 0) {
-          const condTexts = choice.conditions.map(c => {
-            if (c.type === 'hasItem') {
-              const item = project.items.find(it => it.id === c.itemId);
-              return `Requiere: ${item?.name || '?'}`;
-            }
-            if (c.type === 'variable') {
-              const v = project.variables.find(vr => vr.id === c.variableId);
-              return `Si ${v?.name || '?'} ${c.operator} ${c.value}`;
-            }
-            return '';
-          });
-          html += `<p class="condition-note">[${condTexts.join(', ')}]</p>\n`;
-        }
-
-        if (targetIdx >= 0) {
-          html += `<a class="choice" href="page${targetIdx}.xhtml">➤ ${escXML(choice.text || '...')} → Pág. ${targetPage!.number}</a>\n`;
-        } else {
-          html += `<span class="choice">➤ ${escXML(choice.text || '...')} → ???</span>\n`;
-        }
-
-        // Effects
-        if (choice.effects.length > 0) {
-          const effTexts = choice.effects.map(e => {
-            if (e.type === 'giveItem') {
-              const item = project.items.find(it => it.id === e.itemId);
-              return `Obtienes: ${item?.name || '?'}`;
-            }
-            if (e.type === 'removeItem') {
-              const item = project.items.find(it => it.id === e.itemId);
-              return `Pierdes: ${item?.name || '?'}`;
-            }
-            if (e.type === 'modifyVariable') {
-              const v = project.variables.find(vr => vr.id === e.variableId);
-              return `${v?.name || '?'} ${e.operation} ${e.value}`;
-            }
-            return '';
-          });
-          html += `<p class="effect-note">(${effTexts.join(', ')})</p>\n`;
-        }
-      });
-      html += '</div>\n';
-    }
-
-    zip.file(`OEBPS/page${i}.xhtml`, `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head><title>Pág. ${page.number} - ${escXML(page.title)}</title><link rel="stylesheet" href="style.css"/></head>
-<body>${html}</body>
-</html>`);
-  });
-
   const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/epub+zip' });
   saveAs(blob, `${project.title.replace(/\s+/g, '_')}.epub`);
 }
@@ -209,7 +214,6 @@ function escXML(str: string): string {
 
 function sanitizeForXHTML(html: string): string {
   if (!html) return '';
-  // Close void elements, basic cleanup for XHTML compliance
   return html
     .replace(/<br\s*>/gi, '<br/>')
     .replace(/<hr\s*>/gi, '<hr/>')

@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import {
   Save, Eye, Download, ArrowLeft, Map, List, BookOpen,
   Package, Variable, Image as ImageIcon, CheckCircle, Clock,
-  FileText, FileArchive,
+  FileText, FileArchive, ScrollText,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,7 @@ import { PreviewPanel } from '@/components/PreviewPanel';
 import { ItemsPanel } from '@/components/ItemsPanel';
 import { VariablesPanel } from '@/components/VariablesPanel';
 import { CoverEditor } from '@/components/CoverEditor';
+import { CreditsEditor } from '@/components/CreditsEditor';
 import { ValidationPanel } from '@/components/ValidationPanel';
 import { VersionHistoryPanel } from '@/components/VersionHistoryPanel';
 import { exportToHTML } from '@/lib/exportHTML';
@@ -26,7 +27,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-type Tab = 'map' | 'pages' | 'cover' | 'items' | 'variables' | 'preview' | 'validation' | 'history';
+type Tab = 'map' | 'pages' | 'cover' | 'credits' | 'items' | 'variables' | 'preview' | 'validation' | 'history';
 
 export default function WorkspacePage() {
   const { currentProject, closeProject, updateProjectTitle, saveNow, selectedPageId } = useProjectStore();
@@ -84,6 +85,7 @@ export default function WorkspacePage() {
     { id: 'map', label: 'Mapa', icon: <Map className="h-4 w-4" /> },
     { id: 'pages', label: 'Páginas', icon: <List className="h-4 w-4" /> },
     { id: 'cover', label: 'Portada', icon: <ImageIcon className="h-4 w-4" /> },
+    { id: 'credits', label: 'Créditos', icon: <ScrollText className="h-4 w-4" /> },
     { id: 'items', label: 'Items', icon: <Package className="h-4 w-4" /> },
     { id: 'variables', label: 'Variables', icon: <Variable className="h-4 w-4" /> },
     { id: 'preview', label: 'Vista previa', icon: <Eye className="h-4 w-4" /> },
@@ -202,6 +204,11 @@ export default function WorkspacePage() {
         {activeTab === 'cover' && (
           <div className="flex-1 overflow-auto">
             <CoverEditor />
+          </div>
+        )}
+        {activeTab === 'credits' && (
+          <div className="flex-1 overflow-auto">
+            <CreditsEditor />
           </div>
         )}
         {activeTab === 'items' && (

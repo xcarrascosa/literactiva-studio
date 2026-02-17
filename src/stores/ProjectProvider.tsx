@@ -87,6 +87,7 @@ function loadFromStorage(): Project[] {
       ...p,
       items: p.items || [],
       variables: p.variables || [],
+      credits: p.credits ?? '',
       pages: (p.pages || []).map(pg => ({
         ...pg,
         choices: (pg.choices || []).map(c => ({
