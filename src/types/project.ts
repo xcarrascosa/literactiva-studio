@@ -90,9 +90,11 @@ export interface BookPage {
 
 export interface CoverConfig {
   backgroundImage: string | null;
+  showTextOverlay: boolean;
   titleText: string;
   subtitleText: string;
   authorText: string;
+  textPosition: { x: number; y: number }; // percentage 0-100
 }
 
 export interface ProjectSettings {
@@ -144,9 +146,11 @@ export function createDefaultProject(title: string, author: string, description:
     genre,
     cover: {
       backgroundImage: null,
+      showTextOverlay: true,
       titleText: title,
       subtitleText: description,
       authorText: author,
+      textPosition: { x: 50, y: 50 },
     },
     pages: [firstPage],
     items: [],
