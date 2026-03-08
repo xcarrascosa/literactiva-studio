@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import { Project } from '@/types/project';
+import { preloadProjectImages } from '@/lib/imageUtils';
 
 /* ───── Types ───── */
 
