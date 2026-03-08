@@ -1,13 +1,14 @@
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { Project } from '@/types/project';
-import { preloadProjectImages } from '@/lib/imageUtils';
+import { preloadProjectImages, preloadCoverImage } from '@/lib/imageUtils';
 
 export async function exportToEPub(project: Project) {
   const zip = new JSZip();
 
   // Preload all page images to base64
   const imageMap = await preloadProjectImages(project.pages);
+  const coverB64 = await preloadCoverImage(project.cover.backgroundImage);
 
   zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
 
@@ -43,7 +44,7 @@ export async function exportToEPub(project: Project) {
   ).join('\n');
 
   // Cover image in manifest if available
-  const hasCoverImage = !!project.cover.backgroundImage;
+  const hasCoverImage = !!coverB64;
   const coverImageManifest = hasCoverImage
     ? '    <item id="cover-image" href="cover-image.jpg" media-type="image/jpeg" properties="cover-image"/>\n'
     : '';
@@ -122,8 +123,8 @@ h2 { font-size: 1.4em; color: #5b21b6; margin-bottom: 0.3em; }
 </html>`);
 
   // Save cover image if base64
-  if (hasCoverImage && project.cover.backgroundImage!.startsWith('data:')) {
-    const base64 = project.cover.backgroundImage!.split(',')[1];
+  if (hasCoverImage && coverB64!.startsWith('data:')) {
+    const base64 = coverB64!.split(',')[1];
     zip.file('OEBPS/cover-image.jpg', base64, { base64: true });
   }
 

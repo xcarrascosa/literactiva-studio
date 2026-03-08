@@ -1,8 +1,9 @@
 import { Project } from '@/types/project';
-import { preloadProjectImages } from '@/lib/imageUtils';
+import { preloadProjectImages, preloadCoverImage } from '@/lib/imageUtils';
 
 export async function exportToHTML(project: Project): Promise<string> {
   const imageMap = await preloadProjectImages(project.pages);
+  const coverB64 = await preloadCoverImage(project.cover.backgroundImage);
   const pages = project.pages;
   const { items, variables } = project;
 
@@ -43,7 +44,7 @@ export async function exportToHTML(project: Project): Promise<string> {
   const hasCredits = !!project.credits;
 
   // Cover HTML with image
-  const hasCoverImage = !!project.cover.backgroundImage;
+  const hasCoverImage = !!coverB64;
 
   let coverTextHTML = '';
   if (project.cover.showTextOverlay && (project.cover.titleText || project.cover.subtitleText || project.cover.authorText)) {
@@ -61,7 +62,7 @@ export async function exportToHTML(project: Project): Promise<string> {
 
   const coverImageHTML = hasCoverImage
     ? `<div style="position:relative; width:100%; border-radius:8px; overflow:hidden;">
-        <img src="${project.cover.backgroundImage}" style="width:100%; display:block; border-radius:8px;" alt="Portada" />
+        <img src="${coverB64}" style="width:100%; display:block; border-radius:8px;" alt="Portada" />
         ${coverTextHTML}
       </div>`
     : coverTextHTML;

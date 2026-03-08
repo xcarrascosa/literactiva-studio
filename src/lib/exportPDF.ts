@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf';
 import { Project } from '@/types/project';
-import { preloadProjectImages } from '@/lib/imageUtils';
+import { preloadProjectImages, preloadCoverImage } from '@/lib/imageUtils';
 
 /* ───── Types ───── */
 
@@ -93,8 +93,8 @@ function extractH1H2(html: string): { level: number; text: string }[] {
 /* ───── PDF Export ───── */
 
 export async function exportToPDF(project: Project) {
-  // Preload all images to base64
   const imageMap = await preloadProjectImages(project.pages);
+  const coverB64 = await preloadCoverImage(project.cover.backgroundImage);
 
   const doc = new jsPDF({ format: 'a5', unit: 'mm' });
   const pageW = doc.internal.pageSize.getWidth();
@@ -153,8 +153,8 @@ export async function exportToPDF(project: Project) {
   /* ═══════════════════  1. COVER  ═══════════════════ */
   fillBg();
   noNumberPages.add(1); // cover = page 1
-  if (project.cover.backgroundImage) {
-    try { doc.addImage(project.cover.backgroundImage, 'JPEG', 0, 0, pageW, pageH); } catch { /* fallback */ }
+  if (coverB64) {
+    try { doc.addImage(coverB64, 'JPEG', 0, 0, pageW, pageH); } catch { /* fallback */ }
   }
   if (project.cover.showTextOverlay && (project.cover.titleText || project.cover.subtitleText || project.cover.authorText)) {
     const pos = project.cover.textPosition || { x: 50, y: 50 };
