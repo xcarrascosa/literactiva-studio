@@ -130,7 +130,7 @@ export function PageEditor() {
         <RichTextEditor
           content={page.content}
           onChange={html => updatePage(page.id, { content: html })}
-          placeholder="Escribe el contenido de esta página..."
+          placeholder="Escribe el contenido de esta escena..."
         />
       </div>
 
