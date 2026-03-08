@@ -120,7 +120,7 @@ export async function exportToPDF(project: Project) {
   const blankPg = () => { addPg(); noNumberPages.add(doc.getNumberOfPages()); };
 
   function needSpace(h: number) {
-    if (curY + h > pageH - mg - 8) addPg(); // 8mm extra for page number area
+    if (curY + h > pageH - mg) addPg();
   }
 
   /* Draw styled runs with word-wrapping. Modifies curY. */
