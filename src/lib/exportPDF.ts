@@ -211,17 +211,33 @@ export function exportToPDF(project: Project) {
     doc.text(`Escena ${scene.number}`, pageW / 2, curY, { align: 'center' });
     curY += 8;
 
-    // Title
-    if (scene.title) {
+    // Check if content already starts with a heading matching the title
+    const titleNorm = (scene.title || '').trim().toLowerCase();
+    const contentStr = scene.content || '';
+    const firstHeadingMatch = contentStr.match(/^<h([12])[^>]*>(.*?)<\/h\1>/i);
+    let contentAlreadyHasTitle = false;
+    if (firstHeadingMatch) {
+      const d = document.createElement('div');
+      d.innerHTML = firstHeadingMatch[2];
+      if ((d.textContent || '').trim().toLowerCase() === titleNorm) contentAlreadyHasTitle = true;
+    }
+
+    // Title — only render separately if content doesn't already have it
+    if (scene.title && !contentAlreadyHasTitle) {
       doc.setFont('times', 'bold'); doc.setFontSize(14); doc.setTextColor(60, 30, 100);
       const tl = doc.splitTextToSize(scene.title, cw);
       doc.text(tl, mg, curY);
       curY += tl.length * 6 + 4;
+    }
+
+    // Add title to index (once)
+    if (scene.title) {
       indexEntries.push({ level: 1, text: scene.title, sceneNum: scene.number, pdfPage: scenePdfPage });
     }
 
-    // H1/H2 inside content → index
+    // H1/H2 inside content → index, skipping duplicates of the title
     extractH1H2(scene.content).forEach(h => {
+      if (h.text.trim().toLowerCase() === titleNorm) return;
       indexEntries.push({ level: h.level, text: h.text, sceneNum: scene.number, pdfPage: scenePdfPage });
     });
 

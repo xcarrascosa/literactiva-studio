@@ -118,26 +118,45 @@ ${creditsContent}
 </html>`);
   }
 
-  // Collect index entries (H1/H2 only)
+  // Collect index entries (H1/H2 only) — deduplicated
   const indexEntries: { level: number; text: string; pageIdx: number; pageNum: number }[] = [];
+  const firstPageIdx = 0; // for ending links
 
   // Pages
   sortedPages.forEach((page, i) => {
     let html = `<p class="page-num">Escena ${page.number}</p>\n`;
 
-    if (page.title) {
+    const titleNorm = (page.title || '').trim().toLowerCase();
+
+    // Check if the content already starts with a heading matching the title
+    const contentStr = page.content || '';
+    const firstHeadingMatch = contentStr.match(/^<h([12])[^>]*>(.*?)<\/h\1>/i);
+    let contentAlreadyHasTitle = false;
+    if (firstHeadingMatch) {
+      const div = document.createElement('div');
+      div.innerHTML = firstHeadingMatch[2];
+      const headingText = (div.textContent || '').trim().toLowerCase();
+      if (headingText === titleNorm) contentAlreadyHasTitle = true;
+    }
+
+    // Only render title separately if content doesn't already have it
+    if (page.title && !contentAlreadyHasTitle) {
       html += `<h2>${escXML(page.title)}</h2>\n`;
+    }
+
+    // Add title to index (once)
+    if (page.title) {
       indexEntries.push({ level: 1, text: page.title, pageIdx: i, pageNum: page.number });
     }
 
-    // Extract H1/H2 from content for index
+    // Extract H1/H2 from content for index, skipping duplicates of the title
     const headingRegex = /<h([12])[^>]*>(.*?)<\/h\1>/gi;
     let match;
-    const contentStr = page.content || '';
     while ((match = headingRegex.exec(contentStr)) !== null) {
       const div = document.createElement('div');
       div.innerHTML = match[2];
       const plainText = div.textContent || '';
+      if (plainText.trim().toLowerCase() === titleNorm) continue; // skip duplicate
       indexEntries.push({ level: parseInt(match[1]), text: plainText, pageIdx: i, pageNum: page.number });
     }
 
@@ -146,7 +165,11 @@ ${creditsContent}
     if (content) html += `<div class="drop-cap">${content}</div>\n`;
 
     if (page.isEnding) {
-      html += '<p class="ending">— FIN —</p>\n';
+      let endLabel = '— FIN —';
+      if (page.category === 'death') endLabel = '— HAS MUERTO —';
+      else if (page.category === 'checkpoint') endLabel = '— CONTINUARÁ —';
+      html += `<p class="ending"><a href="page${firstPageIdx}.xhtml" style="color:inherit;text-decoration:none;">${escXML(endLabel)}</a></p>\n`;
+      html += `<p style="text-align:center;font-size:0.8em;color:#888;"><a href="page${firstPageIdx}.xhtml" style="color:#888;text-decoration:none;">Volver al inicio</a></p>\n`;
     } else if (page.choices.length > 0) {
       html += '<div class="choices">\n';
       page.choices.forEach(choice => {
@@ -154,9 +177,9 @@ ${creditsContent}
         const targetIdx = targetPage ? sortedPages.findIndex(sp => sp.id === targetPage.id) : -1;
 
         if (targetIdx >= 0) {
-          html += `<a class="choice" href="page${targetIdx}.xhtml">➤ ${escXML(choice.text || '...')} → Esc. ${targetPage!.number}</a>\n`;
+          html += `<a class="choice" href="page${targetIdx}.xhtml">➤ ${escXML(choice.text || '...')}</a>\n`;
         } else {
-          html += `<span class="choice">➤ ${escXML(choice.text || '...')} → ???</span>\n`;
+          html += `<span class="choice">➤ ${escXML(choice.text || '...')}</span>\n`;
         }
       });
       html += '</div>\n';
