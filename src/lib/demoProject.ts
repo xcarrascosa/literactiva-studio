@@ -1,5 +1,6 @@
 import { Project, BookPage, Choice, GameItem, GameVariable } from '@/types/project';
 import demoEscena1 from '@/assets/demo-escena1.png';
+import demoCover from '/images/portada-demo.png';
 
 function uid() {
   return crypto.randomUUID?.() || String(Date.now() + Math.random());
@@ -159,12 +160,12 @@ export function createDemoProject(): Project {
     description: 'Un proyecto de ejemplo para aprender a usar Literactiva. Explora una cueva misteriosa con objetos, variables y múltiples finales.',
     genre: 'Aventura',
     cover: {
-      backgroundImage: null,
-      showTextOverlay: true,
-      titleText: 'La Cueva del Destino',
-      subtitleText: 'Una aventura interactiva de ejemplo',
-      authorText: 'Literactiva Studio',
-      textPosition: { x: 50, y: 70 },
+      backgroundImage: demoCover,
+      showTextOverlay: false,
+      titleText: '',
+      subtitleText: '',
+      authorText: '',
+      textPosition: { x: 50, y: 50 },
     },
     credits: '<p style="text-align: center"><strong>La Cueva del Destino</strong></p><p style="text-align: center">Proyecto de demostración</p><p style="text-align: center">Creado con Literactiva Studio</p><p style="text-align: center">© 2026 — Ejemplo educativo</p>',
     pages,
