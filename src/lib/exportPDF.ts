@@ -107,6 +107,9 @@ export async function exportToPDF(project: Project) {
   const choiceLinks: DeferredLink[] = [];
   const endingLinks: { pdfPage: number; x: number; y: number; w: number; h: number }[] = [];
   const idxLinks: { pg: number; x: number; y: number; w: number; h: number; tgt: number }[] = [];
+  // Deferred page number labels — filled after all scenes are rendered
+  const deferredPageNums: { pdfPage: number; x: number; y: number; targetSceneId: string }[] = [];
+  const deferredEndingNums: { pdfPage: number; x: number; y: number }[] = [];
 
   // Track pages that should NOT have page numbers (first 4: cover, blank, credits, blank)
   const noNumberPages = new Set<number>();
