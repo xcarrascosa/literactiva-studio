@@ -50,15 +50,15 @@ export function PreviewPanel() {
             </div>
           )}
           {activePage.title && (
-            <h2 className="text-xl font-bold font-narrative mb-4">{activePage.title}</h2>
+            <h2 className="text-2xl font-bold font-display mb-6">{activePage.title}</h2>
           )}
           {activePage.image?.position === 'after-title' && (
-            <div className="mb-6">
+            <div className="mb-8">
               <img src={activePage.image.url} alt={activePage.title || ''} className="w-full rounded-lg border border-border" style={{ objectFit: 'cover', maxHeight: '300px' }} />
             </div>
           )}
           <div
-            className="font-narrative leading-relaxed text-foreground/90 mb-8 prose prose-invert prose-base max-w-none"
+            className="font-narrative leading-relaxed text-foreground/90 mb-10 prose prose-invert prose-lg max-w-none"
             dangerouslySetInnerHTML={{ __html: activePage.content || '<p class="text-muted-foreground italic">(sin contenido)</p>' }}
           />
           {activePage.image?.position === 'end-of-text' && (
