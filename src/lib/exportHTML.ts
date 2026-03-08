@@ -19,12 +19,19 @@ export async function exportToHTML(project: Project): Promise<string> {
     const imgTag = page.image ? `<img src="${imageMap.get(page.id) || page.image.url}" class="page-image" style="width:100%;max-height:300px;object-fit:cover;border-radius:8px;margin:0.8em 0;" />` : '';
     const pos = page.image?.position || 'after-title';
 
+    // Strip leading heading from content if it matches the title to avoid duplication
+    let cleanContent = page.content;
+    if (page.title) {
+      const titleEscaped = page.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      cleanContent = cleanContent.replace(new RegExp(`^\\s*<h[12][^>]*>\\s*${titleEscaped}\\s*</h[12]>\\s*`, 'i'), '');
+    }
+
     return `
     <div id="page-${page.id}" class="page" style="display:none;">
       ${pos === 'before-title' ? imgTag : ''}
       ${page.title ? `<h2>${page.title}</h2>` : ''}
       ${pos === 'after-title' ? imgTag : ''}
-      <div class="content">${page.content}</div>
+      <div class="content">${cleanContent}</div>
       ${pos === 'end-of-text' ? imgTag : ''}
       ${choicesHTML}
     </div>`;

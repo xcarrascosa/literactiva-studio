@@ -24,18 +24,18 @@ export function PreviewPanel() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto py-12 px-6">
+    <div className="max-w-2xl mx-auto py-16 px-8">
       {!currentPageId && (
-        <div className="text-center mb-10 pb-8 border-b border-border">
-          <BookOpen className="h-8 w-8 text-primary mx-auto mb-4" />
-          <h1 className="text-2xl font-bold font-narrative mb-2">{currentProject.title}</h1>
+        <div className="text-center mb-12 pb-10 border-b border-border">
+          <BookOpen className="h-10 w-10 text-primary mx-auto mb-6" />
+          <h1 className="text-4xl font-bold font-display mb-3">{currentProject.title}</h1>
           {currentProject.description && (
-            <p className="text-muted-foreground italic mb-2 text-base">{currentProject.description}</p>
+            <p className="text-muted-foreground italic mb-3 text-lg font-narrative">{currentProject.description}</p>
           )}
-          <p className="text-sm text-muted-foreground">por {currentProject.author || 'Anónimo'}</p>
+          <p className="text-base text-muted-foreground">por {currentProject.author || 'Anónimo'}</p>
           <button
             onClick={() => setCurrentPageId(currentProject.pages[0].id)}
-            className="mt-6 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors text-base"
+            className="mt-8 px-8 py-3.5 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors text-lg"
           >
             Comenzar la aventura
           </button>
@@ -50,15 +50,15 @@ export function PreviewPanel() {
             </div>
           )}
           {activePage.title && (
-            <h2 className="text-xl font-bold font-narrative mb-4">{activePage.title}</h2>
+            <h2 className="text-2xl font-bold font-display mb-6">{activePage.title}</h2>
           )}
           {activePage.image?.position === 'after-title' && (
-            <div className="mb-6">
+            <div className="mb-8">
               <img src={activePage.image.url} alt={activePage.title || ''} className="w-full rounded-lg border border-border" style={{ objectFit: 'cover', maxHeight: '300px' }} />
             </div>
           )}
           <div
-            className="font-narrative leading-relaxed text-foreground/90 mb-8 prose prose-invert prose-base max-w-none"
+            className="font-narrative leading-relaxed text-foreground/90 mb-10 prose prose-invert prose-lg max-w-none"
             dangerouslySetInnerHTML={{ __html: activePage.content || '<p class="text-muted-foreground italic">(sin contenido)</p>' }}
           />
           {activePage.image?.position === 'end-of-text' && (
@@ -78,21 +78,21 @@ export function PreviewPanel() {
               </button>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               {activePage.choices.map(choice => (
                 <button
                   key={choice.id}
                   onClick={() => handleChoice(choice)}
                   disabled={!choice.targetPageId}
                   className={cn(
-                    "w-full text-left px-4 py-3 rounded-lg border transition-all flex items-center gap-3",
+                    "w-full text-left px-5 py-4 rounded-lg border transition-all flex items-center gap-3",
                     choice.targetPageId
                       ? "border-border hover:border-primary/50 hover:bg-primary/5 cursor-pointer"
                       : "border-border/50 text-muted-foreground cursor-not-allowed opacity-50"
                   )}
                 >
                   <ArrowRight className="h-4 w-4 shrink-0 text-primary" />
-                  <span className="text-sm">{choice.text || '(opción vacía)'}</span>
+                  <span className="text-base font-narrative">{choice.text || '(opción vacía)'}</span>
                 </button>
               ))}
               {activePage.choices.length === 0 && (

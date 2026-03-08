@@ -64,7 +64,7 @@ export function PageEditor() {
   };
 
   return (
-    <div className="p-6 space-y-6 animate-fade-in">
+    <div className="p-8 space-y-8 animate-fade-in max-w-3xl mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between">
         <span className="font-mono text-sm text-muted-foreground">Escena #{page.number}</span>
@@ -78,12 +78,12 @@ export function PageEditor() {
       </div>
 
       {/* Title */}
-      <div className="space-y-2">
-        <Label className="text-sm">Título</Label>
+      <div className="space-y-3">
+        <Label className="text-base font-display">Título</Label>
         <Input
           value={page.title}
           onChange={e => updatePage(page.id, { title: e.target.value })}
-          className="h-10 text-base"
+          className="h-12 text-xl font-display"
           placeholder="Título de la escena"
         />
       </div>
@@ -137,8 +137,8 @@ export function PageEditor() {
       )}
 
       {/* Rich Text Content */}
-      <div className="space-y-2">
-        <Label className="text-sm">Contenido</Label>
+      <div className="space-y-3">
+        <Label className="text-base font-display">Contenido</Label>
         <RichTextEditor
           content={page.content}
           onChange={html => updatePage(page.id, { content: html })}
