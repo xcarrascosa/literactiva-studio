@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ProjectProvider, useProjectStore } from "@/stores/ProjectProvider";
+import { ThemeProvider } from "@/stores/ThemeProvider";
 import HomePage from "./pages/HomePage";
 import WorkspacePage from "./pages/WorkspacePage";
 
@@ -16,18 +17,20 @@ function AppContent() {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <ProjectProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<AppContent />} />
-            <Route path="*" element={<AppContent />} />
-          </Routes>
-        </BrowserRouter>
-      </ProjectProvider>
-    </TooltipProvider>
+    <ThemeProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <ProjectProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<AppContent />} />
+              <Route path="*" element={<AppContent />} />
+            </Routes>
+          </BrowserRouter>
+        </ProjectProvider>
+      </TooltipProvider>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 
