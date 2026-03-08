@@ -8,6 +8,7 @@ export async function exportToEPub(project: Project) {
 
   // Preload all page images to base64
   const imageMap = await preloadProjectImages(project.pages);
+  const coverB64 = await preloadCoverImage(project.cover.backgroundImage);
 
   zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
 
