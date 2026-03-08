@@ -426,6 +426,23 @@ export async function exportToPDF(project: Project) {
     }
   }
 
+  /* ═══════════════════  4b. FILL DEFERRED PAGE NUMBERS  ═══════════════════ */
+  // Now that all scenes are rendered, scenePages has the correct PDF page for each scene.
+  // Write the actual PDF page numbers on choices and endings.
+  for (const d of deferredPageNums) {
+    const targetPg = scenePages[d.targetSceneId];
+    const label = targetPg ? `pág. ${targetPg}` : '?';
+    doc.setPage(d.pdfPage);
+    doc.setFont('times', 'normal'); doc.setFontSize(10); doc.setTextColor(120, 80, 160);
+    doc.text(label, d.x, d.y, { align: 'right' });
+  }
+  for (const d of deferredEndingNums) {
+    const initPg = firstScenePdfPage || 1;
+    doc.setPage(d.pdfPage);
+    doc.setFont('times', 'italic'); doc.setFontSize(8); doc.setTextColor(140, 140, 140);
+    doc.text(`Volver al inicio → pág. ${initPg}`, d.x, d.y, { align: 'center' });
+  }
+
   /* ═══════════════════  5. BLANK BEFORE INDEX  ═══════════════════ */
   blankPg();
 
