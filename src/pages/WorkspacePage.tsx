@@ -85,7 +85,7 @@ export default function WorkspacePage() {
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'map', label: 'Mapa', icon: <Map className="h-4 w-4" /> },
-    { id: 'pages', label: 'Páginas', icon: <List className="h-4 w-4" /> },
+    { id: 'pages', label: 'Escenas', icon: <List className="h-4 w-4" /> },
     { id: 'cover', label: 'Portada', icon: <ImageIcon className="h-4 w-4" /> },
     { id: 'credits', label: 'Créditos', icon: <ScrollText className="h-4 w-4" /> },
     { id: 'items', label: 'Items', icon: <Package className="h-4 w-4" /> },
