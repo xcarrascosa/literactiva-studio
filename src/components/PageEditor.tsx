@@ -209,7 +209,7 @@ export function PageEditor() {
                   </Select>
                   <Button
                     variant="ghost" size="icon" className="h-7 w-7 shrink-0"
-                    title="Crear nueva página y enlazar"
+                    title="Crear nueva escena y enlazar"
                     onClick={() => handleCreateAndLink(choice.id)}
                   >
                     <Plus className="h-3 w-3" />

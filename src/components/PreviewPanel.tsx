@@ -135,7 +135,7 @@ export function PreviewPanel() {
 
       {currentPageId && activePage && (
         <div className="animate-fade-in">
-          <div className="text-xs text-muted-foreground mb-2">Página {activePage.number}</div>
+          <div className="text-xs text-muted-foreground mb-2">Escena {activePage.number}</div>
           {activePage.title && (
             <h2 className="text-xl font-bold font-narrative mb-4">{activePage.title}</h2>
           )}

@@ -199,7 +199,7 @@ export default function WorkspacePage() {
             <div className="flex-1 overflow-y-auto">
               {selectedPageId ? <PageEditor /> : (
                 <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
-                  Selecciona una página para editarla
+                  Selecciona una escena para editarla
                 </div>
               )}
             </div>

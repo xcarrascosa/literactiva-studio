@@ -127,7 +127,7 @@ export function createDefaultPage(number: number, x: number, y: number): BookPag
   return {
     id: crypto.randomUUID?.() || String(Date.now()),
     number,
-    title: number === 1 ? 'Inicio' : `Página ${number}`,
+    title: number === 1 ? 'Inicio' : `Escena ${number}`,
     content: '',
     image: null,
     position: { x, y },

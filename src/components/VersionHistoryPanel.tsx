@@ -169,7 +169,7 @@ export function VersionHistoryPanel() {
                   )}
                 </div>
                 <p className="text-[10px] text-muted-foreground">
-                  {new Date(snap.timestamp).toLocaleString('es')} · {snap.pageCount} pág. · {snap.wordCount} palabras
+                  {new Date(snap.timestamp).toLocaleString('es')} · {snap.pageCount} esc. · {snap.wordCount} palabras
                 </p>
               </div>
               <Button
