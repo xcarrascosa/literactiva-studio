@@ -78,12 +78,12 @@ export function PageEditor() {
       </div>
 
       {/* Title */}
-      <div className="space-y-2">
-        <Label className="text-sm">Título</Label>
+      <div className="space-y-3">
+        <Label className="text-base font-display">Título</Label>
         <Input
           value={page.title}
           onChange={e => updatePage(page.id, { title: e.target.value })}
-          className="h-10 text-base"
+          className="h-12 text-xl font-display"
           placeholder="Título de la escena"
         />
       </div>
