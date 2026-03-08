@@ -91,7 +91,7 @@ function extractH1H2(html: string): { level: number; text: string }[] {
 
 /* ───── PDF Export ───── */
 
-export function exportToPDF(project: Project) {
+export async function exportToPDF(project: Project) {
   const doc = new jsPDF({ format: 'a5', unit: 'mm' });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
