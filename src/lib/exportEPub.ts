@@ -44,7 +44,7 @@ export async function exportToEPub(project: Project) {
   ).join('\n');
 
   // Cover image in manifest if available
-  const hasCoverImage = !!project.cover.backgroundImage;
+  const hasCoverImage = !!coverB64;
   const coverImageManifest = hasCoverImage
     ? '    <item id="cover-image" href="cover-image.jpg" media-type="image/jpeg" properties="cover-image"/>\n'
     : '';
