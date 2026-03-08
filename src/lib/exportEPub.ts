@@ -93,6 +93,7 @@ h2 { font-size: 1.4em; color: #5b21b6; margin-bottom: 0.3em; }
 .cover-overlay .author { color: #bbb; }
 .index-entry { margin: 0.3em 0; }
 .index-h2 { margin-left: 1.5em; }
+.page-image { max-width: 100%; margin: 0.8em 0 1em 0; display: block; }
 `);
 
   // Cover page
