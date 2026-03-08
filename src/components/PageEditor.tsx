@@ -31,13 +31,6 @@ export function PageEditor() {
     updateChoice(page.id, choiceId, { targetPageId: newPage.id });
   };
 
-  const handleAddImage = () => {
-    if (imageUrl.trim()) {
-      updatePage(page.id, { image: { url: imageUrl.trim(), position: 'top' } });
-      setImageUrl('');
-      setShowImageForm(false);
-    }
-  };
 
   const validateImage = (file: File): string | null => {
     const validTypes = ['image/jpeg', 'image/png'];
