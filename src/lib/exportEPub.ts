@@ -155,7 +155,7 @@ ${creditsContent}
 
   // Pages
   sortedPages.forEach((page, i) => {
-    let html = `<p class="page-num">Escena ${page.number}</p>\n`;
+    let html = '';
 
     const titleNorm = (page.title || '').trim().toLowerCase();
 
