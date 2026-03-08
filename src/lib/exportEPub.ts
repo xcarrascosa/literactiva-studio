@@ -46,6 +46,12 @@ export async function exportToEPub(project: Project) {
     ? '    <item id="cover-image" href="cover-image.jpg" media-type="image/jpeg" properties="cover-image"/>\n'
     : '';
 
+  // Page images manifest entries
+  const pageImagesManifest = pageImages.map(pi =>
+    `    <item id="page-img-${pi.idx}" href="page-img-${pi.idx}.${pi.ext}" media-type="${pi.mime}"/>`
+  ).join('\n');
+  const pageImagesManifestStr = pageImagesManifest ? pageImagesManifest + '\n' : '';
+
   zip.file('OEBPS/content.opf', `<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" unique-identifier="bookid" version="3.0">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
