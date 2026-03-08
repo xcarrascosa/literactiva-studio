@@ -27,6 +27,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
+import { HelpButton } from '@/components/HelpSystem';
 
 type Tab = 'map' | 'pages' | 'cover' | 'credits' | 'items' | 'variables' | 'preview' | 'validation' | 'history';
 
