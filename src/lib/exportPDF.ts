@@ -497,11 +497,11 @@ export async function exportToPDF(project: Project) {
     doc.setFontSize(11);
     doc.setTextColor(100, 100, 100);
     const numStr = String(p);
-    // Even pages: top-left. Odd pages: top-right.
+    // Even pages: top-left. Odd pages: top-right. With comfortable margin.
     if (p % 2 === 0) {
-      doc.text(numStr, mg, 8);
+      doc.text(numStr, mg, 12);
     } else {
-      doc.text(numStr, pageW - mg, 8, { align: 'right' });
+      doc.text(numStr, pageW - mg, 12, { align: 'right' });
     }
   }
 
