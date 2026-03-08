@@ -55,7 +55,7 @@ export function PageEditor() {
     <div className="p-5 space-y-5 animate-fade-in">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <span className="font-mono text-xs text-muted-foreground">Página #{page.number}</span>
+        <span className="font-mono text-xs text-muted-foreground">Escena #{page.number}</span>
         <Button
           variant="ghost" size="sm"
           className="text-destructive hover:text-destructive h-7 text-xs"
