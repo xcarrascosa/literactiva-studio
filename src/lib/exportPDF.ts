@@ -101,17 +101,22 @@ export function exportToPDF(project: Project) {
 
   const scenePages: Record<string, number> = {};
   const choiceLinks: DeferredLink[] = [];
+  const endingLinks: { pdfPage: number; x: number; y: number; w: number; h: number }[] = [];
   const idxLinks: { pg: number; x: number; y: number; w: number; h: number; tgt: number }[] = [];
 
+  // Track pages that should NOT have page numbers (first 4: cover, blank, credits, blank)
+  const noNumberPages = new Set<number>();
+
   let curY = mg;
+  let firstScenePdfPage = 0; // will be set when we render the first scene
 
   /* ── helpers ── */
   const fillBg = () => { doc.setFillColor(255, 255, 255); doc.rect(0, 0, pageW, pageH, 'F'); };
   const addPg = () => { doc.addPage(); fillBg(); curY = mg; };
-  const blankPg = () => addPg();
+  const blankPg = () => { addPg(); noNumberPages.add(doc.getNumberOfPages()); };
 
   function needSpace(h: number) {
-    if (curY + h > pageH - mg) addPg();
+    if (curY + h > pageH - mg - 8) addPg(); // 8mm extra for page number area
   }
 
   /* Draw styled runs with word-wrapping. Modifies curY. */
@@ -143,6 +148,7 @@ export function exportToPDF(project: Project) {
 
   /* ═══════════════════  1. COVER  ═══════════════════ */
   fillBg();
+  noNumberPages.add(1); // cover = page 1
   if (project.cover.backgroundImage) {
     try { doc.addImage(project.cover.backgroundImage, 'JPEG', 0, 0, pageW, pageH); } catch { /* fallback */ }
   }
@@ -177,6 +183,7 @@ export function exportToPDF(project: Project) {
   /* ═══════════════════  3. CREDITS  ═══════════════════ */
   if (project.credits) {
     addPg();
+    noNumberPages.add(doc.getNumberOfPages()); // credits page
     doc.setFont('times', 'bold'); doc.setFontSize(14); doc.setTextColor(60, 30, 100);
     doc.text('Créditos', pageW / 2, curY + 5, { align: 'center' });
     curY += 15;
@@ -193,9 +200,11 @@ export function exportToPDF(project: Project) {
   const sorted = [...project.pages].sort((a, b) => a.number - b.number);
   const indexEntries: { level: number; text: string; sceneNum: number; pdfPage: number }[] = [];
 
-  sorted.forEach(scene => {
+  sorted.forEach((scene, sceneIdx) => {
     addPg();
-    scenePages[scene.id] = doc.getNumberOfPages();
+    const scenePdfPage = doc.getNumberOfPages();
+    scenePages[scene.id] = scenePdfPage;
+    if (sceneIdx === 0) firstScenePdfPage = scenePdfPage;
 
     // Scene label
     doc.setFont('times', 'normal'); doc.setFontSize(8); doc.setTextColor(140, 140, 140);
@@ -208,12 +217,12 @@ export function exportToPDF(project: Project) {
       const tl = doc.splitTextToSize(scene.title, cw);
       doc.text(tl, mg, curY);
       curY += tl.length * 6 + 4;
-      indexEntries.push({ level: 1, text: scene.title, sceneNum: scene.number, pdfPage: scenePages[scene.id] });
+      indexEntries.push({ level: 1, text: scene.title, sceneNum: scene.number, pdfPage: scenePdfPage });
     }
 
     // H1/H2 inside content → index
     extractH1H2(scene.content).forEach(h => {
-      indexEntries.push({ level: h.level, text: h.text, sceneNum: scene.number, pdfPage: scenePages[scene.id] });
+      indexEntries.push({ level: h.level, text: h.text, sceneNum: scene.number, pdfPage: scenePdfPage });
     });
 
     // Content
@@ -242,7 +251,6 @@ export function exportToPDF(project: Project) {
           firstPDone = true;
           const fc = pt.charAt(0);
           if (/[a-zA-ZáéíóúÁÉÍÓÚñÑ¡¿«""]/.test(fc)) {
-            // Drop-cap: large first letter + indented first lines
             doc.setFont('times', 'bold'); doc.setFontSize(26); doc.setTextColor(60, 30, 100);
             doc.text(fc, mg, curY + 6);
             const capW = doc.getTextWidth(fc) + 2;
@@ -263,7 +271,7 @@ export function exportToPDF(project: Project) {
               for (const line of full) { needSpace(bodyLH); doc.text(line, mg, curY); curY += bodyLH; }
             }
             curY += 1.5;
-            continue; // skip normal render
+            continue;
           }
         }
         drawRuns(para.runs, mg, cw, 10, [30, 30, 30], bodyLH);
@@ -271,41 +279,81 @@ export function exportToPDF(project: Project) {
       curY += 1.5;
     }
 
-    /* Choices (no items/variables) */
+    /* ── Choices ── */
     if (!scene.isEnding && scene.choices.length > 0) {
       needSpace(20);
-      doc.setDrawColor(200, 200, 200);
+      // Separator line
+      doc.setDrawColor(180, 180, 180);
+      doc.setLineWidth(0.3);
       doc.line(mg, curY, pageW - mg, curY);
       curY += 6;
 
       scene.choices.forEach(choice => {
         const target = project.pages.find(p => p.id === choice.targetPageId);
-        const tNum = target ? target.number : '?';
+        const targetLabel = target ? `${target.number}` : '?';
         needSpace(bodyLH * 2);
 
-        doc.setFont('times', 'normal'); doc.setFontSize(10); doc.setTextColor(90, 50, 150);
-        const ct = `➤ ${choice.text || '...'} → Escena ${tNum}`;
-        const cl = doc.splitTextToSize(ct, cw - 5);
+        // Choice text in bold, left-aligned (ragged right)
+        const choiceText = choice.text || '...';
+        doc.setFont('times', 'bold'); doc.setFontSize(10); doc.setTextColor(60, 30, 100);
+
+        // Wrap the choice text within available width (leave space for page number on right)
+        const rightColW = 12; // space reserved for page number
+        const textW = cw - rightColW - 2;
+        const lines = doc.splitTextToSize(choiceText, textW);
 
         const linkY = curY;
-        doc.text(cl, mg + 3, curY);
+        // Draw each line left-aligned
+        for (let li = 0; li < lines.length; li++) {
+          doc.text(lines[li], mg, curY);
+          if (li < lines.length - 1) { curY += bodyLH; needSpace(bodyLH); }
+        }
+
+        // Page number right-justified on the first line
+        doc.setFont('times', 'normal'); doc.setFontSize(10); doc.setTextColor(120, 80, 160);
+        doc.text(targetLabel, pageW - mg, linkY, { align: 'right' });
+
+        const blockH = lines.length * bodyLH + 2;
 
         if (choice.targetPageId) {
           choiceLinks.push({
             pdfPage: doc.getNumberOfPages(),
-            x: mg, y: linkY - 4, w: cw, h: cl.length * bodyLH + 2,
+            x: mg, y: linkY - 4, w: cw, h: blockH,
             targetSceneId: choice.targetPageId,
           });
         }
-        curY += cl.length * bodyLH + 3;
+        curY += bodyLH + 2;
       });
     }
 
-    /* Ending */
+    /* ── Ending ── */
     if (scene.isEnding) {
-      needSpace(15);
-      doc.setFont('times', 'italic'); doc.setFontSize(14); doc.setTextColor(90, 50, 150);
-      doc.text('— FIN —', pageW / 2, curY + 10, { align: 'center' });
+      needSpace(20);
+      // Separator
+      doc.setDrawColor(180, 180, 180);
+      doc.setLineWidth(0.3);
+      doc.line(mg, curY, pageW - mg, curY);
+      curY += 10;
+
+      // Determine ending label based on category
+      let endLabel = '— FIN —';
+      if (scene.category === 'death') endLabel = '— HAS MUERTO —';
+      else if (scene.category === 'checkpoint') endLabel = '— CONTINUARÁ —';
+
+      doc.setFont('times', 'bolditalic'); doc.setFontSize(14); doc.setTextColor(90, 50, 150);
+      doc.text(endLabel, pageW / 2, curY, { align: 'center' });
+
+      // Small hint text below
+      doc.setFont('times', 'italic'); doc.setFontSize(8); doc.setTextColor(140, 140, 140);
+      doc.text('Volver al inicio → 1', pageW / 2, curY + 6, { align: 'center' });
+
+      // Clickable area covering the ending text
+      endingLinks.push({
+        pdfPage: doc.getNumberOfPages(),
+        x: mg, y: curY - 6, w: cw, h: 16,
+      });
+
+      curY += 16;
     }
   });
 
@@ -327,13 +375,18 @@ export function exportToPDF(project: Project) {
       doc.setTextColor(30, 30, 30);
 
       const label = entry.text;
-      const pLabel = `Esc. ${entry.sceneNum}`;
+      const pLabel = `${entry.pdfPage}`;
       doc.text(label, mg + indent, curY);
+      doc.setFont('times', 'normal');
       doc.setTextColor(140, 140, 140);
       doc.text(pLabel, pageW - mg, curY, { align: 'right' });
 
       // Dotted leader
+      doc.setFont('times', entry.level === 1 ? 'bold' : 'normal');
+      doc.setFontSize(entry.level === 1 ? 11 : 10);
       const lw = doc.getTextWidth(label);
+      doc.setFont('times', 'normal');
+      doc.setFontSize(entry.level === 1 ? 11 : 10);
       const plw = doc.getTextWidth(pLabel);
       const ds = mg + indent + lw + 2;
       const de = pageW - mg - plw - 2;
@@ -351,7 +404,24 @@ export function exportToPDF(project: Project) {
     });
   }
 
-  /* ═══════════════════  7. APPLY INTERNAL LINKS  ═══════════════════ */
+  /* ═══════════════════  7. PAGE NUMBERS  ═══════════════════ */
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    if (noNumberPages.has(p)) continue;
+    doc.setPage(p);
+    doc.setFont('times', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(140, 140, 140);
+    const numStr = String(p);
+    // Even pages: bottom-left. Odd pages: bottom-right.
+    if (p % 2 === 0) {
+      doc.text(numStr, mg, pageH - 8);
+    } else {
+      doc.text(numStr, pageW - mg, pageH - 8, { align: 'right' });
+    }
+  }
+
+  /* ═══════════════════  8. APPLY INTERNAL LINKS  ═══════════════════ */
   choiceLinks.forEach(link => {
     const targetPg = scenePages[link.targetSceneId];
     if (targetPg) {
@@ -359,6 +429,14 @@ export function exportToPDF(project: Project) {
       doc.link(link.x, link.y, link.w, link.h, { pageNumber: targetPg });
     }
   });
+
+  // Ending links → go to first scene
+  if (firstScenePdfPage) {
+    endingLinks.forEach(link => {
+      doc.setPage(link.pdfPage);
+      doc.link(link.x, link.y, link.w, link.h, { pageNumber: firstScenePdfPage });
+    });
+  }
 
   idxLinks.forEach(link => {
     doc.setPage(link.pg);
