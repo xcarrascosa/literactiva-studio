@@ -214,10 +214,8 @@ export async function exportToPDF(project: Project) {
     scenePages[scene.id] = scenePdfPage;
     if (sceneIdx === 0) firstScenePdfPage = scenePdfPage;
 
-    // Scene label
-    doc.setFont('times', 'normal'); doc.setFontSize(8); doc.setTextColor(140, 140, 140);
-    doc.text(`Escena ${scene.number}`, pageW / 2, curY, { align: 'center' });
-    curY += 8;
+    // No scene label — clean page for the reader
+    curY += 2;
 
     // Check if content already starts with a heading matching the title
     const titleNorm = (scene.title || '').trim().toLowerCase();
@@ -499,11 +497,11 @@ export async function exportToPDF(project: Project) {
     doc.setFontSize(11);
     doc.setTextColor(100, 100, 100);
     const numStr = String(p);
-    // Even pages: top-left. Odd pages: top-right.
+    // Even pages: top-left. Odd pages: top-right. With comfortable margin.
     if (p % 2 === 0) {
-      doc.text(numStr, mg, 8);
+      doc.text(numStr, mg, 12);
     } else {
-      doc.text(numStr, pageW - mg, 8, { align: 'right' });
+      doc.text(numStr, pageW - mg, 12, { align: 'right' });
     }
   }
 

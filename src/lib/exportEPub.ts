@@ -155,7 +155,7 @@ ${creditsContent}
 
   // Pages
   sortedPages.forEach((page, i) => {
-    let html = `<p class="page-num">Escena ${page.number}</p>\n`;
+    let html = '';
 
     const titleNorm = (page.title || '').trim().toLowerCase();
 
@@ -229,7 +229,7 @@ ${creditsContent}
     zip.file(`OEBPS/page${i}.xhtml`, `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
-<head><title>Esc. ${page.number} - ${escXML(page.title)}</title><link rel="stylesheet" href="style.css"/></head>
+<head><title>${escXML(page.title || `Página ${page.number}`)}</title><link rel="stylesheet" href="style.css"/></head>
 <body>${html}</body>
 </html>`);
   });
@@ -238,7 +238,7 @@ ${creditsContent}
   let indexHTML = '<h1>Índice</h1>\n<div>\n';
   indexEntries.forEach(entry => {
     const cls = entry.level === 2 ? ' class="index-entry index-h2"' : ' class="index-entry"';
-    indexHTML += `<p${cls}><a href="page${entry.pageIdx}.xhtml">${escXML(entry.text)}</a> — Esc. ${entry.pageNum}</p>\n`;
+    indexHTML += `<p${cls}><a href="page${entry.pageIdx}.xhtml">${escXML(entry.text)}</a></p>\n`;
   });
   indexHTML += '</div>\n';
 
