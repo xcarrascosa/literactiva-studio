@@ -93,8 +93,8 @@ function extractH1H2(html: string): { level: number; text: string }[] {
 /* ───── PDF Export ───── */
 
 export async function exportToPDF(project: Project) {
-  // Preload all images to base64
   const imageMap = await preloadProjectImages(project.pages);
+  const coverB64 = await preloadCoverImage(project.cover.backgroundImage);
 
   const doc = new jsPDF({ format: 'a5', unit: 'mm' });
   const pageW = doc.internal.pageSize.getWidth();
