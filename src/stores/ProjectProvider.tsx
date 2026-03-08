@@ -90,6 +90,14 @@ function loadFromStorage(): Project[] {
       credits: p.credits ?? '',
       pages: (p.pages || []).map(pg => ({
         ...pg,
+        // Migrate old image positions
+        image: pg.image ? {
+          ...pg.image,
+          position: pg.image.position === 'top' ? 'before-title'
+            : pg.image.position === 'center' ? 'after-title'
+            : pg.image.position === 'bottom' ? 'end-of-text'
+            : pg.image.position
+        } : pg.image,
         choices: (pg.choices || []).map(c => ({
           ...c,
           conditions: c.conditions || [],
