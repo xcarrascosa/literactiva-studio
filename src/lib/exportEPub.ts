@@ -127,18 +127,11 @@ h2 { font-size: 1.4em; color: #5b21b6; margin-bottom: 0.3em; }
     zip.file('OEBPS/cover-image.jpg', base64, { base64: true });
   }
 
-  // Save page images
+  // Save page images (all pre-converted to base64)
   for (const pi of pageImages) {
     if (pi.data.startsWith('data:')) {
       const base64 = pi.data.split(',')[1];
       zip.file(`OEBPS/page-img-${pi.idx}.${pi.ext}`, base64, { base64: true });
-    } else {
-      // For non-base64 URLs, try to fetch
-      try {
-        const resp = await fetch(pi.data);
-        const blob = await resp.blob();
-        zip.file(`OEBPS/page-img-${pi.idx}.${pi.ext}`, blob);
-      } catch { /* skip */ }
     }
   }
 
