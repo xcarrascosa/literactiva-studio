@@ -105,9 +105,21 @@ export default function HomePage() {
             <h2 className="text-2xl font-bold">Mis Proyectos</h2>
             <p className="text-muted-foreground text-sm mt-1">Crea y gestiona tus librojuegos interactivos</p>
           </div>
-          <Button onClick={() => setShowNewModal(true)} className="gap-2">
-            <Plus className="h-4 w-4" /> Nuevo Proyecto
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" className="gap-2" onClick={() => {
+              const demo = createDemoProject();
+              const result = importProject(JSON.stringify(demo));
+              if (result) {
+                openProject(result.id);
+                toast({ title: 'Plantilla cargada', description: '"La Cueva del Destino" — explora el proyecto para aprender.' });
+              }
+            }}>
+              <Sparkles className="h-4 w-4" /> Cargar plantilla de ejemplo
+            </Button>
+            <Button onClick={() => setShowNewModal(true)} className="gap-2">
+              <Plus className="h-4 w-4" /> Nuevo Proyecto
+            </Button>
+          </div>
         </div>
 
         {projects.length === 0 ? (
