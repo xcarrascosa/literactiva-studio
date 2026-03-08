@@ -123,8 +123,8 @@ h2 { font-size: 1.4em; color: #5b21b6; margin-bottom: 0.3em; }
 </html>`);
 
   // Save cover image if base64
-  if (hasCoverImage && project.cover.backgroundImage!.startsWith('data:')) {
-    const base64 = project.cover.backgroundImage!.split(',')[1];
+  if (hasCoverImage && coverB64!.startsWith('data:')) {
+    const base64 = coverB64!.split(',')[1];
     zip.file('OEBPS/cover-image.jpg', base64, { base64: true });
   }
 

@@ -153,8 +153,8 @@ export async function exportToPDF(project: Project) {
   /* ═══════════════════  1. COVER  ═══════════════════ */
   fillBg();
   noNumberPages.add(1); // cover = page 1
-  if (project.cover.backgroundImage) {
-    try { doc.addImage(project.cover.backgroundImage, 'JPEG', 0, 0, pageW, pageH); } catch { /* fallback */ }
+  if (coverB64) {
+    try { doc.addImage(coverB64, 'JPEG', 0, 0, pageW, pageH); } catch { /* fallback */ }
   }
   if (project.cover.showTextOverlay && (project.cover.titleText || project.cover.subtitleText || project.cover.authorText)) {
     const pos = project.cover.textPosition || { x: 50, y: 50 };

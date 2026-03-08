@@ -62,7 +62,7 @@ export async function exportToHTML(project: Project): Promise<string> {
 
   const coverImageHTML = hasCoverImage
     ? `<div style="position:relative; width:100%; border-radius:8px; overflow:hidden;">
-        <img src="${project.cover.backgroundImage}" style="width:100%; display:block; border-radius:8px;" alt="Portada" />
+        <img src="${coverB64}" style="width:100%; display:block; border-radius:8px;" alt="Portada" />
         ${coverTextHTML}
       </div>`
     : coverTextHTML;
