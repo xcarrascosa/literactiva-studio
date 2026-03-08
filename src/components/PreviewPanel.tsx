@@ -24,18 +24,18 @@ export function PreviewPanel() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto py-12 px-6">
+    <div className="max-w-2xl mx-auto py-16 px-8">
       {!currentPageId && (
-        <div className="text-center mb-10 pb-8 border-b border-border">
-          <BookOpen className="h-8 w-8 text-primary mx-auto mb-4" />
-          <h1 className="text-2xl font-bold font-narrative mb-2">{currentProject.title}</h1>
+        <div className="text-center mb-12 pb-10 border-b border-border">
+          <BookOpen className="h-10 w-10 text-primary mx-auto mb-6" />
+          <h1 className="text-4xl font-bold font-display mb-3">{currentProject.title}</h1>
           {currentProject.description && (
-            <p className="text-muted-foreground italic mb-2 text-base">{currentProject.description}</p>
+            <p className="text-muted-foreground italic mb-3 text-lg font-narrative">{currentProject.description}</p>
           )}
-          <p className="text-sm text-muted-foreground">por {currentProject.author || 'Anónimo'}</p>
+          <p className="text-base text-muted-foreground">por {currentProject.author || 'Anónimo'}</p>
           <button
             onClick={() => setCurrentPageId(currentProject.pages[0].id)}
-            className="mt-6 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors text-base"
+            className="mt-8 px-8 py-3.5 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors text-lg"
           >
             Comenzar la aventura
           </button>
