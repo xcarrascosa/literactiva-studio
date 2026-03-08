@@ -3,7 +3,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   Save, Eye, Download, ArrowLeft, Map, List, BookOpen,
-  Package, Variable, Image as ImageIcon, CheckCircle, Clock,
+  Image as ImageIcon, CheckCircle, Clock,
   FileText, FileArchive, ScrollText,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -13,8 +13,6 @@ import { MapView } from '@/components/MapView';
 import { PageEditor } from '@/components/PageEditor';
 import { PageList } from '@/components/PageList';
 import { PreviewPanel } from '@/components/PreviewPanel';
-import { ItemsPanel } from '@/components/ItemsPanel';
-import { VariablesPanel } from '@/components/VariablesPanel';
 import { CoverEditor } from '@/components/CoverEditor';
 import { CreditsEditor } from '@/components/CreditsEditor';
 import { ValidationPanel } from '@/components/ValidationPanel';
@@ -29,7 +27,7 @@ import {
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { HelpButton } from '@/components/HelpSystem';
 
-type Tab = 'map' | 'pages' | 'cover' | 'credits' | 'items' | 'variables' | 'preview' | 'validation' | 'history';
+type Tab = 'map' | 'pages' | 'cover' | 'credits' | 'preview' | 'validation' | 'history';
 
 export default function WorkspacePage() {
   const { currentProject, closeProject, updateProjectTitle, saveNow, selectedPageId } = useProjectStore();
@@ -88,8 +86,6 @@ export default function WorkspacePage() {
     { id: 'pages', label: 'Escenas', icon: <List className="h-4 w-4" /> },
     { id: 'cover', label: 'Portada', icon: <ImageIcon className="h-4 w-4" /> },
     { id: 'credits', label: 'Créditos', icon: <ScrollText className="h-4 w-4" /> },
-    { id: 'items', label: 'Items', icon: <Package className="h-4 w-4" /> },
-    { id: 'variables', label: 'Variables', icon: <Variable className="h-4 w-4" /> },
     { id: 'preview', label: 'Vista previa', icon: <Eye className="h-4 w-4" /> },
     { id: 'validation', label: 'Validación', icon: <CheckCircle className="h-4 w-4" /> },
     { id: 'history', label: 'Historial', icon: <Clock className="h-4 w-4" /> },
@@ -139,7 +135,7 @@ export default function WorkspacePage() {
               <FileText className="h-3 w-3" /> HTML (Web interactiva)
             </DropdownMenuItem>
             <DropdownMenuItem onClick={handleExportPDF} className="text-xs gap-2">
-              <FileText className="h-3 w-3" /> PDF (A5)
+              <FileText className="h-3 w-3" /> PDF (6×9 pulgadas)
             </DropdownMenuItem>
             <DropdownMenuItem onClick={handleExportEPub} className="text-xs gap-2">
               <FileArchive className="h-3 w-3" /> ePub
@@ -158,7 +154,7 @@ export default function WorkspacePage() {
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all whitespace-nowrap",
+              "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all whitespace-nowrap",
               activeTab === tab.id
                 ? "bg-primary/10 text-primary"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -168,8 +164,8 @@ export default function WorkspacePage() {
           </button>
         ))}
         <div className="flex-1" />
-        <span className="text-xs text-muted-foreground whitespace-nowrap">
-          {currentProject.pages.length} esc. · {currentProject.items.length} items · {currentProject.variables.length} vars
+        <span className="text-sm text-muted-foreground whitespace-nowrap">
+          {currentProject.pages.length} escenas
         </span>
       </div>
 
@@ -198,7 +194,7 @@ export default function WorkspacePage() {
             </div>
             <div className="flex-1 overflow-y-auto">
               {selectedPageId ? <PageEditor /> : (
-                <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
+                <div className="flex items-center justify-center h-full text-muted-foreground text-base">
                   Selecciona una escena para editarla
                 </div>
               )}
@@ -213,16 +209,6 @@ export default function WorkspacePage() {
         {activeTab === 'credits' && (
           <div className="flex-1 overflow-auto">
             <CreditsEditor />
-          </div>
-        )}
-        {activeTab === 'items' && (
-          <div className="flex-1 overflow-y-auto max-w-2xl mx-auto">
-            <ItemsPanel />
-          </div>
-        )}
-        {activeTab === 'variables' && (
-          <div className="flex-1 overflow-y-auto max-w-2xl mx-auto">
-            <VariablesPanel />
           </div>
         )}
         {activeTab === 'preview' && (

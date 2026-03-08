@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import {
-  Project, BookPage, Choice, GameItem, GameVariable,
-  ChoiceCondition, ChoiceEffect,
+  Project, BookPage, Choice,
   createDefaultPage, createDefaultProject,
 } from '@/types/project';
 
@@ -33,22 +32,6 @@ interface ProjectStore {
   updateChoice: (pageId: string, choiceId: string, updates: Partial<Choice>) => void;
   deleteChoice: (pageId: string, choiceId: string) => void;
 
-  // Conditions & Effects
-  addCondition: (pageId: string, choiceId: string, condition: ChoiceCondition) => void;
-  removeCondition: (pageId: string, choiceId: string, index: number) => void;
-  addEffect: (pageId: string, choiceId: string, effect: ChoiceEffect) => void;
-  removeEffect: (pageId: string, choiceId: string, index: number) => void;
-
-  // Items
-  addItem: (item: Omit<GameItem, 'id'>) => GameItem;
-  updateItem: (itemId: string, updates: Partial<GameItem>) => void;
-  deleteItem: (itemId: string) => void;
-
-  // Variables
-  addVariable: (variable: Omit<GameVariable, 'id'>) => GameVariable;
-  updateVariable: (varId: string, updates: Partial<GameVariable>) => void;
-  deleteVariable: (varId: string) => void;
-
   updatePagePosition: (pageId: string, x: number, y: number) => void;
   saveNow: () => void;
 }
@@ -72,7 +55,6 @@ function saveToStorage(projects: Project[]) {
 function loadFromStorage(): Project[] {
   try {
     let raw = localStorage.getItem(STORAGE_KEY);
-    // Migrate from old key
     if (!raw) {
       raw = localStorage.getItem(OLD_STORAGE_KEY);
       if (raw) {
@@ -81,16 +63,15 @@ function loadFromStorage(): Project[] {
       }
     }
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as Project[];
-    // Migration: ensure items/variables arrays exist
+    const parsed = JSON.parse(raw) as any[];
+    // Migration: strip old items/variables, conditions/effects
     return parsed.map(p => ({
       ...p,
-      items: p.items || [],
-      variables: p.variables || [],
+      items: undefined,
+      variables: undefined,
       credits: p.credits ?? '',
-      pages: (p.pages || []).map(pg => ({
+      pages: (p.pages || []).map((pg: any) => ({
         ...pg,
-        // Migrate old image positions
         image: pg.image ? {
           ...pg.image,
           position: ((pos: string) =>
@@ -99,10 +80,10 @@ function loadFromStorage(): Project[] {
             : pos === 'bottom' ? 'end-of-text'
             : pos)(pg.image.position as string) as any
         } : pg.image,
-        choices: (pg.choices || []).map(c => ({
-          ...c,
-          conditions: c.conditions || [],
-          effects: c.effects || [],
+        choices: (pg.choices || []).map((c: any) => ({
+          id: c.id,
+          text: c.text,
+          targetPageId: c.targetPageId,
         })),
       })),
     }));
@@ -182,8 +163,6 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       const migrated = {
         ...p,
         id: crypto.randomUUID?.() || String(Date.now()),
-        items: p.items || [],
-        variables: p.variables || [],
       };
       const updated = [...projects, migrated];
       persist(updated, null);
@@ -226,7 +205,6 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     const newChoice: Choice = {
       id: crypto.randomUUID?.() || String(Date.now()),
       text: '', targetPageId: null,
-      conditions: [], effects: [],
     };
     updateCurrent(p => ({
       ...p,
@@ -254,79 +232,6 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
-  // Helper to update a specific choice's conditions/effects arrays
-  const updateChoiceField = (pageId: string, choiceId: string, field: 'conditions' | 'effects', updater: (arr: any[]) => any[]) => {
-    updateCurrent(p => ({
-      ...p,
-      pages: p.pages.map(pg => pg.id === pageId ? {
-        ...pg,
-        choices: pg.choices.map(c => c.id === choiceId ? { ...c, [field]: updater(c[field]) } : c),
-      } : pg),
-    }));
-  };
-
-  const addCondition: ProjectStore['addCondition'] = (pageId, choiceId, condition) => {
-    updateChoiceField(pageId, choiceId, 'conditions', arr => [...arr, condition]);
-  };
-  const removeCondition: ProjectStore['removeCondition'] = (pageId, choiceId, index) => {
-    updateChoiceField(pageId, choiceId, 'conditions', arr => arr.filter((_, i) => i !== index));
-  };
-  const addEffect: ProjectStore['addEffect'] = (pageId, choiceId, effect) => {
-    updateChoiceField(pageId, choiceId, 'effects', arr => [...arr, effect]);
-  };
-  const removeEffect: ProjectStore['removeEffect'] = (pageId, choiceId, index) => {
-    updateChoiceField(pageId, choiceId, 'effects', arr => arr.filter((_, i) => i !== index));
-  };
-
-  // Items
-  const addItem: ProjectStore['addItem'] = (item) => {
-    const newItem: GameItem = { ...item, id: crypto.randomUUID?.() || String(Date.now()) };
-    updateCurrent(p => ({ ...p, items: [...p.items, newItem] }));
-    return newItem;
-  };
-  const updateItem: ProjectStore['updateItem'] = (itemId, updates) => {
-    updateCurrent(p => ({ ...p, items: p.items.map(i => i.id === itemId ? { ...i, ...updates } : i) }));
-  };
-  const deleteItem: ProjectStore['deleteItem'] = (itemId) => {
-    updateCurrent(p => ({
-      ...p,
-      items: p.items.filter(i => i.id !== itemId),
-      // Clean up references in conditions/effects
-      pages: p.pages.map(pg => ({
-        ...pg,
-        choices: pg.choices.map(c => ({
-          ...c,
-          conditions: c.conditions.filter(cond => !(cond.type === 'hasItem' && cond.itemId === itemId)),
-          effects: c.effects.filter(eff => !((eff.type === 'giveItem' || eff.type === 'removeItem') && eff.itemId === itemId)),
-        })),
-      })),
-    }));
-  };
-
-  // Variables
-  const addVariable: ProjectStore['addVariable'] = (variable) => {
-    const newVar: GameVariable = { ...variable, id: crypto.randomUUID?.() || String(Date.now()) };
-    updateCurrent(p => ({ ...p, variables: [...p.variables, newVar] }));
-    return newVar;
-  };
-  const updateVariable: ProjectStore['updateVariable'] = (varId, updates) => {
-    updateCurrent(p => ({ ...p, variables: p.variables.map(v => v.id === varId ? { ...v, ...updates } : v) }));
-  };
-  const deleteVariable: ProjectStore['deleteVariable'] = (varId) => {
-    updateCurrent(p => ({
-      ...p,
-      variables: p.variables.filter(v => v.id !== varId),
-      pages: p.pages.map(pg => ({
-        ...pg,
-        choices: pg.choices.map(c => ({
-          ...c,
-          conditions: c.conditions.filter(cond => !(cond.type === 'variable' && cond.variableId === varId)),
-          effects: c.effects.filter(eff => !(eff.type === 'modifyVariable' && eff.variableId === varId)),
-        })),
-      })),
-    }));
-  };
-
   const updatePagePosition: ProjectStore['updatePagePosition'] = (pageId, x, y) => {
     updateCurrent(p => ({
       ...p,
@@ -347,9 +252,6 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       importProject, exportProjectJSON, updateProjectTitle, updateCurrent,
       selectPage, addPage, updatePage, deletePage,
       addChoice, updateChoice, deleteChoice,
-      addCondition, removeCondition, addEffect, removeEffect,
-      addItem, updateItem, deleteItem,
-      addVariable, updateVariable, deleteVariable,
       updatePagePosition, saveNow,
     }}>
       {children}
