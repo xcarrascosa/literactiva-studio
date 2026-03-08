@@ -227,28 +227,12 @@ export async function exportToPDF(project: Project) {
       if ((d.textContent || '').trim().toLowerCase() === titleNorm) contentAlreadyHasTitle = true;
     }
 
-    // Title — only render separately if content doesn't already have it
-    if (scene.title && !contentAlreadyHasTitle) {
-      doc.setFont('times', 'bold'); doc.setFontSize(14); doc.setTextColor(60, 30, 100);
-      const tl = doc.splitTextToSize(scene.title, cw);
-      doc.text(tl, mg, curY);
-      curY += tl.length * 6 + 4;
-    }
-
-    // Add title to index (once)
-    if (scene.title) {
-      indexEntries.push({ level: 1, text: scene.title, sceneNum: scene.number, pdfPage: scenePdfPage });
-    }
-
-    // H1/H2 inside content → index, skipping duplicates of the title
-    extractH1H2(scene.content).forEach(h => {
-      if (h.text.trim().toLowerCase() === titleNorm) return;
-      indexEntries.push({ level: h.level, text: h.text, sceneNum: scene.number, pdfPage: scenePdfPage });
-    });
-
-    // Scene image (below title, above content)
+    // Prepare image drawing helper
     const imgB64 = imageMap.get(scene.id);
-    if (imgB64) {
+    const imgPos = scene.image?.position || 'after-title';
+
+    const drawSceneImage = async () => {
+      if (!imgB64) return;
       try {
         const img = await new Promise<HTMLImageElement>((resolve, reject) => {
           const el = new window.Image();
@@ -269,7 +253,32 @@ export async function exportToPDF(project: Project) {
         doc.addImage(imgB64, fmt, offsetX, curY, drawW, drawH);
         curY += drawH + 4;
       } catch { /* skip */ }
+    };
+
+    // Image BEFORE title
+    if (imgPos === 'before-title') await drawSceneImage();
+
+    // Title — only render separately if content doesn't already have it
+    if (scene.title && !contentAlreadyHasTitle) {
+      doc.setFont('times', 'bold'); doc.setFontSize(14); doc.setTextColor(60, 30, 100);
+      const tl = doc.splitTextToSize(scene.title, cw);
+      doc.text(tl, mg, curY);
+      curY += tl.length * 6 + 4;
     }
+
+    // Image AFTER title
+    if (imgPos === 'after-title') await drawSceneImage();
+
+    // Add title to index (once)
+    if (scene.title) {
+      indexEntries.push({ level: 1, text: scene.title, sceneNum: scene.number, pdfPage: scenePdfPage });
+    }
+
+    // H1/H2 inside content → index, skipping duplicates of the title
+    extractH1H2(scene.content).forEach(h => {
+      if (h.text.trim().toLowerCase() === titleNorm) return;
+      indexEntries.push({ level: h.level, text: h.text, sceneNum: scene.number, pdfPage: scenePdfPage });
+    });
 
     // Content
     const paras = parseHTMLContent(scene.content);
@@ -324,6 +333,9 @@ export async function exportToPDF(project: Project) {
       }
       curY += 1.5;
     }
+
+    // Image at END OF TEXT
+    if (imgPos === 'end-of-text') await drawSceneImage();
 
     /* ── Choices ── */
     if (!scene.isEnding && scene.choices.length > 0) {

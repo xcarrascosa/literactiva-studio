@@ -21,12 +21,17 @@ export async function exportToHTML(project: Project): Promise<string> {
         ? `<div class="ending">— FIN —<br/><a class="btn-restart" href="#" onclick="restartGame(event)">Reiniciar</a></div>`
         : '';
 
+    const imgTag = page.image ? `<img src="${imageMap.get(page.id) || page.image.url}" class="page-image" style="width:100%;max-height:300px;object-fit:cover;border-radius:8px;margin:0.8em 0;" />` : '';
+    const pos = page.image?.position || 'after-title';
+
     return `
     <div id="page-${page.id}" class="page" style="display:none;">
       <div class="page-number">Escena ${page.number}</div>
+      ${pos === 'before-title' ? imgTag : ''}
       ${page.title ? `<h2>${page.title}</h2>` : ''}
-      ${page.image ? `<img src="${imageMap.get(page.id) || page.image.url}" class="page-image img-${page.image.position}" />` : ''}
+      ${pos === 'after-title' ? imgTag : ''}
       <div class="content">${page.content}</div>
+      ${pos === 'end-of-text' ? imgTag : ''}
       ${choicesHTML}
     </div>`;
   }).join('\n');

@@ -67,7 +67,7 @@ export function PageEditor() {
     }
     const reader = new FileReader();
     reader.onload = (ev) => {
-      updatePage(page.id, { image: { url: ev.target?.result as string, position: 'top' } });
+      updatePage(page.id, { image: { url: ev.target?.result as string, position: 'after-title' } });
     };
     reader.readAsDataURL(file);
     e.target.value = '';
@@ -80,7 +80,7 @@ export function PageEditor() {
       if (warning) {
         if (!confirm(warning + '\n\n¿Continuar de todos modos?')) return;
       }
-      updatePage(page.id, { image: { url: imageUrl.trim(), position: 'top' } });
+      updatePage(page.id, { image: { url: imageUrl.trim(), position: 'after-title' } });
       setImageUrl('');
       setShowImageForm(false);
     }
@@ -129,9 +129,9 @@ export function PageEditor() {
           >
             <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="top">Arriba</SelectItem>
-              <SelectItem value="center">Centro</SelectItem>
-              <SelectItem value="bottom">Abajo</SelectItem>
+              <SelectItem value="before-title">Antes del título</SelectItem>
+              <SelectItem value="after-title">Después del título</SelectItem>
+              <SelectItem value="end-of-text">Al final del texto</SelectItem>
             </SelectContent>
           </Select>
         </div>

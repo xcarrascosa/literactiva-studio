@@ -73,7 +73,7 @@ export interface Choice {
 
 export interface PageImage {
   url: string;
-  position: 'top' | 'center' | 'bottom';
+  position: 'before-title' | 'after-title' | 'end-of-text';
 }
 
 export interface BookPage {
