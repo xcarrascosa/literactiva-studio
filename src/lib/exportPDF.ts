@@ -398,7 +398,7 @@ export async function exportToPDF(project: Project) {
 
       curY += 16;
     }
-  });
+  }
 
   /* ═══════════════════  5. BLANK BEFORE INDEX  ═══════════════════ */
   blankPg();
