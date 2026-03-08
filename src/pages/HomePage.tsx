@@ -152,22 +152,29 @@ export default function HomePage() {
                   onClick={() => openProject(project.id)}
                   className="group cursor-pointer rounded-xl border border-border bg-card hover:border-primary/40 transition-all duration-200 overflow-hidden"
                 >
-                  <div className={`h-28 bg-gradient-to-br ${genreColors[project.genre]} flex items-end p-4`}>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-background/60 backdrop-blur-sm text-foreground/80">
+                  <div className={`h-36 bg-gradient-to-br ${genreColors[project.genre]} flex items-end p-4 relative overflow-hidden`}>
+                    {project.cover?.backgroundImage && (
+                      <img
+                        src={project.cover.backgroundImage}
+                        alt=""
+                        className="absolute inset-0 w-full h-full object-cover"
+                      />
+                    )}
+                    <span className="relative z-10 text-xs px-2.5 py-1 rounded-full bg-background/70 backdrop-blur-sm text-foreground/90 font-medium">
                       {project.genre}
                     </span>
                   </div>
-                  <div className="p-4">
-                    <h3 className="font-semibold text-sm mb-1 truncate group-hover:text-primary transition-colors">
+                  <div className="p-5">
+                    <h3 className="font-display font-semibold text-base mb-1.5 truncate group-hover:text-primary transition-colors">
                       {project.title}
                     </h3>
-                    <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{project.description || 'Sin descripción'}</p>
+                    <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{project.description || 'Sin descripción'}</p>
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <FileText className="h-3 w-3" /> {project.pages.length} esc.
+                      <span className="flex items-center gap-1.5">
+                        <FileText className="h-3.5 w-3.5" /> {project.pages.length} escenas
                       </span>
-                      <span className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
+                      <span className="flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5" />
                         {new Date(project.metadata.modified).toLocaleDateString('es')}
                       </span>
                     </div>
