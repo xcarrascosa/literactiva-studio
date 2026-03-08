@@ -165,7 +165,7 @@ ${creditsContent}
     zip.file(`OEBPS/page${i}.xhtml`, `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
-<head><title>Pág. ${page.number} - ${escXML(page.title)}</title><link rel="stylesheet" href="style.css"/></head>
+<head><title>Esc. ${page.number} - ${escXML(page.title)}</title><link rel="stylesheet" href="style.css"/></head>
 <body>${html}</body>
 </html>`);
   });
