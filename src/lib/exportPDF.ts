@@ -121,7 +121,7 @@ export async function exportToPDF(project: Project) {
 
   /* ── helpers ── */
   const fillBg = () => { doc.setFillColor(255, 255, 255); doc.rect(0, 0, pageW, pageH, 'F'); };
-  const addPg = () => { doc.addPage(); fillBg(); curY = mg; };
+  const addPg = () => { doc.addPage(); fillBg(); curY = topContentY; };
   const blankPg = () => { addPg(); noNumberPages.add(doc.getNumberOfPages()); };
 
   function needSpace(h: number) {
