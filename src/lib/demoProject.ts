@@ -1,4 +1,5 @@
 import { Project, BookPage, Choice, GameItem, GameVariable } from '@/types/project';
+import demoEscena1 from '@/assets/demo-escena1.png';
 
 function uid() {
   return crypto.randomUUID?.() || String(Date.now() + Math.random());
