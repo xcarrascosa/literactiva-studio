@@ -169,12 +169,17 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground antialiased;
     font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    letter-spacing: -0.003em;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
   }
 }
 

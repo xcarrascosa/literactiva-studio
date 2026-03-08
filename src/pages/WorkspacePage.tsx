@@ -98,7 +98,7 @@ export default function WorkspacePage() {
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={closeProject}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <BookOpen className="h-4 w-4 text-primary" />
+        <BookOpen className="h-4 w-4 text-primary" /><span className="text-sm font-display font-bold tracking-tight hidden sm:inline">Literactiva</span>
         {editingTitle ? (
           <Input
             className="h-7 w-52 text-sm"
