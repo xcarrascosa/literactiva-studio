@@ -80,7 +80,7 @@ export function PageEditor() {
       if (warning) {
         if (!confirm(warning + '\n\n¿Continuar de todos modos?')) return;
       }
-      updatePage(page.id, { image: { url: imageUrl.trim(), position: 'top' } });
+      updatePage(page.id, { image: { url: imageUrl.trim(), position: 'after-title' } });
       setImageUrl('');
       setShowImageForm(false);
     }
