@@ -1,7 +1,7 @@
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { Project } from '@/types/project';
-import { preloadProjectImages } from '@/lib/imageUtils';
+import { preloadProjectImages, preloadCoverImage } from '@/lib/imageUtils';
 
 export async function exportToEPub(project: Project) {
   const zip = new JSZip();
