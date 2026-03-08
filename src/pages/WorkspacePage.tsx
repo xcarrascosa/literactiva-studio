@@ -169,7 +169,7 @@ export default function WorkspacePage() {
         ))}
         <div className="flex-1" />
         <span className="text-xs text-muted-foreground whitespace-nowrap">
-          {currentProject.pages.length} pág. · {currentProject.items.length} items · {currentProject.variables.length} vars
+          {currentProject.pages.length} esc. · {currentProject.items.length} items · {currentProject.variables.length} vars
         </span>
       </div>
 
