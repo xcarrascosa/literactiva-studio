@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 
 type Tab = 'map' | 'pages' | 'cover' | 'credits' | 'items' | 'variables' | 'preview' | 'validation' | 'history';
 
