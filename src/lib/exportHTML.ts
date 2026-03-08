@@ -44,7 +44,7 @@ export async function exportToHTML(project: Project): Promise<string> {
   const hasCredits = !!project.credits;
 
   // Cover HTML with image
-  const hasCoverImage = !!project.cover.backgroundImage;
+  const hasCoverImage = !!coverB64;
 
   let coverTextHTML = '';
   if (project.cover.showTextOverlay && (project.cover.titleText || project.cover.subtitleText || project.cover.authorText)) {
