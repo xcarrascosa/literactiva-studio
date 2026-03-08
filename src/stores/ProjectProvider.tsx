@@ -93,10 +93,11 @@ function loadFromStorage(): Project[] {
         // Migrate old image positions
         image: pg.image ? {
           ...pg.image,
-          position: pg.image.position === 'top' ? 'before-title'
-            : pg.image.position === 'center' ? 'after-title'
-            : pg.image.position === 'bottom' ? 'end-of-text'
-            : pg.image.position
+          position: ((pos: string) =>
+            pos === 'top' ? 'before-title'
+            : pos === 'center' ? 'after-title'
+            : pos === 'bottom' ? 'end-of-text'
+            : pos)(pg.image.position as string) as any
         } : pg.image,
         choices: (pg.choices || []).map(c => ({
           ...c,
