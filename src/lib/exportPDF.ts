@@ -217,7 +217,7 @@ export async function exportToPDF(project: Project) {
     if (sceneIdx === 0) firstScenePdfPage = scenePdfPage;
 
     // No scene label — clean page for the reader
-    curY += 2;
+    curY += 8; // breathing room before title/image
 
     // Check if content already starts with a heading matching the title
     const titleNorm = (scene.title || '').trim().toLowerCase();
