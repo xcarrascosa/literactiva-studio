@@ -43,31 +43,35 @@ export async function exportToHTML(project: Project): Promise<string> {
   const hasCredits = !!project.credits;
 
   // Cover HTML with image
-  const coverStyle = project.cover.backgroundImage
-    ? `background-image: url(${project.cover.backgroundImage}); background-size: cover; background-position: center; min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;`
-    : `text-align: center; padding: 4rem 2rem; border-bottom: 1px solid #2a2d3a; margin-bottom: 2rem;`;
+  const hasCoverImage = !!project.cover.backgroundImage;
 
   let coverTextHTML = '';
   if (project.cover.showTextOverlay && (project.cover.titleText || project.cover.subtitleText || project.cover.authorText)) {
     const pos = project.cover.textPosition || { x: 50, y: 50 };
-    coverTextHTML = `<div style="position:absolute; left:${pos.x}%; top:${pos.y}%; transform:translate(-50%,-50%); background:rgba(0,0,0,0.9); padding:1.5rem 2rem; font-family:Helvetica,Arial,sans-serif; text-align:center;">
+    coverTextHTML = `<div style="position:absolute; left:${pos.x}%; top:${pos.y}%; transform:translate(-50%,-50%); background:rgba(0,0,0,0.9); padding:1.5rem 2rem; font-family:Helvetica,Arial,sans-serif; text-align:center; z-index:1;">
       ${project.cover.titleText ? `<h1 style="color:white; font-size:2rem; margin-bottom:0.3rem;">${project.cover.titleText}</h1>` : ''}
       ${project.cover.subtitleText ? `<p style="color:#ddd; font-style:italic; font-size:0.9rem;">${project.cover.subtitleText}</p>` : ''}
       ${project.cover.authorText ? `<p style="color:#bbb; font-size:0.85rem; margin-top:0.5rem;">${project.cover.authorText}</p>` : ''}
     </div>`;
-  } else if (!project.cover.backgroundImage) {
+  } else if (!hasCoverImage) {
     coverTextHTML = `<h1 style="font-size:2.5rem; margin-bottom:0.5rem; color:#a78bfa;">${project.title}</h1>
       <p class="subtitle">${project.description}</p>
       <p class="author">por ${project.author}</p>`;
   }
 
-  // Credits page (clickable)
+  const coverImageHTML = hasCoverImage
+    ? `<div style="position:relative; width:100%; min-height:60vh; background-image:url(${project.cover.backgroundImage}); background-size:cover; background-position:center; border-radius:8px; overflow:hidden;">
+        ${coverTextHTML}
+      </div>`
+    : coverTextHTML;
+
+  // Credits page (clickable) — "Continuar" starts the game instead of going back to cover
   const creditsPageHTML = hasCredits ? `
     <div id="credits-page" class="page" style="display:none;">
       <h2 style="color:#a78bfa; margin-bottom:1rem;">Créditos</h2>
       <div class="content">${project.credits}</div>
       <div style="margin-top:2rem; text-align:center;">
-        <a class="choice" href="#" onclick="hideCredits(event)">Continuar</a>
+        <a class="choice" href="#" onclick="startGame(event)">Empezar</a>
       </div>
     </div>` : '';
 
@@ -148,11 +152,11 @@ export async function exportToHTML(project: Project): Promise<string> {
 </head>
 <body>
 <div class="book">
-  <div class="cover" id="cover" style="${coverStyle}">
-    ${coverTextHTML}
-    <div class="cover-buttons">
+  <div class="cover" id="cover" style="text-align:center; padding:2rem; border-bottom:1px solid #2a2d3a; margin-bottom:2rem;">
+    ${coverImageHTML}
+    <div class="cover-buttons" style="margin-top:2rem;">
       ${hasCredits ? `<a class="choice" href="#" onclick="showCredits(event)">Créditos</a>` : ''}
-      <a class="choice" href="#" onclick="startGame(event)">Comenzar la aventura</a>
+      <a class="choice" href="#" onclick="startGame(event)">Empezar</a>
     </div>
   </div>
   ${creditsPageHTML}
