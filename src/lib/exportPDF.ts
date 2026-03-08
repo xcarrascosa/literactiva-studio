@@ -334,6 +334,9 @@ export async function exportToPDF(project: Project) {
       curY += 1.5;
     }
 
+    // Image at END OF TEXT
+    if (imgPos === 'end-of-text') await drawSceneImage();
+
     /* ── Choices ── */
     if (!scene.isEnding && scene.choices.length > 0) {
       needSpace(20);
