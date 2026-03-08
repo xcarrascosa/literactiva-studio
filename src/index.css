@@ -43,9 +43,9 @@
     --success: 145 60% 45%;
     --warning: 38 90% 55%;
     --ending: 340 65% 55%;
-    --font-display: 'Inter', sans-serif;
-    --font-body: 'Inter', sans-serif;
-    --font-narrative: 'Lora', serif;
+    --font-display: 'Playfair Display', 'Georgia', serif;
+    --font-body: 'Source Serif 4', 'Georgia', serif;
+    --font-narrative: 'Source Serif 4', 'Georgia', serif;
   }
 
   /* === LIGHT === */
