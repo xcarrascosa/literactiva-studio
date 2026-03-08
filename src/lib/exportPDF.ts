@@ -96,12 +96,14 @@ export async function exportToPDF(project: Project) {
   const imageMap = await preloadProjectImages(project.pages);
   const coverB64 = await preloadCoverImage(project.cover.backgroundImage);
 
-  const doc = new jsPDF({ format: 'a5', unit: 'mm' });
+  // Amazon KDP standard: 6x9 inches = 152.4 x 228.6 mm
+  const doc = new jsPDF({ format: [152.4, 228.6], unit: 'mm' });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
-  const mg = 15;
+  const mg = 18;
   const cw = pageW - mg * 2;
   const bodyLH = 5.5;
+  const topContentY = 22; // comfortable start below page number
 
   const scenePages: Record<string, number> = {};
   const choiceLinks: DeferredLink[] = [];
@@ -114,12 +116,12 @@ export async function exportToPDF(project: Project) {
   // Track pages that should NOT have page numbers (first 4: cover, blank, credits, blank)
   const noNumberPages = new Set<number>();
 
-  let curY = mg;
-  let firstScenePdfPage = 0; // will be set when we render the first scene
+  let curY = topContentY;
+  let firstScenePdfPage = 0;
 
   /* ── helpers ── */
   const fillBg = () => { doc.setFillColor(255, 255, 255); doc.rect(0, 0, pageW, pageH, 'F'); };
-  const addPg = () => { doc.addPage(); fillBg(); curY = mg; };
+  const addPg = () => { doc.addPage(); fillBg(); curY = topContentY; };
   const blankPg = () => { addPg(); noNumberPages.add(doc.getNumberOfPages()); };
 
   function needSpace(h: number) {
@@ -215,7 +217,7 @@ export async function exportToPDF(project: Project) {
     if (sceneIdx === 0) firstScenePdfPage = scenePdfPage;
 
     // No scene label — clean page for the reader
-    curY += 2;
+    curY += 8; // breathing room before title/image
 
     // Check if content already starts with a heading matching the title
     const titleNorm = (scene.title || '').trim().toLowerCase();
