@@ -5,13 +5,51 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
-import { ImageIcon, Upload, Trash2, GripVertical } from 'lucide-react';
+import { ImageIcon, Upload, Trash2, GripVertical, AlertTriangle } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+const MAX_FILE_SIZE_MB = 2;
+const MAX_FILE_SIZE = MAX_FILE_SIZE_MB * 1024 * 1024;
+const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const MAX_DIMENSION = 4000;
+
+function validateImageFile(file: File): string | null {
+  if (!ACCEPTED_TYPES.includes(file.type)) {
+    return `Formato no soportado. Usa JPG, PNG, WebP o GIF.`;
+  }
+  if (file.size > MAX_FILE_SIZE) {
+    return `La imagen es demasiado grande (${(file.size / 1024 / 1024).toFixed(1)} MB). Máximo ${MAX_FILE_SIZE_MB} MB.`;
+  }
+  return null;
+}
+
+function resizeImageIfNeeded(dataUrl: string, maxDim: number): Promise<string> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      if (img.width <= maxDim && img.height <= maxDim) {
+        resolve(dataUrl);
+        return;
+      }
+      const scale = Math.min(maxDim / img.width, maxDim / img.height);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
 
 export function CoverEditor() {
   const { currentProject, updateCurrent } = useProjectStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
+  const { toast } = useToast();
 
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
     e.preventDefault();
@@ -41,12 +79,22 @@ export function CoverEditor() {
     updateCurrent(p => ({ ...p, cover: { ...p.cover, ...updates } }));
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    
+    const error = validateImageFile(file);
+    if (error) {
+      toast({ title: 'Error de imagen', description: error, variant: 'destructive' });
+      e.target.value = '';
+      return;
+    }
+
     const reader = new FileReader();
-    reader.onload = (ev) => {
-      updateCover({ backgroundImage: ev.target?.result as string });
+    reader.onload = async (ev) => {
+      const raw = ev.target?.result as string;
+      const resized = await resizeImageIfNeeded(raw, MAX_DIMENSION);
+      updateCover({ backgroundImage: resized });
     };
     reader.readAsDataURL(file);
     e.target.value = '';
@@ -54,7 +102,13 @@ export function CoverEditor() {
 
   const handleImageUrl = () => {
     const url = prompt('URL de la imagen de portada:');
-    if (url) updateCover({ backgroundImage: url });
+    if (url) {
+      if (!/^https?:\/\/.+/.test(url)) {
+        toast({ title: 'URL inválida', description: 'Introduce una URL válida (https://...)', variant: 'destructive' });
+        return;
+      }
+      updateCover({ backgroundImage: url });
+    }
   };
 
   const hasAnyText = cover.titleText || cover.subtitleText || cover.authorText;
@@ -142,7 +196,10 @@ export function CoverEditor() {
               </Button>
             )}
           </div>
-          <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+          <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={handleImageUpload} />
+          <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+            <AlertTriangle className="h-3 w-3" /> Máx. {MAX_FILE_SIZE_MB} MB · JPG, PNG, WebP o GIF
+          </p>
         </div>
 
         <Separator />
@@ -166,6 +223,7 @@ export function CoverEditor() {
                 onChange={e => updateCover({ titleText: e.target.value })}
                 className="h-8 text-sm"
                 placeholder="Título del libro"
+                maxLength={100}
               />
             </div>
             <div className="space-y-1.5">
@@ -175,6 +233,7 @@ export function CoverEditor() {
                 onChange={e => updateCover({ subtitleText: e.target.value })}
                 className="h-8 text-sm"
                 placeholder="Una frase descriptiva..."
+                maxLength={200}
               />
             </div>
             <div className="space-y-1.5">
@@ -184,6 +243,7 @@ export function CoverEditor() {
                 onChange={e => updateCover({ authorText: e.target.value })}
                 className="h-8 text-sm"
                 placeholder="Tu nombre"
+                maxLength={100}
               />
             </div>
             <p className="text-[10px] text-muted-foreground">
