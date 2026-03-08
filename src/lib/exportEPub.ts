@@ -6,6 +6,9 @@ import { preloadProjectImages } from '@/lib/imageUtils';
 export async function exportToEPub(project: Project) {
   const zip = new JSZip();
 
+  // Preload all page images to base64
+  const imageMap = await preloadProjectImages(project.pages);
+
   zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
 
   zip.file('META-INF/container.xml', `<?xml version="1.0" encoding="UTF-8"?>
@@ -22,14 +25,12 @@ export async function exportToEPub(project: Project) {
   // Collect page images for manifest
   const pageImages: { idx: number; data: string; ext: string; mime: string }[] = [];
   sortedPages.forEach((page, i) => {
-    if (page.image?.url) {
-      const url = page.image.url;
-      let ext = 'png';
-      let mime = 'image/png';
-      if (url.includes('image/jpeg') || url.endsWith('.jpg') || url.endsWith('.jpeg')) {
-        ext = 'jpg'; mime = 'image/jpeg';
-      }
-      pageImages.push({ idx: i, data: url, ext, mime });
+    const b64 = imageMap.get(page.id);
+    if (b64) {
+      const isJpeg = b64.includes('image/jpeg');
+      const ext = isJpeg ? 'jpg' : 'png';
+      const mime = isJpeg ? 'image/jpeg' : 'image/png';
+      pageImages.push({ idx: i, data: b64, ext, mime });
     }
   });
 
