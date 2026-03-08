@@ -152,11 +152,11 @@ export async function exportToHTML(project: Project): Promise<string> {
 </head>
 <body>
 <div class="book">
-  <div class="cover" id="cover" style="${coverStyle}">
-    ${coverTextHTML}
-    <div class="cover-buttons">
+  <div class="cover" id="cover" style="text-align:center; padding:2rem; border-bottom:1px solid #2a2d3a; margin-bottom:2rem;">
+    ${coverImageHTML}
+    <div class="cover-buttons" style="margin-top:2rem;">
       ${hasCredits ? `<a class="choice" href="#" onclick="showCredits(event)">Créditos</a>` : ''}
-      <a class="choice" href="#" onclick="startGame(event)">Comenzar la aventura</a>
+      <a class="choice" href="#" onclick="startGame(event)">Empezar</a>
     </div>
   </div>
   ${creditsPageHTML}
