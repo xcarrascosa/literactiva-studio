@@ -246,13 +246,24 @@ export async function exportToPDF(project: Project) {
       try {
         const imgUrl = scene.image.url;
         const imgMaxW = cw;
-        const imgMaxH = 50; // max height in mm
-        needSpace(imgMaxH + 6);
-        // Determine image format
+        const imgMaxH = 55;
+        // Load image to get natural dimensions
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const el = new window.Image();
+          el.onload = () => resolve(el);
+          el.onerror = reject;
+          el.src = imgUrl;
+        });
+        const ratio = img.naturalWidth / img.naturalHeight;
+        let drawW = imgMaxW;
+        let drawH = drawW / ratio;
+        if (drawH > imgMaxH) { drawH = imgMaxH; drawW = drawH * ratio; }
+        const offsetX = mg + (cw - drawW) / 2; // center
+        needSpace(drawH + 6);
         const isJpeg = imgUrl.includes('image/jpeg') || imgUrl.endsWith('.jpg') || imgUrl.endsWith('.jpeg');
         const fmt = isJpeg ? 'JPEG' : 'PNG';
-        doc.addImage(imgUrl, fmt, mg, curY, imgMaxW, imgMaxH);
-        curY += imgMaxH + 4;
+        doc.addImage(imgUrl, fmt, offsetX, curY, drawW, drawH);
+        curY += drawH + 4;
       } catch { /* skip image on error */ }
     }
 
