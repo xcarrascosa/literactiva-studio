@@ -462,20 +462,20 @@ export async function exportToPDF(project: Project) {
     });
   }
 
-  /* ═══════════════════  7. PAGE NUMBERS  ═══════════════════ */
+  /* ═══════════════════  7. PAGE NUMBERS (top corners, bold) ═══════════════════ */
   const totalPages = doc.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
     if (noNumberPages.has(p)) continue;
     doc.setPage(p);
-    doc.setFont('times', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(140, 140, 140);
+    doc.setFont('times', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(100, 100, 100);
     const numStr = String(p);
-    // Even pages: bottom-left. Odd pages: bottom-right.
+    // Even pages: top-left. Odd pages: top-right.
     if (p % 2 === 0) {
-      doc.text(numStr, mg, pageH - 8);
+      doc.text(numStr, mg, 8);
     } else {
-      doc.text(numStr, pageW - mg, pageH - 8, { align: 'right' });
+      doc.text(numStr, pageW - mg, 8, { align: 'right' });
     }
   }
 
