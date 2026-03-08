@@ -1,8 +1,9 @@
 import { Project } from '@/types/project';
-import { preloadProjectImages } from '@/lib/imageUtils';
+import { preloadProjectImages, preloadCoverImage } from '@/lib/imageUtils';
 
 export async function exportToHTML(project: Project): Promise<string> {
   const imageMap = await preloadProjectImages(project.pages);
+  const coverB64 = await preloadCoverImage(project.cover.backgroundImage);
   const pages = project.pages;
   const { items, variables } = project;
 
