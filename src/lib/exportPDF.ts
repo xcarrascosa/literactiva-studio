@@ -351,7 +351,6 @@ export async function exportToPDF(project: Project) {
 
       scene.choices.forEach(choice => {
         const target = project.pages.find(p => p.id === choice.targetPageId);
-        const targetLabel = target ? `${target.number}` : '?';
         needSpace(bodyLH * 2);
 
         // Choice text in bold, left-aligned (ragged right)
@@ -370,9 +369,15 @@ export async function exportToPDF(project: Project) {
           if (li < lines.length - 1) { curY += bodyLH; needSpace(bodyLH); }
         }
 
-        // Page number right-justified on the first line
-        doc.setFont('times', 'normal'); doc.setFontSize(10); doc.setTextColor(120, 80, 160);
-        doc.text(targetLabel, pageW - mg, linkY, { align: 'right' });
+        // Defer the page number — will be filled after all scenes are rendered
+        if (choice.targetPageId) {
+          deferredPageNums.push({
+            pdfPage: doc.getNumberOfPages(),
+            x: pageW - mg,
+            y: linkY,
+            targetSceneId: choice.targetPageId,
+          });
+        }
 
         const blockH = lines.length * bodyLH + 2;
 
