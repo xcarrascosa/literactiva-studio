@@ -177,7 +177,7 @@ export function PageEditor() {
         </div>
 
         {page.isEnding && (
-          <p className="text-xs text-muted-foreground italic">Esta página es un final, no tiene decisiones.</p>
+          <p className="text-xs text-muted-foreground italic">Esta escena es un final, no tiene decisiones.</p>
         )}
 
         {page.choices.map((choice, i) => (
