@@ -89,6 +89,7 @@ export default function HomePage() {
           <h1 className="text-xl font-semibold tracking-tight">Literactiva Studio</h1>
         </div>
         <div className="flex gap-2 items-center">
+          <HelpButton />
           <ThemeSwitcher />
           <Button variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()}>
             <Upload className="h-4 w-4 mr-2" /> Importar
