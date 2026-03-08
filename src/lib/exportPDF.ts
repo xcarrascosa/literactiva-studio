@@ -241,6 +241,21 @@ export function exportToPDF(project: Project) {
       indexEntries.push({ level: h.level, text: h.text, sceneNum: scene.number, pdfPage: scenePdfPage });
     });
 
+    // Scene image (below title, above content)
+    if (scene.image?.url) {
+      try {
+        const imgUrl = scene.image.url;
+        const imgMaxW = cw;
+        const imgMaxH = 50; // max height in mm
+        needSpace(imgMaxH + 6);
+        // Determine image format
+        const isJpeg = imgUrl.includes('image/jpeg') || imgUrl.endsWith('.jpg') || imgUrl.endsWith('.jpeg');
+        const fmt = isJpeg ? 'JPEG' : 'PNG';
+        doc.addImage(imgUrl, fmt, mg, curY, imgMaxW, imgMaxH);
+        curY += imgMaxH + 4;
+      } catch { /* skip image on error */ }
+    }
+
     // Content
     const paras = parseHTMLContent(scene.content);
     let firstPDone = false;

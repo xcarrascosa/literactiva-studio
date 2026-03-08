@@ -66,7 +66,7 @@ export async function exportToEPub(project: Project) {
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
     <item id="style" href="style.css" media-type="text/css"/>
     <item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>
-${coverImageManifest}${hasCredits ? '    <item id="credits" href="credits.xhtml" media-type="application/xhtml+xml"/>\n' : ''}${manifestItems}
+${coverImageManifest}${pageImagesManifestStr}${hasCredits ? '    <item id="credits" href="credits.xhtml" media-type="application/xhtml+xml"/>\n' : ''}${manifestItems}
     <item id="index" href="index.xhtml" media-type="application/xhtml+xml"/>
   </manifest>
   <spine>
