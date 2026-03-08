@@ -46,3 +46,16 @@ export async function preloadProjectImages(
   await Promise.all(promises);
   return map;
 }
+
+/**
+ * Preload the cover image to base64 if it exists and isn't already base64.
+ */
+export async function preloadCoverImage(url: string | null): Promise<string | null> {
+  if (!url) return null;
+  if (url.startsWith('data:')) return url;
+  try {
+    return await imageToBase64(url);
+  } catch {
+    return null;
+  }
+}
