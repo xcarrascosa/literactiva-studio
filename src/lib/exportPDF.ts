@@ -200,7 +200,8 @@ export async function exportToPDF(project: Project) {
   const sorted = [...project.pages].sort((a, b) => a.number - b.number);
   const indexEntries: { level: number; text: string; sceneNum: number; pdfPage: number }[] = [];
 
-  sorted.forEach((scene, sceneIdx) => {
+  for (let sceneIdx = 0; sceneIdx < sorted.length; sceneIdx++) {
+    const scene = sorted[sceneIdx];
     addPg();
     const scenePdfPage = doc.getNumberOfPages();
     scenePages[scene.id] = scenePdfPage;
