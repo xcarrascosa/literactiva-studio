@@ -18,6 +18,20 @@ export async function exportToEPub(project: Project) {
   const uuid = project.id;
   const hasCredits = !!project.credits;
 
+  // Collect page images for manifest
+  const pageImages: { idx: number; data: string; ext: string; mime: string }[] = [];
+  sortedPages.forEach((page, i) => {
+    if (page.image?.url) {
+      const url = page.image.url;
+      let ext = 'png';
+      let mime = 'image/png';
+      if (url.includes('image/jpeg') || url.endsWith('.jpg') || url.endsWith('.jpeg')) {
+        ext = 'jpg'; mime = 'image/jpeg';
+      }
+      pageImages.push({ idx: i, data: url, ext, mime });
+    }
+  });
+
   // Manifest & spine items for pages
   const manifestItems = sortedPages.map((_, i) =>
     `    <item id="page${i}" href="page${i}.xhtml" media-type="application/xhtml+xml"/>`
