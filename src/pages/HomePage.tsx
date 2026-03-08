@@ -99,7 +99,7 @@ export default function HomePage() {
       </header>
 
       {/* Content */}
-      <main className="flex-1 px-8 py-10 max-w-6xl mx-auto w-full">
+      <main className="flex-1 px-8 py-14 max-w-6xl mx-auto w-full">
         <div className="flex items-center justify-between mb-10">
           <div>
             <h2 className="text-3xl font-bold font-display">Mis Proyectos</h2>
