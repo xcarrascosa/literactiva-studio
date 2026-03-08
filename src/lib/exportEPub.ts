@@ -1,9 +1,13 @@
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { Project } from '@/types/project';
+import { preloadProjectImages } from '@/lib/imageUtils';
 
 export async function exportToEPub(project: Project) {
   const zip = new JSZip();
+
+  // Preload all page images to base64
+  const imageMap = await preloadProjectImages(project.pages);
 
   zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
 
@@ -21,14 +25,12 @@ export async function exportToEPub(project: Project) {
   // Collect page images for manifest
   const pageImages: { idx: number; data: string; ext: string; mime: string }[] = [];
   sortedPages.forEach((page, i) => {
-    if (page.image?.url) {
-      const url = page.image.url;
-      let ext = 'png';
-      let mime = 'image/png';
-      if (url.includes('image/jpeg') || url.endsWith('.jpg') || url.endsWith('.jpeg')) {
-        ext = 'jpg'; mime = 'image/jpeg';
-      }
-      pageImages.push({ idx: i, data: url, ext, mime });
+    const b64 = imageMap.get(page.id);
+    if (b64) {
+      const isJpeg = b64.includes('image/jpeg');
+      const ext = isJpeg ? 'jpg' : 'png';
+      const mime = isJpeg ? 'image/jpeg' : 'image/png';
+      pageImages.push({ idx: i, data: b64, ext, mime });
     }
   });
 
@@ -125,18 +127,11 @@ h2 { font-size: 1.4em; color: #5b21b6; margin-bottom: 0.3em; }
     zip.file('OEBPS/cover-image.jpg', base64, { base64: true });
   }
 
-  // Save page images
+  // Save page images (all pre-converted to base64)
   for (const pi of pageImages) {
     if (pi.data.startsWith('data:')) {
       const base64 = pi.data.split(',')[1];
       zip.file(`OEBPS/page-img-${pi.idx}.${pi.ext}`, base64, { base64: true });
-    } else {
-      // For non-base64 URLs, try to fetch
-      try {
-        const resp = await fetch(pi.data);
-        const blob = await resp.blob();
-        zip.file(`OEBPS/page-img-${pi.idx}.${pi.ext}`, blob);
-      } catch { /* skip */ }
     }
   }
 

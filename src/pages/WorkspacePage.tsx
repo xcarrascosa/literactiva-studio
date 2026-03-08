@@ -43,9 +43,9 @@ export default function WorkspacePage() {
 
   const handleSave = useCallback(() => { saveNow(); }, [saveNow]);
 
-  const handleExportHTML = useCallback(() => {
+  const handleExportHTML = useCallback(async () => {
     if (!currentProject) return;
-    const html = exportToHTML(currentProject);
+    const html = await exportToHTML(currentProject);
     const blob = new Blob([html], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

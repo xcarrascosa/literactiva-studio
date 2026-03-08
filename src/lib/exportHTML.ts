@@ -1,6 +1,8 @@
 import { Project } from '@/types/project';
+import { preloadProjectImages } from '@/lib/imageUtils';
 
-export function exportToHTML(project: Project): string {
+export async function exportToHTML(project: Project): Promise<string> {
+  const imageMap = await preloadProjectImages(project.pages);
   const pages = project.pages;
   const { items, variables } = project;
 
@@ -23,7 +25,7 @@ export function exportToHTML(project: Project): string {
     <div id="page-${page.id}" class="page" style="display:none;">
       <div class="page-number">Escena ${page.number}</div>
       ${page.title ? `<h2>${page.title}</h2>` : ''}
-      ${page.image ? `<img src="${page.image.url}" class="page-image img-${page.image.position}" />` : ''}
+      ${page.image ? `<img src="${imageMap.get(page.id) || page.image.url}" class="page-image img-${page.image.position}" />` : ''}
       <div class="content">${page.content}</div>
       ${choicesHTML}
     </div>`;

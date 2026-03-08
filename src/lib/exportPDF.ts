@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import { Project } from '@/types/project';
+import { preloadProjectImages } from '@/lib/imageUtils';
 
 /* ───── Types ───── */
 
@@ -92,6 +93,9 @@ function extractH1H2(html: string): { level: number; text: string }[] {
 /* ───── PDF Export ───── */
 
 export async function exportToPDF(project: Project) {
+  // Preload all images to base64
+  const imageMap = await preloadProjectImages(project.pages);
+
   const doc = new jsPDF({ format: 'a5', unit: 'mm' });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
@@ -243,29 +247,28 @@ export async function exportToPDF(project: Project) {
     });
 
     // Scene image (below title, above content)
-    if (scene.image?.url) {
+    const imgB64 = imageMap.get(scene.id);
+    if (imgB64) {
       try {
-        const imgUrl = scene.image.url;
-        const imgMaxW = cw;
-        const imgMaxH = 55;
-        // Load image to get natural dimensions
         const img = await new Promise<HTMLImageElement>((resolve, reject) => {
           const el = new window.Image();
           el.onload = () => resolve(el);
           el.onerror = reject;
-          el.src = imgUrl;
+          el.src = imgB64;
         });
         const ratio = img.naturalWidth / img.naturalHeight;
+        const imgMaxW = cw;
+        const imgMaxH = 55;
         let drawW = imgMaxW;
         let drawH = drawW / ratio;
         if (drawH > imgMaxH) { drawH = imgMaxH; drawW = drawH * ratio; }
-        const offsetX = mg + (cw - drawW) / 2; // center
+        const offsetX = mg + (cw - drawW) / 2;
         needSpace(drawH + 6);
-        const isJpeg = imgUrl.includes('image/jpeg') || imgUrl.endsWith('.jpg') || imgUrl.endsWith('.jpeg');
+        const isJpeg = imgB64.includes('image/jpeg');
         const fmt = isJpeg ? 'JPEG' : 'PNG';
-        doc.addImage(imgUrl, fmt, offsetX, curY, drawW, drawH);
+        doc.addImage(imgB64, fmt, offsetX, curY, drawW, drawH);
         curY += drawH + 4;
-      } catch { /* skip image on error */ }
+      } catch { /* skip */ }
     }
 
     // Content

@@ -139,6 +139,16 @@ export function PreviewPanel() {
           {activePage.title && (
             <h2 className="text-xl font-bold font-narrative mb-4">{activePage.title}</h2>
           )}
+          {activePage.image && (
+            <div className="mb-6">
+              <img
+                src={activePage.image.url}
+                alt={activePage.title || ''}
+                className="w-full rounded-lg border border-border"
+                style={{ objectFit: 'cover', maxHeight: '300px' }}
+              />
+            </div>
+          )}
           <div
             className="font-narrative leading-relaxed text-foreground/90 mb-8 prose prose-invert prose-sm max-w-none"
             dangerouslySetInnerHTML={{ __html: activePage.content || '<p class="text-muted-foreground italic">(sin contenido)</p>' }}
