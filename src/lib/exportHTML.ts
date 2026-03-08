@@ -27,7 +27,7 @@ export async function exportToHTML(project: Project): Promise<string> {
 
     return `
     <div id="page-${page.id}" class="page" style="display:none;">
-      <div class="page-number">Escena ${page.number}</div>
+      <div class="page-number"></div>
       ${pos === 'before-title' ? imgTag : ''}
       ${page.title ? `<h2>${page.title}</h2>` : ''}
       ${pos === 'after-title' ? imgTag : ''}
