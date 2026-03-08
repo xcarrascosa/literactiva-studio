@@ -1,9 +1,11 @@
 import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Upload, Settings, BookOpen, Trash2, Calendar, FileText } from 'lucide-react';
+import { Plus, Upload, Settings, BookOpen, Trash2, Calendar, FileText, Sparkles } from 'lucide-react';
 import { useProjectStore } from '@/stores/ProjectProvider';
 import { NewProjectModal } from '@/components/NewProjectModal';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
+import { HelpButton } from '@/components/HelpSystem';
+import { createDemoProject } from '@/lib/demoProject';
 import { Genre } from '@/types/project';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
