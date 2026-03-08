@@ -18,7 +18,7 @@ export function PageList() {
   return (
     <div className="p-3 space-y-1">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Páginas</span>
+        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Escenas</span>
         <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => addPage()}>
           <Plus className="h-3 w-3" />
         </Button>

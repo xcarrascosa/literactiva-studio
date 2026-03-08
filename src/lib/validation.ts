@@ -13,14 +13,13 @@ export function validateProject(project: Project): ValidationIssue[] {
   const pages = project.pages;
 
   if (pages.length === 0) {
-    issues.push({ type: 'warning', message: 'El proyecto no tiene páginas.', category: 'structure' });
+    issues.push({ type: 'warning', message: 'El proyecto no tiene escenas.', category: 'structure' });
     return issues;
   }
 
   const firstPage = pages[0];
   const pageMap = new Map(pages.map(p => [p.id, p]));
 
-  // All targeted page IDs
   const targetedIds = new Set<string>();
   pages.forEach(page => {
     page.choices.forEach(c => {
@@ -29,100 +28,76 @@ export function validateProject(project: Project): ValidationIssue[] {
   });
 
   pages.forEach(page => {
-    // Orphan pages (not reachable from any other page, except first)
     if (page.id !== firstPage.id && !targetedIds.has(page.id)) {
       issues.push({
-        type: 'warning',
-        pageId: page.id,
-        pageNumber: page.number,
-        message: `Página #${page.number} "${page.title}" es huérfana (ninguna opción lleva a ella).`,
+        type: 'warning', pageId: page.id, pageNumber: page.number,
+        message: `Escena #${page.number} "${page.title}" es huérfana (ninguna opción lleva a ella).`,
         category: 'orphan',
       });
     }
 
-    // Dead-end non-ending pages
     if (!page.isEnding && page.choices.length === 0) {
       issues.push({
-        type: 'error',
-        pageId: page.id,
-        pageNumber: page.number,
-        message: `Página #${page.number} "${page.title}" no tiene opciones ni está marcada como final.`,
+        type: 'error', pageId: page.id, pageNumber: page.number,
+        message: `Escena #${page.number} "${page.title}" no tiene opciones ni está marcada como final.`,
         category: 'deadend',
       });
     }
 
-    // Choices without target
     page.choices.forEach((c, i) => {
       if (!c.targetPageId) {
         issues.push({
-          type: 'error',
-          pageId: page.id,
-          pageNumber: page.number,
-          message: `Opción ${i + 1} en página #${page.number} no tiene destino asignado.`,
+          type: 'error', pageId: page.id, pageNumber: page.number,
+          message: `Opción ${i + 1} en escena #${page.number} no tiene destino asignado.`,
           category: 'deadend',
         });
       } else if (!pageMap.has(c.targetPageId)) {
         issues.push({
-          type: 'error',
-          pageId: page.id,
-          pageNumber: page.number,
-          message: `Opción "${c.text}" en página #${page.number} apunta a una página inexistente.`,
+          type: 'error', pageId: page.id, pageNumber: page.number,
+          message: `Opción "${c.text}" en escena #${page.number} apunta a una escena inexistente.`,
           category: 'structure',
         });
       }
 
       if (!c.text.trim()) {
         issues.push({
-          type: 'warning',
-          pageId: page.id,
-          pageNumber: page.number,
-          message: `Opción ${i + 1} en página #${page.number} no tiene texto.`,
+          type: 'warning', pageId: page.id, pageNumber: page.number,
+          message: `Opción ${i + 1} en escena #${page.number} no tiene texto.`,
           category: 'incomplete',
         });
       }
     });
 
-    // Empty content
     const textContent = page.content.replace(/<[^>]*>/g, '').trim();
     if (!textContent) {
       issues.push({
-        type: 'warning',
-        pageId: page.id,
-        pageNumber: page.number,
-        message: `Página #${page.number} "${page.title}" no tiene contenido.`,
+        type: 'warning', pageId: page.id, pageNumber: page.number,
+        message: `Escena #${page.number} "${page.title}" no tiene contenido.`,
         category: 'incomplete',
       });
     }
   });
 
-  // Detect simple loops (self-referencing)
   pages.forEach(page => {
     page.choices.forEach(c => {
       if (c.targetPageId === page.id) {
         issues.push({
-          type: 'warning',
-          pageId: page.id,
-          pageNumber: page.number,
-          message: `Página #${page.number} tiene una opción que apunta a sí misma (bucle).`,
+          type: 'warning', pageId: page.id, pageNumber: page.number,
+          message: `Escena #${page.number} tiene una opción que apunta a sí misma (bucle).`,
           category: 'loop',
         });
       }
     });
   });
 
-  // Detect cycles (DFS from first page)
   const visited = new Set<string>();
   const inStack = new Set<string>();
   const cyclePages = new Set<string>();
 
   function dfs(id: string) {
-    if (inStack.has(id)) {
-      cyclePages.add(id);
-      return;
-    }
+    if (inStack.has(id)) { cyclePages.add(id); return; }
     if (visited.has(id)) return;
-    visited.add(id);
-    inStack.add(id);
+    visited.add(id); inStack.add(id);
     const page = pageMap.get(id);
     if (page) {
       page.choices.forEach(c => {
@@ -131,28 +106,24 @@ export function validateProject(project: Project): ValidationIssue[] {
     }
     inStack.delete(id);
   }
-
   dfs(firstPage.id);
 
   cyclePages.forEach(id => {
     const page = pageMap.get(id);
     if (page) {
       issues.push({
-        type: 'info',
-        pageId: page.id,
-        pageNumber: page.number,
-        message: `Página #${page.number} forma parte de un ciclo. Verifica que no sea un bucle infinito.`,
+        type: 'info', pageId: page.id, pageNumber: page.number,
+        message: `Escena #${page.number} forma parte de un ciclo. Verifica que no sea un bucle infinito.`,
         category: 'loop',
       });
     }
   });
 
-  // Check no endings exist
   const endings = pages.filter(p => p.isEnding);
   if (endings.length === 0) {
     issues.push({
       type: 'warning',
-      message: 'No hay páginas marcadas como final. La historia no tiene conclusión.',
+      message: 'No hay escenas marcadas como final. La historia no tiene conclusión.',
       category: 'structure',
     });
   }
@@ -182,7 +153,6 @@ export function getProjectStats(project: Project) {
   const pagesWithImages = pages.filter(p => p.image).length;
   const pagesWithConditions = pages.filter(p => p.choices.some(c => c.conditions.length > 0)).length;
 
-  // Branching depth (longest path from first page using BFS)
   let maxDepth = 0;
   if (pages.length > 0) {
     const pageMap = new Map(pages.map(p => [p.id, p]));

@@ -164,7 +164,7 @@ export default function HomePage() {
                     <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{project.description || 'Sin descripción'}</p>
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
-                        <FileText className="h-3 w-3" /> {project.pages.length} pág.
+                        <FileText className="h-3 w-3" /> {project.pages.length} esc.
                       </span>
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />

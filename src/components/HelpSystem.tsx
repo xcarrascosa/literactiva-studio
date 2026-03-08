@@ -22,38 +22,42 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Para qué sirve este programa?',
-        body: 'Literactiva Studio es un editor para crear <strong>librojuegos interactivos</strong>: historias donde el lector elige qué camino tomar. Piensa en esos libros de "Elige tu propia aventura". Aquí puedes escribir la historia, conectar las páginas entre sí y exportar el resultado como página web, PDF o libro electrónico (ePub).',
+        body: 'Literactiva Studio es un editor para crear <strong>librojuegos interactivos</strong>: historias donde el lector elige qué camino tomar. Piensa en esos libros de "Elige tu propia aventura". Aquí puedes escribir la historia, conectar las escenas entre sí y exportar el resultado como página web, PDF o libro electrónico (ePub).',
       },
       {
         heading: '¿Necesito saber programar?',
-        body: 'No. Todo se hace de forma visual: escribes el texto, creas las opciones que verá el lector y las conectas a otras páginas arrastrando o seleccionando de una lista. No hace falta ningún conocimiento técnico.',
+        body: 'No. Todo se hace de forma visual: escribes el texto, creas las opciones que verá el lector y las conectas a otras escenas arrastrando o seleccionando de una lista. No hace falta ningún conocimiento técnico.',
+      },
+      {
+        heading: '¿Qué es una escena?',
+        body: 'Cada <strong>escena</strong> es un fragmento de tu historia. Es lo que antes se llamaba "página" en otros editores, pero aquí le llamamos escena porque una escena podría ocupar <strong>varias páginas reales</strong> al exportar a PDF o ePub. El lector lee la escena y luego elige una opción que le lleva a otra escena.',
       },
       {
         heading: '¿Cómo empiezo?',
-        body: 'Haz clic en <strong>"Nuevo Proyecto"</strong> en la pantalla de inicio (o carga la <strong>plantilla de ejemplo</strong> para ver cómo funciona). Se te pedirá un título, autor, descripción y género. Después se abrirá el editor con tu primera página ya creada.',
+        body: 'Haz clic en <strong>"Nuevo Proyecto"</strong> en la pantalla de inicio (o carga la <strong>plantilla de ejemplo</strong> para ver cómo funciona). Se te pedirá un título, autor, descripción y género. Después se abrirá el editor con tu primera escena ya creada.',
       },
     ],
   },
   {
     id: 'pages',
     icon: <MapPin className="h-4 w-4" />,
-    title: 'Crear y editar páginas',
+    title: 'Crear y editar escenas',
     sections: [
       {
-        heading: '¿Qué es una página?',
-        body: 'Cada página es un fragmento de tu historia. El lector lee el texto y luego elige una opción (decisión) que le lleva a otra página. Tu libro es un conjunto de páginas conectadas.',
+        heading: '¿Qué es una escena?',
+        body: 'Cada escena es un fragmento de tu historia. El lector lee el texto y luego elige una opción (decisión) que le lleva a otra escena. Tu libro es un conjunto de escenas conectadas. Una escena puede ser corta o larga; al exportar, podría ocupar una o varias páginas reales.',
       },
       {
-        heading: 'Crear una página nueva',
-        body: 'Hay dos formas:<br/>1. En la pestaña <strong>Mapa</strong>, haz <strong>doble clic</strong> en cualquier zona vacía del lienzo.<br/>2. En la pestaña <strong>Páginas</strong>, pulsa el botón <strong>"+ Añadir página"</strong> en la barra lateral izquierda.<br/>La nueva página aparecerá con un número automático.',
+        heading: 'Crear una escena nueva',
+        body: 'Hay dos formas:<br/>1. En la pestaña <strong>Mapa</strong>, pulsa el botón <strong>"+"</strong> en la esquina inferior derecha.<br/>2. En la pestaña <strong>Escenas</strong>, pulsa el botón <strong>"+"</strong> en la barra lateral izquierda.<br/>La nueva escena aparecerá con un número automático.',
       },
       {
-        heading: 'Editar una página',
-        body: 'Haz clic sobre la página (en el mapa o en la lista) para seleccionarla. Se abrirá el panel de edición donde puedes:<br/>• Cambiar el <strong>título</strong><br/>• Escribir el <strong>contenido</strong> con formato (negrita, cursiva, listas…)<br/>• Añadir una <strong>imagen</strong> (subir archivo o pegar URL)<br/>• Cambiar la <strong>categoría</strong> (normal, final, muerte, checkpoint)<br/>• Marcarla como <strong>página final</strong> si es un desenlace',
+        heading: 'Editar una escena',
+        body: 'Haz clic sobre la escena (en el mapa o en la lista) para seleccionarla. Se abrirá el panel de edición donde puedes:<br/>• Cambiar el <strong>título</strong><br/>• Escribir el <strong>contenido</strong> con formato (negrita, cursiva, listas…)<br/>• Añadir una <strong>imagen</strong> (subir archivo o pegar URL)<br/>• Cambiar la <strong>categoría</strong> (normal, final, muerte, checkpoint)<br/>• Marcarla como <strong>escena final</strong> si es un desenlace',
       },
       {
-        heading: 'Eliminar una página',
-        body: 'Selecciona la página y pulsa el botón rojo <strong>"Eliminar"</strong> en la esquina superior del editor. Todas las conexiones que apuntaban a esa página se desconectarán automáticamente.',
+        heading: 'Eliminar una escena',
+        body: 'Selecciona la escena y pulsa el botón rojo <strong>"Eliminar"</strong> en la esquina superior del editor. Todas las conexiones que apuntaban a esa escena se desconectarán automáticamente.',
       },
     ],
   },
@@ -64,15 +68,15 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Qué es una decisión?',
-        body: 'Una decisión es una opción que el lector puede elegir al final de una página. Por ejemplo: <em>"Abrir la puerta"</em> o <em>"Huir por la ventana"</em>. Cada decisión lleva a otra página de tu libro.',
+        body: 'Una decisión es una opción que el lector puede elegir al final de una escena. Por ejemplo: <em>"Abrir la puerta"</em> o <em>"Huir por la ventana"</em>. Cada decisión lleva a otra escena de tu libro.',
       },
       {
         heading: 'Añadir una decisión',
-        body: 'En el editor de la página, ve a la sección <strong>"Decisiones"</strong> y pulsa <strong>"+ Añadir"</strong>. Escribe el texto de la opción y elige a qué página lleva usando el desplegable <strong>"Destino"</strong>.',
+        body: 'En el editor de la escena, ve a la sección <strong>"Decisiones"</strong> y pulsa <strong>"+ Añadir"</strong>. Escribe el texto de la opción y elige a qué escena lleva usando el desplegable <strong>"Destino"</strong>.',
       },
       {
-        heading: 'Crear página y enlazar a la vez',
-        body: 'Si la página de destino no existe aún, pulsa el botón <strong>"+"</strong> que aparece junto al desplegable de destino. Se creará una nueva página y se enlazará automáticamente.',
+        heading: 'Crear escena y enlazar a la vez',
+        body: 'Si la escena de destino no existe aún, pulsa el botón <strong>"+"</strong> que aparece junto al desplegable de destino. Se creará una nueva escena y se enlazará automáticamente.',
       },
       {
         heading: 'Condiciones y efectos',
@@ -87,15 +91,15 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Qué es el mapa?',
-        body: 'El mapa es una vista panorámica de todas las páginas de tu libro. Cada página aparece como una tarjeta y las flechas muestran cómo están conectadas.',
+        body: 'El mapa es una vista panorámica de todas las escenas de tu libro. Cada escena aparece como una tarjeta y las flechas muestran cómo están conectadas.',
       },
       {
         heading: 'Moverse por el mapa',
         body: 'Usa la <strong>rueda del ratón</strong> para hacer zoom. Haz <strong>clic y arrastra</strong> en un espacio vacío para desplazarte. Haz <strong>clic y arrastra</strong> una tarjeta para moverla.',
       },
       {
-        heading: 'Crear páginas desde el mapa',
-        body: 'Haz <strong>doble clic</strong> en cualquier zona vacía del mapa para crear una nueva página justo ahí.',
+        heading: 'Crear escenas desde el mapa',
+        body: 'Pulsa el botón <strong>"+"</strong> en la esquina inferior derecha del mapa para crear una nueva escena.',
       },
     ],
   },
@@ -174,7 +178,7 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Cómo pruebo mi libro?',
-        body: 'Ve a la pestaña <strong>"Vista previa"</strong>. Podrás leer tu historia tal como la verá el lector, eligiendo opciones y navegando entre páginas. Es ideal para comprobar que todo funciona antes de exportar.',
+        body: 'Ve a la pestaña <strong>"Vista previa"</strong>. Podrás leer tu historia tal como la verá el lector, eligiendo opciones y navegando entre escenas. Es ideal para comprobar que todo funciona antes de exportar.',
       },
     ],
   },
@@ -185,7 +189,11 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Qué formatos puedo exportar?',
-        body: 'Pulsa el botón <strong>"Exportar"</strong> en la barra superior y elige:<br/>• <strong>HTML</strong>: una página web interactiva que puedes abrir en cualquier navegador o subir a internet.<br/>• <strong>PDF</strong>: un documento listo para imprimir en tamaño A5, con portada, créditos, páginas e índice.<br/>• <strong>ePub</strong>: un libro electrónico para leer en Kindle, Kobo u otros lectores.<br/>• <strong>JSON</strong>: una copia de seguridad del proyecto que puedes volver a importar.',
+        body: 'Pulsa el botón <strong>"Exportar"</strong> en la barra superior y elige:<br/>• <strong>HTML</strong>: una página web interactiva que puedes abrir en cualquier navegador o subir a internet.<br/>• <strong>PDF</strong>: un documento listo para imprimir en tamaño A5 con tipografía serif, portada, créditos, escenas con letra capitular e índice final. Los enlaces entre escenas son clicables.<br/>• <strong>ePub</strong>: un libro electrónico para leer en Kindle, Kobo u otros lectores.<br/>• <strong>JSON</strong>: una copia de seguridad del proyecto que puedes volver a importar.',
+      },
+      {
+        heading: '¿Por qué "escena" y no "página"?',
+        body: 'Cada unidad de tu historia se llama <strong>escena</strong> porque al exportar a PDF o ePub, una escena puede ocupar <strong>varias páginas reales</strong> del documento. Así se evita la confusión entre la escena del juego y la página física del libro.',
       },
     ],
   },

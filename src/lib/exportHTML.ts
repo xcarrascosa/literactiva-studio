@@ -21,7 +21,7 @@ export function exportToHTML(project: Project): string {
 
     return `
     <div id="page-${page.id}" class="page" style="display:none;">
-      <div class="page-number">Página ${page.number}</div>
+      <div class="page-number">Escena ${page.number}</div>
       ${page.title ? `<h2>${page.title}</h2>` : ''}
       ${page.image ? `<img src="${page.image.url}" class="page-image img-${page.image.position}" />` : ''}
       <div class="content">${page.content}</div>

@@ -123,7 +123,7 @@ ${creditsContent}
 
   // Pages
   sortedPages.forEach((page, i) => {
-    let html = `<p class="page-num">Página ${page.number}</p>\n`;
+    let html = `<p class="page-num">Escena ${page.number}</p>\n`;
 
     if (page.title) {
       html += `<h2>${escXML(page.title)}</h2>\n`;
@@ -154,7 +154,7 @@ ${creditsContent}
         const targetIdx = targetPage ? sortedPages.findIndex(sp => sp.id === targetPage.id) : -1;
 
         if (targetIdx >= 0) {
-          html += `<a class="choice" href="page${targetIdx}.xhtml">➤ ${escXML(choice.text || '...')} → Pág. ${targetPage!.number}</a>\n`;
+          html += `<a class="choice" href="page${targetIdx}.xhtml">➤ ${escXML(choice.text || '...')} → Esc. ${targetPage!.number}</a>\n`;
         } else {
           html += `<span class="choice">➤ ${escXML(choice.text || '...')} → ???</span>\n`;
         }
@@ -165,7 +165,7 @@ ${creditsContent}
     zip.file(`OEBPS/page${i}.xhtml`, `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
-<head><title>Pág. ${page.number} - ${escXML(page.title)}</title><link rel="stylesheet" href="style.css"/></head>
+<head><title>Esc. ${page.number} - ${escXML(page.title)}</title><link rel="stylesheet" href="style.css"/></head>
 <body>${html}</body>
 </html>`);
   });
@@ -174,7 +174,7 @@ ${creditsContent}
   let indexHTML = '<h1>Índice</h1>\n<div>\n';
   indexEntries.forEach(entry => {
     const cls = entry.level === 2 ? ' class="index-entry index-h2"' : ' class="index-entry"';
-    indexHTML += `<p${cls}><a href="page${entry.pageIdx}.xhtml">${escXML(entry.text)}</a> — Pág. ${entry.pageNum}</p>\n`;
+    indexHTML += `<p${cls}><a href="page${entry.pageIdx}.xhtml">${escXML(entry.text)}</a> — Esc. ${entry.pageNum}</p>\n`;
   });
   indexHTML += '</div>\n';
 

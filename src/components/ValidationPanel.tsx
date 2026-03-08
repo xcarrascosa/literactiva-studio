@@ -45,7 +45,7 @@ export function ValidationPanel() {
         </h3>
         {stats && (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <StatCard icon={<FileText className="h-4 w-4" />} label="Páginas" value={stats.totalPages} />
+            <StatCard icon={<FileText className="h-4 w-4" />} label="Escenas" value={stats.totalPages} />
             <StatCard icon={<BookOpen className="h-4 w-4" />} label="Palabras" value={stats.totalWords.toLocaleString()} />
             <StatCard icon={<GitBranch className="h-4 w-4" />} label="Decisiones" value={stats.totalChoices} />
             <StatCard icon={<Swords className="h-4 w-4" />} label="Finales" value={stats.endings} />

@@ -190,7 +190,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     let newPage: BookPage = createDefaultPage(0, x, y);
     updateCurrent(p => {
       const maxNum = Math.max(0, ...p.pages.map(pg => pg.number));
-      newPage = { ...newPage, number: maxNum + 1, title: `Página ${maxNum + 1}` };
+      newPage = { ...newPage, number: maxNum + 1, title: `Escena ${maxNum + 1}` };
       return { ...p, pages: [...p.pages, newPage] };
     });
     return newPage;

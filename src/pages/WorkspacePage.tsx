@@ -85,7 +85,7 @@ export default function WorkspacePage() {
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'map', label: 'Mapa', icon: <Map className="h-4 w-4" /> },
-    { id: 'pages', label: 'Páginas', icon: <List className="h-4 w-4" /> },
+    { id: 'pages', label: 'Escenas', icon: <List className="h-4 w-4" /> },
     { id: 'cover', label: 'Portada', icon: <ImageIcon className="h-4 w-4" /> },
     { id: 'credits', label: 'Créditos', icon: <ScrollText className="h-4 w-4" /> },
     { id: 'items', label: 'Items', icon: <Package className="h-4 w-4" /> },
@@ -169,7 +169,7 @@ export default function WorkspacePage() {
         ))}
         <div className="flex-1" />
         <span className="text-xs text-muted-foreground whitespace-nowrap">
-          {currentProject.pages.length} pág. · {currentProject.items.length} items · {currentProject.variables.length} vars
+          {currentProject.pages.length} esc. · {currentProject.items.length} items · {currentProject.variables.length} vars
         </span>
       </div>
 
@@ -199,7 +199,7 @@ export default function WorkspacePage() {
             <div className="flex-1 overflow-y-auto">
               {selectedPageId ? <PageEditor /> : (
                 <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
-                  Selecciona una página para editarla
+                  Selecciona una escena para editarla
                 </div>
               )}
             </div>

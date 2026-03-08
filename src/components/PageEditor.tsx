@@ -55,7 +55,7 @@ export function PageEditor() {
     <div className="p-5 space-y-5 animate-fade-in">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <span className="font-mono text-xs text-muted-foreground">Página #{page.number}</span>
+        <span className="font-mono text-xs text-muted-foreground">Escena #{page.number}</span>
         <Button
           variant="ghost" size="sm"
           className="text-destructive hover:text-destructive h-7 text-xs"
@@ -72,7 +72,7 @@ export function PageEditor() {
           value={page.title}
           onChange={e => updatePage(page.id, { title: e.target.value })}
           className="h-8 text-sm"
-          placeholder="Título de la página"
+          placeholder="Título de la escena"
         />
       </div>
 
@@ -130,7 +130,7 @@ export function PageEditor() {
         <RichTextEditor
           content={page.content}
           onChange={html => updatePage(page.id, { content: html })}
-          placeholder="Escribe el contenido de esta página..."
+          placeholder="Escribe el contenido de esta escena..."
         />
       </div>
 
@@ -177,7 +177,7 @@ export function PageEditor() {
         </div>
 
         {page.isEnding && (
-          <p className="text-xs text-muted-foreground italic">Esta página es un final, no tiene decisiones.</p>
+          <p className="text-xs text-muted-foreground italic">Esta escena es un final, no tiene decisiones.</p>
         )}
 
         {page.choices.map((choice, i) => (
@@ -209,7 +209,7 @@ export function PageEditor() {
                   </Select>
                   <Button
                     variant="ghost" size="icon" className="h-7 w-7 shrink-0"
-                    title="Crear nueva página y enlazar"
+                    title="Crear nueva escena y enlazar"
                     onClick={() => handleCreateAndLink(choice.id)}
                   >
                     <Plus className="h-3 w-3" />
