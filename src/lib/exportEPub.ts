@@ -174,15 +174,15 @@ ${creditsContent}
       if (headingText === titleNorm) contentAlreadyHasTitle = true;
     }
 
+    // Only render title separately if content doesn't already have it
+    if (page.title && !contentAlreadyHasTitle) {
+      html += `<h2>${escXML(page.title)}</h2>\n`;
+    }
+
     // Page image (below title, above content)
     const pageImg = pageImages.find(pi => pi.idx === i);
     if (pageImg) {
       html += `<img class="page-image" src="page-img-${i}.${pageImg.ext}" alt="${escXML(page.title || '')}"/>\n`;
-    }
-
-    // Only render title separately if content doesn't already have it
-    if (page.title && !contentAlreadyHasTitle) {
-      html += `<h2>${escXML(page.title)}</h2>\n`;
     }
 
     // Add title to index (once)

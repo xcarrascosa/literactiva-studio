@@ -39,9 +39,39 @@ export function PageEditor() {
     }
   };
 
+  const validateImage = (file: File): string | null => {
+    const validTypes = ['image/jpeg', 'image/png'];
+    if (!validTypes.includes(file.type)) {
+      return `Formato no soportado: ${file.type}. Usa JPG o PNG.`;
+    }
+    const maxSizeMB = 5;
+    if (file.size > maxSizeMB * 1024 * 1024) {
+      return `La imagen es demasiado grande (${(file.size / 1024 / 1024).toFixed(1)} MB). El máximo recomendado es ${maxSizeMB} MB.`;
+    }
+    const minSize = 10 * 1024; // 10KB
+    if (file.size < minSize) {
+      return `La imagen es demasiado pequeña (${(file.size / 1024).toFixed(0)} KB). Puede que no tenga suficiente resolución.`;
+    }
+    return null;
+  };
+
+  const validateImageUrl = (url: string): string | null => {
+    const ext = url.split('?')[0].split('.').pop()?.toLowerCase();
+    if (ext && !['jpg', 'jpeg', 'png'].includes(ext)) {
+      return `El formato de imagen podría no ser compatible. Se recomienda JPG o PNG.`;
+    }
+    return null;
+  };
+
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const error = validateImage(file);
+    if (error) {
+      alert(error);
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = (ev) => {
       updatePage(page.id, { image: { url: ev.target?.result as string, position: 'top' } });
@@ -49,6 +79,18 @@ export function PageEditor() {
     reader.readAsDataURL(file);
     e.target.value = '';
     setShowImageForm(false);
+  };
+
+  const handleAddImage = () => {
+    if (imageUrl.trim()) {
+      const warning = validateImageUrl(imageUrl.trim());
+      if (warning) {
+        if (!confirm(warning + '\n\n¿Continuar de todos modos?')) return;
+      }
+      updatePage(page.id, { image: { url: imageUrl.trim(), position: 'top' } });
+      setImageUrl('');
+      setShowImageForm(false);
+    }
   };
 
   return (
