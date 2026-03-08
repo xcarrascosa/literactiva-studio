@@ -67,7 +67,7 @@ export function PageEditor() {
     }
     const reader = new FileReader();
     reader.onload = (ev) => {
-      updatePage(page.id, { image: { url: ev.target?.result as string, position: 'top' } });
+      updatePage(page.id, { image: { url: ev.target?.result as string, position: 'after-title' } });
     };
     reader.readAsDataURL(file);
     e.target.value = '';
