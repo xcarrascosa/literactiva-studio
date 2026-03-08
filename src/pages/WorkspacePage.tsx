@@ -27,6 +27,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
+import { HelpButton } from '@/components/HelpSystem';
 
 type Tab = 'map' | 'pages' | 'cover' | 'credits' | 'items' | 'variables' | 'preview' | 'validation' | 'history';
 
@@ -121,6 +122,7 @@ export default function WorkspacePage() {
         )}
         <span className="text-xs text-muted-foreground ml-1">{currentProject.genre}</span>
         <div className="flex-1" />
+        <HelpButton />
         <ThemeSwitcher />
         <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={handleSave}>
           <Save className="h-3 w-3" /> Guardar
