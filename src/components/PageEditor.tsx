@@ -72,7 +72,7 @@ export function PageEditor() {
           value={page.title}
           onChange={e => updatePage(page.id, { title: e.target.value })}
           className="h-8 text-sm"
-          placeholder="Título de la página"
+          placeholder="Título de la escena"
         />
       </div>
 
