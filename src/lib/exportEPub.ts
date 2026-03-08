@@ -123,7 +123,7 @@ ${creditsContent}
 
   // Pages
   sortedPages.forEach((page, i) => {
-    let html = `<p class="page-num">Página ${page.number}</p>\n`;
+    let html = `<p class="page-num">Escena ${page.number}</p>\n`;
 
     if (page.title) {
       html += `<h2>${escXML(page.title)}</h2>\n`;
