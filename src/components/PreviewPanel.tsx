@@ -78,21 +78,21 @@ export function PreviewPanel() {
               </button>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               {activePage.choices.map(choice => (
                 <button
                   key={choice.id}
                   onClick={() => handleChoice(choice)}
                   disabled={!choice.targetPageId}
                   className={cn(
-                    "w-full text-left px-4 py-3 rounded-lg border transition-all flex items-center gap-3",
+                    "w-full text-left px-5 py-4 rounded-lg border transition-all flex items-center gap-3",
                     choice.targetPageId
                       ? "border-border hover:border-primary/50 hover:bg-primary/5 cursor-pointer"
                       : "border-border/50 text-muted-foreground cursor-not-allowed opacity-50"
                   )}
                 >
                   <ArrowRight className="h-4 w-4 shrink-0 text-primary" />
-                  <span className="text-sm">{choice.text || '(opción vacía)'}</span>
+                  <span className="text-base font-narrative">{choice.text || '(opción vacía)'}</span>
                 </button>
               ))}
               {activePage.choices.length === 0 && (

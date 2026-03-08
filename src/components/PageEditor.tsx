@@ -137,8 +137,8 @@ export function PageEditor() {
       )}
 
       {/* Rich Text Content */}
-      <div className="space-y-2">
-        <Label className="text-sm">Contenido</Label>
+      <div className="space-y-3">
+        <Label className="text-base font-display">Contenido</Label>
         <RichTextEditor
           content={page.content}
           onChange={html => updatePage(page.id, { content: html })}
