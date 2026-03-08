@@ -202,6 +202,8 @@ ${creditsContent}
     const content = sanitizeForXHTML(page.content);
     if (content) html += `<div class="drop-cap">${content}</div>\n`;
 
+    if (imgPos === 'end-of-text' && imgTag) html += imgTag;
+
     if (page.isEnding) {
       let endLabel = '— FIN —';
       if (page.category === 'death') endLabel = '— HAS MUERTO —';

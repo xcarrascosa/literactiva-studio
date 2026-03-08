@@ -129,9 +129,9 @@ export function PageEditor() {
           >
             <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="top">Arriba</SelectItem>
-              <SelectItem value="center">Centro</SelectItem>
-              <SelectItem value="bottom">Abajo</SelectItem>
+              <SelectItem value="before-title">Antes del título</SelectItem>
+              <SelectItem value="after-title">Después del título</SelectItem>
+              <SelectItem value="end-of-text">Al final del texto</SelectItem>
             </SelectContent>
           </Select>
         </div>

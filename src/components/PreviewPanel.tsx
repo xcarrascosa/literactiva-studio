@@ -136,23 +136,28 @@ export function PreviewPanel() {
       {currentPageId && activePage && (
         <div className="animate-fade-in">
           <div className="text-xs text-muted-foreground mb-2">Escena {activePage.number}</div>
+          {activePage.image?.position === 'before-title' && (
+            <div className="mb-4">
+              <img src={activePage.image.url} alt={activePage.title || ''} className="w-full rounded-lg border border-border" style={{ objectFit: 'cover', maxHeight: '300px' }} />
+            </div>
+          )}
           {activePage.title && (
             <h2 className="text-xl font-bold font-narrative mb-4">{activePage.title}</h2>
           )}
-          {activePage.image && (
+          {activePage.image?.position === 'after-title' && (
             <div className="mb-6">
-              <img
-                src={activePage.image.url}
-                alt={activePage.title || ''}
-                className="w-full rounded-lg border border-border"
-                style={{ objectFit: 'cover', maxHeight: '300px' }}
-              />
+              <img src={activePage.image.url} alt={activePage.title || ''} className="w-full rounded-lg border border-border" style={{ objectFit: 'cover', maxHeight: '300px' }} />
             </div>
           )}
           <div
             className="font-narrative leading-relaxed text-foreground/90 mb-8 prose prose-invert prose-sm max-w-none"
             dangerouslySetInnerHTML={{ __html: activePage.content || '<p class="text-muted-foreground italic">(sin contenido)</p>' }}
           />
+          {activePage.image?.position === 'end-of-text' && (
+            <div className="mb-6">
+              <img src={activePage.image.url} alt={activePage.title || ''} className="w-full rounded-lg border border-border" style={{ objectFit: 'cover', maxHeight: '300px' }} />
+            </div>
+          )}
 
           {activePage.isEnding ? (
             <div className="text-center py-6">
