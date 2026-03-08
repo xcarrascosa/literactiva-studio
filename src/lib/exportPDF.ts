@@ -409,9 +409,12 @@ export async function exportToPDF(project: Project) {
       doc.setFont('times', 'bolditalic'); doc.setFontSize(14); doc.setTextColor(90, 50, 150);
       doc.text(endLabel, pageW / 2, curY, { align: 'center' });
 
-      // Small hint text below
-      doc.setFont('times', 'italic'); doc.setFontSize(8); doc.setTextColor(140, 140, 140);
-      doc.text('Volver al inicio → 1', pageW / 2, curY + 6, { align: 'center' });
+      // Defer "Volver al inicio → pág. X" — correct page number filled later
+      deferredEndingNums.push({
+        pdfPage: doc.getNumberOfPages(),
+        x: pageW / 2,
+        y: curY + 6,
+      });
 
       // Clickable area covering the ending text
       endingLinks.push({
