@@ -96,12 +96,14 @@ export async function exportToPDF(project: Project) {
   const imageMap = await preloadProjectImages(project.pages);
   const coverB64 = await preloadCoverImage(project.cover.backgroundImage);
 
-  const doc = new jsPDF({ format: 'a5', unit: 'mm' });
+  // Amazon KDP standard: 6x9 inches = 152.4 x 228.6 mm
+  const doc = new jsPDF({ format: [152.4, 228.6], unit: 'mm' });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
-  const mg = 15;
+  const mg = 18;
   const cw = pageW - mg * 2;
   const bodyLH = 5.5;
+  const topContentY = 22; // comfortable start below page number
 
   const scenePages: Record<string, number> = {};
   const choiceLinks: DeferredLink[] = [];
