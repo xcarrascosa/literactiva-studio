@@ -169,16 +169,18 @@ ${creditsContent}
       if (headingText === titleNorm) contentAlreadyHasTitle = true;
     }
 
+    const pageImg = pageImages.find(pi => pi.idx === i);
+    const imgTag = pageImg ? `<img class="page-image" src="page-img-${i}.${pageImg.ext}" alt="${escXML(page.title || '')}" style="width:100%;max-height:50vh;object-fit:cover;border-radius:4px;margin:0.8em 0;"/>\n` : '';
+    const imgPos = page.image?.position || 'after-title';
+
+    if (imgPos === 'before-title') html += imgTag;
+
     // Only render title separately if content doesn't already have it
     if (page.title && !contentAlreadyHasTitle) {
       html += `<h2>${escXML(page.title)}</h2>\n`;
     }
 
-    // Page image (below title, above content)
-    const pageImg = pageImages.find(pi => pi.idx === i);
-    if (pageImg) {
-      html += `<img class="page-image" src="page-img-${i}.${pageImg.ext}" alt="${escXML(page.title || '')}"/>\n`;
-    }
+    if (imgPos === 'after-title') html += imgTag;
 
     // Add title to index (once)
     if (page.title) {
