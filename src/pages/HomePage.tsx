@@ -100,10 +100,10 @@ export default function HomePage() {
 
       {/* Content */}
       <main className="flex-1 px-8 py-10 max-w-6xl mx-auto w-full">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-10">
           <div>
-            <h2 className="text-2xl font-bold">Mis Proyectos</h2>
-            <p className="text-muted-foreground text-sm mt-1">Crea y gestiona tus librojuegos interactivos</p>
+            <h2 className="text-3xl font-bold font-display">Mis Proyectos</h2>
+            <p className="text-muted-foreground text-base mt-2">Crea y gestiona tus librojuegos interactivos</p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" className="gap-2" onClick={() => {
