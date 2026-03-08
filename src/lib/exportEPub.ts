@@ -154,7 +154,7 @@ ${creditsContent}
         const targetIdx = targetPage ? sortedPages.findIndex(sp => sp.id === targetPage.id) : -1;
 
         if (targetIdx >= 0) {
-          html += `<a class="choice" href="page${targetIdx}.xhtml">➤ ${escXML(choice.text || '...')} → Pág. ${targetPage!.number}</a>\n`;
+          html += `<a class="choice" href="page${targetIdx}.xhtml">➤ ${escXML(choice.text || '...')} → Esc. ${targetPage!.number}</a>\n`;
         } else {
           html += `<span class="choice">➤ ${escXML(choice.text || '...')} → ???</span>\n`;
         }
