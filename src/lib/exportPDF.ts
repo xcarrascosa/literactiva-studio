@@ -116,8 +116,8 @@ export async function exportToPDF(project: Project) {
   // Track pages that should NOT have page numbers (first 4: cover, blank, credits, blank)
   const noNumberPages = new Set<number>();
 
-  let curY = mg;
-  let firstScenePdfPage = 0; // will be set when we render the first scene
+  let curY = topContentY;
+  let firstScenePdfPage = 0;
 
   /* ── helpers ── */
   const fillBg = () => { doc.setFillColor(255, 255, 255); doc.rect(0, 0, pageW, pageH, 'F'); };
