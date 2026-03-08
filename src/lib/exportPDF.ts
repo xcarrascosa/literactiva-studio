@@ -91,7 +91,7 @@ function extractH1H2(html: string): { level: number; text: string }[] {
 
 /* ───── PDF Export ───── */
 
-export function exportToPDF(project: Project) {
+export async function exportToPDF(project: Project) {
   const doc = new jsPDF({ format: 'a5', unit: 'mm' });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
@@ -200,7 +200,8 @@ export function exportToPDF(project: Project) {
   const sorted = [...project.pages].sort((a, b) => a.number - b.number);
   const indexEntries: { level: number; text: string; sceneNum: number; pdfPage: number }[] = [];
 
-  sorted.forEach((scene, sceneIdx) => {
+  for (let sceneIdx = 0; sceneIdx < sorted.length; sceneIdx++) {
+    const scene = sorted[sceneIdx];
     addPg();
     const scenePdfPage = doc.getNumberOfPages();
     scenePages[scene.id] = scenePdfPage;
@@ -240,6 +241,32 @@ export function exportToPDF(project: Project) {
       if (h.text.trim().toLowerCase() === titleNorm) return;
       indexEntries.push({ level: h.level, text: h.text, sceneNum: scene.number, pdfPage: scenePdfPage });
     });
+
+    // Scene image (below title, above content)
+    if (scene.image?.url) {
+      try {
+        const imgUrl = scene.image.url;
+        const imgMaxW = cw;
+        const imgMaxH = 55;
+        // Load image to get natural dimensions
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const el = new window.Image();
+          el.onload = () => resolve(el);
+          el.onerror = reject;
+          el.src = imgUrl;
+        });
+        const ratio = img.naturalWidth / img.naturalHeight;
+        let drawW = imgMaxW;
+        let drawH = drawW / ratio;
+        if (drawH > imgMaxH) { drawH = imgMaxH; drawW = drawH * ratio; }
+        const offsetX = mg + (cw - drawW) / 2; // center
+        needSpace(drawH + 6);
+        const isJpeg = imgUrl.includes('image/jpeg') || imgUrl.endsWith('.jpg') || imgUrl.endsWith('.jpeg');
+        const fmt = isJpeg ? 'JPEG' : 'PNG';
+        doc.addImage(imgUrl, fmt, offsetX, curY, drawW, drawH);
+        curY += drawH + 4;
+      } catch { /* skip image on error */ }
+    }
 
     // Content
     const paras = parseHTMLContent(scene.content);
@@ -371,7 +398,7 @@ export function exportToPDF(project: Project) {
 
       curY += 16;
     }
-  });
+  }
 
   /* ═══════════════════  5. BLANK BEFORE INDEX  ═══════════════════ */
   blankPg();

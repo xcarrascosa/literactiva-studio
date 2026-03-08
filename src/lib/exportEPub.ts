@@ -18,6 +18,20 @@ export async function exportToEPub(project: Project) {
   const uuid = project.id;
   const hasCredits = !!project.credits;
 
+  // Collect page images for manifest
+  const pageImages: { idx: number; data: string; ext: string; mime: string }[] = [];
+  sortedPages.forEach((page, i) => {
+    if (page.image?.url) {
+      const url = page.image.url;
+      let ext = 'png';
+      let mime = 'image/png';
+      if (url.includes('image/jpeg') || url.endsWith('.jpg') || url.endsWith('.jpeg')) {
+        ext = 'jpg'; mime = 'image/jpeg';
+      }
+      pageImages.push({ idx: i, data: url, ext, mime });
+    }
+  });
+
   // Manifest & spine items for pages
   const manifestItems = sortedPages.map((_, i) =>
     `    <item id="page${i}" href="page${i}.xhtml" media-type="application/xhtml+xml"/>`
@@ -31,6 +45,12 @@ export async function exportToEPub(project: Project) {
   const coverImageManifest = hasCoverImage
     ? '    <item id="cover-image" href="cover-image.jpg" media-type="image/jpeg" properties="cover-image"/>\n'
     : '';
+
+  // Page images manifest entries
+  const pageImagesManifest = pageImages.map(pi =>
+    `    <item id="page-img-${pi.idx}" href="page-img-${pi.idx}.${pi.ext}" media-type="${pi.mime}"/>`
+  ).join('\n');
+  const pageImagesManifestStr = pageImagesManifest ? pageImagesManifest + '\n' : '';
 
   zip.file('OEBPS/content.opf', `<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" unique-identifier="bookid" version="3.0">
@@ -46,7 +66,7 @@ export async function exportToEPub(project: Project) {
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
     <item id="style" href="style.css" media-type="text/css"/>
     <item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>
-${coverImageManifest}${hasCredits ? '    <item id="credits" href="credits.xhtml" media-type="application/xhtml+xml"/>\n' : ''}${manifestItems}
+${coverImageManifest}${pageImagesManifestStr}${hasCredits ? '    <item id="credits" href="credits.xhtml" media-type="application/xhtml+xml"/>\n' : ''}${manifestItems}
     <item id="index" href="index.xhtml" media-type="application/xhtml+xml"/>
   </manifest>
   <spine>
@@ -73,6 +93,7 @@ h2 { font-size: 1.4em; color: #5b21b6; margin-bottom: 0.3em; }
 .cover-overlay .author { color: #bbb; }
 .index-entry { margin: 0.3em 0; }
 .index-h2 { margin-left: 1.5em; }
+.page-image { max-width: 100%; margin: 0.8em 0 1em 0; display: block; }
 `);
 
   // Cover page
@@ -104,7 +125,21 @@ h2 { font-size: 1.4em; color: #5b21b6; margin-bottom: 0.3em; }
     zip.file('OEBPS/cover-image.jpg', base64, { base64: true });
   }
 
-  // Credits page
+  // Save page images
+  for (const pi of pageImages) {
+    if (pi.data.startsWith('data:')) {
+      const base64 = pi.data.split(',')[1];
+      zip.file(`OEBPS/page-img-${pi.idx}.${pi.ext}`, base64, { base64: true });
+    } else {
+      // For non-base64 URLs, try to fetch
+      try {
+        const resp = await fetch(pi.data);
+        const blob = await resp.blob();
+        zip.file(`OEBPS/page-img-${pi.idx}.${pi.ext}`, blob);
+      } catch { /* skip */ }
+    }
+  }
+
   if (hasCredits) {
     const creditsContent = sanitizeForXHTML(project.credits);
     zip.file('OEBPS/credits.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
@@ -142,6 +177,12 @@ ${creditsContent}
     // Only render title separately if content doesn't already have it
     if (page.title && !contentAlreadyHasTitle) {
       html += `<h2>${escXML(page.title)}</h2>\n`;
+    }
+
+    // Page image (below title, above content)
+    const pageImg = pageImages.find(pi => pi.idx === i);
+    if (pageImg) {
+      html += `<img class="page-image" src="page-img-${i}.${pageImg.ext}" alt="${escXML(page.title || '')}"/>\n`;
     }
 
     // Add title to index (once)
