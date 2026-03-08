@@ -1,4 +1,4 @@
-import { Project, BookPage } from '@/types/project';
+import { Project } from '@/types/project';
 
 export interface ValidationIssue {
   type: 'error' | 'warning' | 'info';
@@ -151,7 +151,6 @@ export function getProjectStats(project: Project) {
   const totalChoices = pages.reduce((sum, p) => sum + p.choices.length, 0);
   const avgChoicesPerPage = pages.length > 0 ? (totalChoices / pages.length).toFixed(1) : '0';
   const pagesWithImages = pages.filter(p => p.image).length;
-  const pagesWithConditions = pages.filter(p => p.choices.some(c => c.conditions.length > 0)).length;
 
   let maxDepth = 0;
   if (pages.length > 0) {
@@ -184,9 +183,6 @@ export function getProjectStats(project: Project) {
     totalChoices,
     avgChoicesPerPage,
     pagesWithImages,
-    pagesWithConditions,
-    totalItems: project.items.length,
-    totalVariables: project.variables.length,
     maxDepth,
   };
 }

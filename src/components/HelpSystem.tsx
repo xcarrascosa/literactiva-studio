@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { HelpCircle, BookOpen, MapPin, Link2, Image, Download, Upload, Package, Variable, Eye, ScrollText, ChevronRight, X } from 'lucide-react';
+import { HelpCircle, BookOpen, MapPin, Link2, Image, Download, Upload, Eye, ScrollText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
@@ -30,7 +30,7 @@ const topics: HelpTopic[] = [
       },
       {
         heading: '¿Qué es una escena?',
-        body: 'Cada <strong>escena</strong> es un fragmento de tu historia. Es lo que antes se llamaba "página" en otros editores, pero aquí le llamamos escena porque una escena podría ocupar <strong>varias páginas reales</strong> al exportar a PDF o ePub. El lector lee la escena y luego elige una opción que le lleva a otra escena.',
+        body: 'Cada <strong>escena</strong> es un fragmento de tu historia. El lector lee la escena y luego elige una opción que le lleva a otra escena. Una escena podría ocupar <strong>varias páginas reales</strong> al exportar a PDF o ePub.',
       },
       {
         heading: '¿Cómo empiezo?',
@@ -45,11 +45,11 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Qué es una escena?',
-        body: 'Cada escena es un fragmento de tu historia. El lector lee el texto y luego elige una opción (decisión) que le lleva a otra escena. Tu libro es un conjunto de escenas conectadas. Una escena puede ser corta o larga; al exportar, podría ocupar una o varias páginas reales.',
+        body: 'Cada escena es un fragmento de tu historia. El lector lee el texto y luego elige una opción (decisión) que le lleva a otra escena.',
       },
       {
         heading: 'Crear una escena nueva',
-        body: 'Hay dos formas:<br/>1. En la pestaña <strong>Mapa</strong>, pulsa el botón <strong>"+"</strong> en la esquina inferior derecha.<br/>2. En la pestaña <strong>Escenas</strong>, pulsa el botón <strong>"+"</strong> en la barra lateral izquierda.<br/>La nueva escena aparecerá con un número automático.',
+        body: 'Hay dos formas:<br/>1. En la pestaña <strong>Mapa</strong>, pulsa el botón <strong>"+"</strong> en la esquina inferior derecha.<br/>2. En la pestaña <strong>Escenas</strong>, pulsa el botón <strong>"+"</strong> en la barra lateral izquierda.',
       },
       {
         heading: 'Editar una escena',
@@ -57,7 +57,7 @@ const topics: HelpTopic[] = [
       },
       {
         heading: 'Eliminar una escena',
-        body: 'Selecciona la escena y pulsa el botón rojo <strong>"Eliminar"</strong> en la esquina superior del editor. Todas las conexiones que apuntaban a esa escena se desconectarán automáticamente.',
+        body: 'Selecciona la escena y pulsa el botón rojo <strong>"Eliminar"</strong>. Todas las conexiones que apuntaban a esa escena se desconectarán automáticamente.',
       },
     ],
   },
@@ -77,10 +77,6 @@ const topics: HelpTopic[] = [
       {
         heading: 'Crear escena y enlazar a la vez',
         body: 'Si la escena de destino no existe aún, pulsa el botón <strong>"+"</strong> que aparece junto al desplegable de destino. Se creará una nueva escena y se enlazará automáticamente.',
-      },
-      {
-        heading: 'Condiciones y efectos',
-        body: 'Cada decisión puede tener <strong>condiciones</strong> (solo se muestra si el lector tiene un objeto o una variable cumple un requisito) y <strong>efectos</strong> (al elegirla, se da/quita un objeto o se cambia una variable). Esto permite crear historias con inventario y puntuaciones.',
       },
     ],
   },
@@ -114,7 +110,7 @@ const topics: HelpTopic[] = [
       },
       {
         heading: 'Texto sobre la portada',
-        body: 'Si tu imagen ya tiene título y autor escritos, desactiva el interruptor <strong>"Mostrar texto"</strong>. Si quieres que el programa los ponga, actívalo: aparecerá un recuadro negro con letras blancas que puedes <strong>arrastrar con el ratón</strong> a la posición que prefieras.',
+        body: 'Si tu imagen ya tiene título y autor escritos, desactiva el interruptor <strong>"Mostrar texto"</strong>. Si quieres que el programa los ponga, actívalo y arrastra el recuadro de texto a la posición que prefieras.',
       },
     ],
   },
@@ -125,49 +121,11 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Qué son los créditos?',
-        body: 'Es una página opcional que aparece después de la portada. Puedes poner el copyright, agradecimientos, la editorial, el ISBN o lo que desees. Se exporta con el libro.',
+        body: 'Es una página opcional que aparece después de la portada. Puedes poner el copyright, agradecimientos, la editorial, el ISBN o lo que desees.',
       },
       {
         heading: '¿Cómo la edito?',
         body: 'Ve a la pestaña <strong>"Créditos"</strong> y escribe en el editor de texto. Puedes usar formato (negrita, cursiva, listas, etc.).',
-      },
-    ],
-  },
-  {
-    id: 'items',
-    icon: <Package className="h-4 w-4" />,
-    title: 'Objetos (Items)',
-    sections: [
-      {
-        heading: '¿Para qué sirven los objetos?',
-        body: 'Los objetos son cosas que el lector puede <strong>recoger o perder</strong> durante la aventura: una llave, una espada, una poción… Después puedes hacer que ciertas decisiones solo aparezcan si el lector tiene (o no tiene) un objeto.',
-      },
-      {
-        heading: 'Crear un objeto',
-        body: 'Ve a la pestaña <strong>"Items"</strong> y pulsa <strong>"+ Añadir item"</strong>. Ponle nombre, descripción, un emoji como icono y elige su categoría.',
-      },
-      {
-        heading: 'Usar un objeto en una decisión',
-        body: 'Edita una decisión y añade una <strong>condición</strong> de tipo "Tiene objeto" o un <strong>efecto</strong> de tipo "Dar objeto" / "Quitar objeto".',
-      },
-    ],
-  },
-  {
-    id: 'variables',
-    icon: <Variable className="h-4 w-4" />,
-    title: 'Variables',
-    sections: [
-      {
-        heading: '¿Qué es una variable?',
-        body: 'Una variable es un valor que cambia durante la aventura. Por ejemplo: <em>puntos de vida</em>, <em>monedas de oro</em> o <em>si el lector ha hablado con un personaje</em>. Puede ser un número, un texto o un sí/no.',
-      },
-      {
-        heading: 'Crear una variable',
-        body: 'Ve a la pestaña <strong>"Variables"</strong> y pulsa <strong>"+ Añadir variable"</strong>. Ponle un nombre descriptivo, una clave (identificador corto), el tipo y su valor inicial.',
-      },
-      {
-        heading: 'Usar una variable en una decisión',
-        body: 'En una decisión, añade una <strong>condición</strong> de tipo "Variable" (por ejemplo: vida > 0) o un <strong>efecto</strong> de tipo "Modificar variable" (por ejemplo: sumar 10 a monedas).',
       },
     ],
   },
@@ -189,11 +147,11 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Qué formatos puedo exportar?',
-        body: 'Pulsa el botón <strong>"Exportar"</strong> en la barra superior y elige:<br/>• <strong>HTML</strong>: una página web interactiva que puedes abrir en cualquier navegador o subir a internet.<br/>• <strong>PDF</strong>: un documento listo para imprimir en tamaño A5 con tipografía serif, portada, créditos, escenas con letra capitular e índice final. Los enlaces entre escenas son clicables.<br/>• <strong>ePub</strong>: un libro electrónico para leer en Kindle, Kobo u otros lectores.<br/>• <strong>JSON</strong>: una copia de seguridad del proyecto que puedes volver a importar.',
+        body: 'Pulsa el botón <strong>"Exportar"</strong> en la barra superior y elige:<br/>• <strong>HTML</strong>: una página web interactiva que puedes abrir en cualquier navegador o subir a internet.<br/>• <strong>PDF</strong>: un documento listo para imprimir en formato 6×9 pulgadas con tipografía serif, portada, créditos, escenas con letra capitular e índice final.<br/>• <strong>ePub</strong>: un libro electrónico para leer en Kindle, Kobo u otros lectores.<br/>• <strong>JSON</strong>: una copia de seguridad del proyecto que puedes volver a importar.',
       },
       {
         heading: '¿Por qué "escena" y no "página"?',
-        body: 'Cada unidad de tu historia se llama <strong>escena</strong> porque al exportar a PDF o ePub, una escena puede ocupar <strong>varias páginas reales</strong> del documento. Así se evita la confusión entre la escena del juego y la página física del libro.',
+        body: 'Cada unidad de tu historia se llama <strong>escena</strong> porque al exportar a PDF o ePub, una escena puede ocupar <strong>varias páginas reales</strong> del documento.',
       },
     ],
   },
@@ -204,11 +162,11 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Cómo importo un proyecto?',
-        body: 'En la pantalla de inicio, pulsa el botón <strong>"Importar"</strong> y selecciona un archivo <strong>.json</strong> que hayas exportado previamente (o que alguien te haya compartido). El proyecto aparecerá en tu lista.',
+        body: 'En la pantalla de inicio, pulsa el botón <strong>"Importar"</strong> y selecciona un archivo <strong>.json</strong> que hayas exportado previamente.',
       },
       {
         heading: 'Requisitos del archivo',
-        body: 'El archivo debe ser un JSON válido de Literactiva (máximo 20 MB). Si el archivo no tiene la estructura correcta, el programa te avisará con un mensaje de error.',
+        body: 'El archivo debe ser un JSON válido de Literactiva (máximo 20 MB). Si el archivo no tiene la estructura correcta, el programa te avisará.',
       },
     ],
   },
@@ -235,11 +193,11 @@ export function HelpButton() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-3xl h-[80vh] p-0 gap-0 flex flex-col">
           <DialogHeader className="px-6 pt-6 pb-4 border-b border-border shrink-0">
-            <DialogTitle className="flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2 text-lg">
               <HelpCircle className="h-5 w-5 text-primary" />
               Centro de ayuda
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-sm">
               Aprende a usar Literactiva Studio paso a paso
             </DialogDescription>
           </DialogHeader>
@@ -253,7 +211,7 @@ export function HelpButton() {
                     key={topic.id}
                     onClick={() => setActiveTopic(topic.id)}
                     className={cn(
-                      "w-full flex items-center gap-2 px-3 py-2 rounded-md text-xs font-medium transition-colors text-left",
+                      "w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors text-left",
                       activeTopic === topic.id
                         ? "bg-primary/10 text-primary"
                         : "text-muted-foreground hover:text-foreground hover:bg-muted"

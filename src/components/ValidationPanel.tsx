@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useProjectStore } from '@/stores/ProjectProvider';
 import { validateProject, getProjectStats } from '@/lib/validation';
-import { AlertTriangle, XCircle, Info, CheckCircle2, BookOpen, FileText, GitBranch, Swords, Package, Variable, Image as ImageIcon } from 'lucide-react';
+import { AlertTriangle, XCircle, Info, CheckCircle2, BookOpen, FileText, GitBranch, Swords, Image as ImageIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const issueIcons = {
@@ -49,11 +49,9 @@ export function ValidationPanel() {
             <StatCard icon={<BookOpen className="h-4 w-4" />} label="Palabras" value={stats.totalWords.toLocaleString()} />
             <StatCard icon={<GitBranch className="h-4 w-4" />} label="Decisiones" value={stats.totalChoices} />
             <StatCard icon={<Swords className="h-4 w-4" />} label="Finales" value={stats.endings} />
-            <StatCard icon={<Package className="h-4 w-4" />} label="Items" value={stats.totalItems} />
-            <StatCard icon={<Variable className="h-4 w-4" />} label="Variables" value={stats.totalVariables} />
             <StatCard icon={<ImageIcon className="h-4 w-4" />} label="Con imágenes" value={stats.pagesWithImages} />
             <StatCard icon={<GitBranch className="h-4 w-4" />} label="Prof. máxima" value={stats.maxDepth} />
-            <StatCard icon={<FileText className="h-4 w-4" />} label="Media opciones/pág." value={stats.avgChoicesPerPage} />
+            <StatCard icon={<FileText className="h-4 w-4" />} label="Media opciones/esc." value={stats.avgChoicesPerPage} />
           </div>
         )}
       </div>
@@ -98,8 +96,8 @@ export function ValidationPanel() {
               >
                 {issueIcons[issue.type]}
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs">{issue.message}</p>
-                  <span className="text-[10px] text-muted-foreground mt-0.5 inline-block">
+                  <p className="text-sm">{issue.message}</p>
+                  <span className="text-xs text-muted-foreground mt-0.5 inline-block">
                     {categoryLabels[issue.category]}
                   </span>
                 </div>
@@ -118,7 +116,7 @@ function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string
       <div className="text-primary">{icon}</div>
       <div>
         <p className="text-lg font-bold leading-none">{value}</p>
-        <p className="text-[10px] text-muted-foreground mt-0.5">{label}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">{label}</p>
       </div>
     </div>
   );

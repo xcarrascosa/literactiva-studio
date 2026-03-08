@@ -18,9 +18,9 @@ export function PageList() {
   return (
     <div className="p-3 space-y-1">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Escenas</span>
-        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => addPage()}>
-          <Plus className="h-3 w-3" />
+        <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Escenas</span>
+        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => addPage()}>
+          <Plus className="h-3.5 w-3.5" />
         </Button>
       </div>
 
@@ -29,17 +29,17 @@ export function PageList() {
           key={page.id}
           onClick={() => selectPage(page.id)}
           className={cn(
-            "w-full text-left px-3 py-2 rounded-md text-sm transition-all flex items-center gap-2",
+            "w-full text-left px-3 py-2.5 rounded-md text-sm transition-all flex items-center gap-2",
             selectedPageId === page.id
               ? "bg-primary/10 text-primary"
               : "text-foreground/80 hover:bg-muted"
           )}
         >
-          {i === 0 && <Home className="h-3 w-3 text-primary shrink-0" />}
+          {i === 0 && <Home className="h-3.5 w-3.5 text-primary shrink-0" />}
           {categoryIcons[page.category]}
-          <span className="font-mono text-[10px] text-muted-foreground shrink-0">#{page.number}</span>
+          <span className="font-mono text-xs text-muted-foreground shrink-0">#{page.number}</span>
           <span className="truncate">{page.title}</span>
-          <span className="ml-auto text-[10px] text-muted-foreground">{page.choices.length}→</span>
+          <span className="ml-auto text-xs text-muted-foreground">{page.choices.length}→</span>
         </button>
       ))}
     </div>
