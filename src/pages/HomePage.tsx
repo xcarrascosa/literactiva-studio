@@ -22,19 +22,57 @@ const genreColors: Record<Genre, string> = {
   'Otro': 'from-gray-600/20 to-slate-600/20',
 };
 
+const MAX_IMPORT_SIZE_MB = 20;
+const MAX_IMPORT_SIZE = MAX_IMPORT_SIZE_MB * 1024 * 1024;
+
 export default function HomePage() {
   const { projects, openProject, deleteProject, importProject } = useProjectStore();
   const [showNewModal, setShowNewModal] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
 
   const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    // Validate file type
+    if (!file.name.endsWith('.json')) {
+      toast({ title: 'Formato no válido', description: 'Solo se pueden importar archivos .json', variant: 'destructive' });
+      e.target.value = '';
+      return;
+    }
+
+    // Validate file size
+    if (file.size > MAX_IMPORT_SIZE) {
+      toast({ title: 'Archivo demasiado grande', description: `Máximo ${MAX_IMPORT_SIZE_MB} MB.`, variant: 'destructive' });
+      e.target.value = '';
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = (ev) => {
-      const result = importProject(ev.target?.result as string);
-      if (result) openProject(result.id);
+      const text = ev.target?.result as string;
+      
+      // Validate JSON structure
+      try {
+        const parsed = JSON.parse(text);
+        if (!parsed.id || !parsed.pages || !Array.isArray(parsed.pages) || !parsed.title) {
+          toast({ title: 'Archivo no compatible', description: 'El archivo no tiene la estructura de un proyecto Literactiva válido.', variant: 'destructive' });
+          return;
+        }
+      } catch {
+        toast({ title: 'JSON inválido', description: 'El archivo no contiene JSON válido.', variant: 'destructive' });
+        return;
+      }
+
+      const result = importProject(text);
+      if (result) {
+        openProject(result.id);
+        toast({ title: 'Proyecto importado', description: `"${result.title}" importado correctamente.` });
+      } else {
+        toast({ title: 'Error al importar', description: 'No se pudo importar el proyecto.', variant: 'destructive' });
+      }
     };
     reader.readAsText(file);
     e.target.value = '';
