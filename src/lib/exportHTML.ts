@@ -352,12 +352,16 @@ ${hasGameSystem ? `
   var hasSave = localStorage.getItem('${project.id}-save');
   if (hasSave) {
     var cover = document.getElementById('cover');
+    var resumeDiv = document.createElement('div');
+    resumeDiv.style.marginTop = '1rem';
     var resumeBtn = document.createElement('a');
     resumeBtn.className = 'choice';
     resumeBtn.href = '#';
+    resumeBtn.style.display = 'inline-block';
     resumeBtn.textContent = '📂 Continuar partida guardada';
     resumeBtn.onclick = function(e) { e.preventDefault(); loadGame(); };
-    cover.querySelector('.cover-buttons').appendChild(resumeBtn);
+    resumeDiv.appendChild(resumeBtn);
+    cover.appendChild(resumeDiv);
   }
 </script>
 </body>
