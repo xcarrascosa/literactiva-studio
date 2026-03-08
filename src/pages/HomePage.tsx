@@ -86,7 +86,7 @@ export default function HomePage() {
       <header className="border-b border-border px-8 py-5 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <BookOpen className="h-7 w-7 text-primary" />
-          <h1 className="text-xl font-semibold tracking-tight">Literactiva Studio</h1>
+          <h1 className="text-2xl font-bold tracking-tight font-display">Literactiva Studio</h1>
         </div>
         <div className="flex gap-2 items-center">
           <HelpButton />
