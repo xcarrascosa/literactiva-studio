@@ -107,6 +107,9 @@ export async function exportToPDF(project: Project) {
   const choiceLinks: DeferredLink[] = [];
   const endingLinks: { pdfPage: number; x: number; y: number; w: number; h: number }[] = [];
   const idxLinks: { pg: number; x: number; y: number; w: number; h: number; tgt: number }[] = [];
+  // Deferred page number labels — filled after all scenes are rendered
+  const deferredPageNums: { pdfPage: number; x: number; y: number; targetSceneId: string }[] = [];
+  const deferredEndingNums: { pdfPage: number; x: number; y: number }[] = [];
 
   // Track pages that should NOT have page numbers (first 4: cover, blank, credits, blank)
   const noNumberPages = new Set<number>();
@@ -348,7 +351,6 @@ export async function exportToPDF(project: Project) {
 
       scene.choices.forEach(choice => {
         const target = project.pages.find(p => p.id === choice.targetPageId);
-        const targetLabel = target ? `${target.number}` : '?';
         needSpace(bodyLH * 2);
 
         // Choice text in bold, left-aligned (ragged right)
@@ -367,9 +369,15 @@ export async function exportToPDF(project: Project) {
           if (li < lines.length - 1) { curY += bodyLH; needSpace(bodyLH); }
         }
 
-        // Page number right-justified on the first line
-        doc.setFont('times', 'normal'); doc.setFontSize(10); doc.setTextColor(120, 80, 160);
-        doc.text(targetLabel, pageW - mg, linkY, { align: 'right' });
+        // Defer the page number — will be filled after all scenes are rendered
+        if (choice.targetPageId) {
+          deferredPageNums.push({
+            pdfPage: doc.getNumberOfPages(),
+            x: pageW - mg,
+            y: linkY,
+            targetSceneId: choice.targetPageId,
+          });
+        }
 
         const blockH = lines.length * bodyLH + 2;
 
@@ -401,9 +409,12 @@ export async function exportToPDF(project: Project) {
       doc.setFont('times', 'bolditalic'); doc.setFontSize(14); doc.setTextColor(90, 50, 150);
       doc.text(endLabel, pageW / 2, curY, { align: 'center' });
 
-      // Small hint text below
-      doc.setFont('times', 'italic'); doc.setFontSize(8); doc.setTextColor(140, 140, 140);
-      doc.text('Volver al inicio → 1', pageW / 2, curY + 6, { align: 'center' });
+      // Defer "Volver al inicio → pág. X" — correct page number filled later
+      deferredEndingNums.push({
+        pdfPage: doc.getNumberOfPages(),
+        x: pageW / 2,
+        y: curY + 6,
+      });
 
       // Clickable area covering the ending text
       endingLinks.push({
@@ -413,6 +424,23 @@ export async function exportToPDF(project: Project) {
 
       curY += 16;
     }
+  }
+
+  /* ═══════════════════  4b. FILL DEFERRED PAGE NUMBERS  ═══════════════════ */
+  // Now that all scenes are rendered, scenePages has the correct PDF page for each scene.
+  // Write the actual PDF page numbers on choices and endings.
+  for (const d of deferredPageNums) {
+    const targetPg = scenePages[d.targetSceneId];
+    const label = targetPg ? `pág. ${targetPg}` : '?';
+    doc.setPage(d.pdfPage);
+    doc.setFont('times', 'normal'); doc.setFontSize(10); doc.setTextColor(120, 80, 160);
+    doc.text(label, d.x, d.y, { align: 'right' });
+  }
+  for (const d of deferredEndingNums) {
+    const initPg = firstScenePdfPage || 1;
+    doc.setPage(d.pdfPage);
+    doc.setFont('times', 'italic'); doc.setFontSize(8); doc.setTextColor(140, 140, 140);
+    doc.text(`Volver al inicio → pág. ${initPg}`, d.x, d.y, { align: 'center' });
   }
 
   /* ═══════════════════  5. BLANK BEFORE INDEX  ═══════════════════ */
