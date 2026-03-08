@@ -11,8 +11,8 @@ import WorkspacePage from "./pages/WorkspacePage";
 const queryClient = new QueryClient();
 
 function AppContent() {
-  const { currentProject } = useProjectStore();
-  return currentProject ? <WorkspacePage /> : <HomePage />;
+  const store = useProjectStore();
+  return store.currentProject ? <WorkspacePage /> : <HomePage />;
 }
 
 const App = () => (
