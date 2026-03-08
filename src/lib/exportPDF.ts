@@ -214,10 +214,8 @@ export async function exportToPDF(project: Project) {
     scenePages[scene.id] = scenePdfPage;
     if (sceneIdx === 0) firstScenePdfPage = scenePdfPage;
 
-    // Scene label
-    doc.setFont('times', 'normal'); doc.setFontSize(8); doc.setTextColor(140, 140, 140);
-    doc.text(`Escena ${scene.number}`, pageW / 2, curY, { align: 'center' });
-    curY += 8;
+    // No scene label — clean page for the reader
+    curY += 2;
 
     // Check if content already starts with a heading matching the title
     const titleNorm = (scene.title || '').trim().toLowerCase();
