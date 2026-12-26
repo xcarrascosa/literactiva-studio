@@ -4,6 +4,7 @@ import {
   createDefaultPage, createDefaultProject,
 } from '@/types/project';
 
+import { EditHistory } from '@/lib/editHistory';
 import { toast } from 'sonner';
 import { openLibrary, legacyData, RevisionConflict } from '@/lib/projectStorage';
 import { readProjectFile } from '@/lib/projectFile';
@@ -23,14 +24,19 @@ interface ProjectStore {
   importProject: (json: string) => Project | null;
 
   updateProjectTitle: (title: string) => void;
-  updateCurrent: (updater: (p: Project) => Project) => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  undo: () => void;
+  redo: () => void;
+  updateCurrent: (updater: (p: Project) => Project, group?: string) => void;
 
   selectPage: (id: string | null) => void;
-  addPage: (x?: number, y?: number) => BookPage;
+  duplicatePage: (page: BookPage) => void;
+  addPage: (x?: number, y?: number, link?: { source: string; choice: string }) => BookPage;
   updatePage: (pageId: string, updates: Partial<BookPage>) => void;
   deletePage: (pageId: string) => void;
 
-  addChoice: (pageId: string) => void;
+  addChoice: (pageId: string, target?: BookPage) => void;
   updateChoice: (pageId: string, choiceId: string, updates: Partial<Choice>) => void;
   deleteChoice: (pageId: string, choiceId: string) => void;
 
@@ -49,7 +55,13 @@ export function useProjectStore() {
 export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [currentProject, setCurrentProject] = useState<Project | null>(null);
-  const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
+  const [selectedPageId, setSelection] = useState<string | null>(null);
+  const history = useRef(new EditHistory());
+  const selection = useRef<string | null>(null);
+  const setSelectedPageId = useCallback((id: string | null) => {
+    selection.current = id;
+    setSelection(id);
+  }, []);
   const [startup, setStartup] = useState<'loading' | 'ready' | 'error'>('loading');
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
   const library = useRef<Awaited<ReturnType<typeof openLibrary>>>();
@@ -125,12 +137,25 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     }
   }, [saveNow]);
 
-  const updateCurrent = useCallback((updater: (p: Project) => Project) => {
+  const navigateHistory = useCallback((direction: 'undo' | 'redo') => {
+    if (!active.current) return;
+    const next = history.current.move(direction, { project: active.current, selection: selection.current });
+    if (!next) return;
+    setSelectedPageId(next.selection);
+    edit({ ...next.project, metadata: { ...next.project.metadata, modified: new Date().toISOString() } });
+  }, [edit, setSelectedPageId]);
+
+  const updateCurrent = useCallback((updater: (p: Project) => Project, group?: string) => {
     const previous = active.current;
     if (!previous) return;
     const updated = updater(previous);
+    if (updated === previous) return;
+    history.current.record({ project: previous, selection: selection.current }, group);
+    if (selection.current && !updated.pages.some(page => page.id === selection.current)) {
+      setSelectedPageId(updated.pages[0]?.id ?? null);
+    }
     edit({ ...updated, metadata: { ...updated.metadata, modified: new Date().toISOString() } });
-  }, [edit]);
+  }, [edit, setSelectedPageId]);
 
   function start(project: Project) {
     setSelectedPageId(project.pages[0]?.id ?? null);
@@ -154,6 +179,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     const project = active.current;
     books.current = [...books.current.filter(book => book.id !== project.id), project];
     setProjects(books.current);
+    history.current = new EditHistory();
     active.current = null;
     setCurrentProject(null);
     setSelectedPageId(null);
@@ -176,21 +202,47 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     } catch { return null; }
   };
 
-  const updateProjectTitle: ProjectStore['updateProjectTitle'] = (title) => updateCurrent(p => ({ ...p, title }));
+  const updateProjectTitle: ProjectStore['updateProjectTitle'] = (title) => updateCurrent(p => title === p.title ? p : { ...p, title });
   const selectPage: ProjectStore['selectPage'] = (id) => setSelectedPageId(id);
 
-  const addPage: ProjectStore['addPage'] = (x = 250, y = 300) => {
-    let newPage: BookPage = createDefaultPage(0, x, y);
+  const newScene = (x: number, y?: number) => {
+    const pages = active.current!.pages;
+    const number = Math.max(0, ...pages.map(page => page.number)) + 1;
+    const top = y ?? (number - 1) * 200 + 50;
+    // Leave room for the card, its handles and the decision labels.
+    while (pages.some(({ position }) => Math.abs(position.x - x) < 225 && Math.abs(position.y - top) < 180)) {
+      x += 250;
+    }
+    return createDefaultPage(number, x, top);
+  };
+
+  const addPage: ProjectStore['addPage'] = (x = 250, y, link) => {
+    const page = newScene(x, y);
     updateCurrent(p => {
-      const maxNum = Math.max(0, ...p.pages.map(pg => pg.number));
-      newPage = { ...newPage, number: maxNum + 1, title: `Escena ${maxNum + 1}` };
-      return { ...p, pages: [...p.pages, newPage] };
+      const pages = link ? p.pages.map(source => source.id !== link.source ? source : {
+        ...source,
+        choices: source.choices.map(c => c.id === link.choice ? { ...c, targetPageId: page.id } : c),
+      }) : p.pages;
+      return { ...p, pages: [...pages, page] };
     });
-    return newPage;
+    if (!link) selectPage(page.id);
+    return page;
+  };
+
+  const duplicatePage = (source: BookPage) => {
+    const { id, number, position } = newScene(source.position.x + 250, source.position.y + 60);
+    const copy = {
+      ...source, id, number, position, title: source.title + ' (copia)',
+      choices: source.choices.map(c => ({ ...c, id: crypto.randomUUID?.() || String(Math.random()) })),
+    };
+    updateCurrent(p => ({ ...p, pages: [...p.pages, copy] }));
+    selectPage(id);
   };
 
   const updatePage: ProjectStore['updatePage'] = (pageId, updates) => {
-    updateCurrent(p => ({ ...p, pages: p.pages.map(pg => pg.id === pageId ? { ...pg, ...updates } : pg) }));
+    const key = 'content' in updates ? 'content' : 'title' in updates ? 'title' : null;
+    updateCurrent(p => ({ ...p, pages: p.pages.map(pg => pg.id === pageId ? { ...pg, ...updates } : pg) }),
+      key ? key + ':' + pageId : undefined);
   };
 
   const deletePage: ProjectStore['deletePage'] = (pageId) => {
@@ -203,13 +255,12 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
           choices: pg.choices.map(c => c.targetPageId === pageId ? { ...c, targetPageId: null } : c),
         })),
     }));
-    if (selectedPageId === pageId) setSelectedPageId(null);
   };
 
-  const addChoice: ProjectStore['addChoice'] = (pageId) => {
+  const addChoice: ProjectStore['addChoice'] = (pageId, target) => {
     const newChoice: Choice = {
       id: crypto.randomUUID?.() || String(Date.now()),
-      text: '', targetPageId: null,
+      text: target ? target.title || 'Escena ' + target.number : '', targetPageId: target?.id ?? null,
     };
     updateCurrent(p => ({
       ...p,
@@ -224,7 +275,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
         ...pg,
         choices: pg.choices.map(c => c.id === choiceId ? { ...c, ...updates } : c),
       } : pg),
-    }));
+    }), 'text' in updates ? 'choice:' + pageId + ':' + choiceId : undefined);
   };
 
   const deleteChoice: ProjectStore['deleteChoice'] = (pageId, choiceId) => {
@@ -269,7 +320,9 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       projects, currentProject, selectedPageId,
       saveStatus, createProject, openProject, closeProject, deleteProject,
       importProject, updateProjectTitle, updateCurrent,
-      selectPage, addPage, updatePage, deletePage,
+      canUndo: history.current.canUndo, canRedo: history.current.canRedo,
+      undo: () => navigateHistory('undo'), redo: () => navigateHistory('redo'),
+      selectPage, addPage, duplicatePage, updatePage, deletePage,
       addChoice, updateChoice, deleteChoice,
       updatePagePosition, saveNow,
     }}>

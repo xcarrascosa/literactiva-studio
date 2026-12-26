@@ -62,7 +62,7 @@ export function CoverEditor() {
     const rect = previewRef.current.getBoundingClientRect();
     const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-    updateCurrent(p => ({ ...p, cover: { ...p.cover, textPosition: { x, y } } }));
+    updateCurrent(p => ({ ...p, cover: { ...p.cover, textPosition: { x, y } } }), 'cover:position');
   }, [dragging, updateCurrent]);
 
   const handlePointerUp = useCallback(() => {
@@ -76,7 +76,8 @@ export function CoverEditor() {
   const pos = cover.textPosition ?? { x: 50, y: 50 };
 
   const updateCover = (updates: Partial<typeof cover>) => {
-    updateCurrent(p => ({ ...p, cover: { ...p.cover, ...updates } }));
+    updateCurrent(p => ({ ...p, cover: { ...p.cover, ...updates } }),
+      Object.keys(updates)[0].endsWith('Text') ? 'cover:' + Object.keys(updates)[0] : undefined);
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {

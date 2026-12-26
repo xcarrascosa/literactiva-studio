@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Trash2, GripVertical, ArrowRight, ImageIcon, X } from 'lucide-react';
+import { Copy, Plus, Trash2, GripVertical, ArrowRight, ImageIcon, X } from 'lucide-react';
 import { PageCategory, PageImage } from '@/types/project';
 import { RichTextEditor } from '@/components/RichTextEditor';
 import { useState } from 'react';
@@ -13,7 +13,7 @@ import { useState } from 'react';
 export function PageEditor() {
   const {
     currentProject, selectedPageId, updatePage, deletePage,
-    addChoice, updateChoice, deleteChoice, addPage,
+    addChoice, updateChoice, deleteChoice, addPage, duplicatePage, selectPage,
   } = useProjectStore();
   const [showImageForm, setShowImageForm] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
@@ -26,8 +26,7 @@ export function PageEditor() {
   const otherPages = currentProject.pages.filter(p => p.id !== page.id);
 
   const handleCreateAndLink = (choiceId: string) => {
-    const newPage = addPage(page.position.x + 300, page.position.y + 200);
-    updateChoice(page.id, choiceId, { targetPageId: newPage.id });
+    addPage(page.position.x + 300, page.position.y + 200, { source: page.id, choice: choiceId });
   };
 
   const validateImage = (file: File): string | null => {
@@ -68,6 +67,9 @@ export function PageEditor() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <span className="font-mono text-sm text-muted-foreground">Escena #{page.number}</span>
+        <Button variant="ghost" size="sm" onClick={() => duplicatePage(page)}>
+          <Copy className="h-3.5 w-3.5 mr-1" /> Duplicar
+        </Button>
         <Button
           variant="ghost" size="sm"
           className="text-destructive hover:text-destructive h-8 text-sm"
@@ -123,7 +125,7 @@ export function PageEditor() {
       {showImageForm && !page.image && (
         <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-2">
           <div className="flex gap-2">
-            <Input value={imageUrl} onChange={e => setImageUrl(e.target.value)} placeholder="URL de la imagen" className="h-8 text-sm flex-1" />
+            <Input data-local-undo value={imageUrl} onChange={e => setImageUrl(e.target.value)} placeholder="URL de la imagen" className="h-8 text-sm flex-1 min-w-0 [&>span]:truncate" />
             <Button size="sm" className="h-8 text-sm" onClick={handleAddImage} disabled={!imageUrl.trim()}>Añadir</Button>
           </div>
           <div className="flex gap-2">
@@ -196,7 +198,7 @@ export function PageEditor() {
           <div key={choice.id} className="rounded-lg border border-border bg-surface p-3 space-y-2">
             <div className="flex items-start gap-2">
               <GripVertical className="h-4 w-4 text-muted-foreground mt-1.5 shrink-0 cursor-grab" />
-              <div className="flex-1 space-y-2">
+              <div className="flex-1 min-w-0 space-y-2">
                 <Input
                   value={choice.text}
                   onChange={e => updateChoice(page.id, choice.id, { text: e.target.value })}
@@ -209,7 +211,7 @@ export function PageEditor() {
                     value={choice.targetPageId || '_none'}
                     onValueChange={v => updateChoice(page.id, choice.id, { targetPageId: v === '_none' ? null : v })}
                   >
-                    <SelectTrigger className="h-8 text-sm flex-1">
+                    <SelectTrigger className="h-8 text-sm flex-1 min-w-0 [&>span]:truncate">
                       <SelectValue placeholder="Destino..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -219,6 +221,12 @@ export function PageEditor() {
                       ))}
                     </SelectContent>
                   </Select>
+                  {choice.targetPageId && otherPages.some(p => p.id === choice.targetPageId) && (
+                    <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0"
+                      title="Ir a la escena de destino" onClick={() => selectPage(choice.targetPageId)}>
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  )}
                   <Button
                     variant="ghost" size="icon" className="h-8 w-8 shrink-0"
                     title="Crear nueva escena y enlazar"

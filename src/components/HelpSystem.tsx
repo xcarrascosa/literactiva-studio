@@ -56,6 +56,14 @@ const topics: HelpTopic[] = [
         body: 'Haz clic sobre la escena (en el mapa o en la lista) para seleccionarla. Se abrirá el panel de edición donde puedes:<br/>• Cambiar el <strong>título</strong><br/>• Escribir el <strong>contenido</strong> con formato (negrita, cursiva, listas…)<br/>• Añadir una <strong>imagen</strong> (subir archivo o pegar URL)<br/>• Cambiar la <strong>categoría</strong> (normal, final, muerte, checkpoint)<br/>• Marcarla como <strong>escena final</strong> si es un desenlace',
       },
       {
+        heading: 'Buscar y duplicar',
+        body: 'En Mapa o Escenas busca por número, título, texto o decisión. En el mapa, Intro centra el primer resultado. Duplicar crea una escena independiente con las mismas decisiones de salida.',
+      },
+      {
+        heading: 'Deshacer y rehacer',
+        body: 'Usa las flechas de la barra superior o Ctrl+Z y Ctrl+Mayús+Z (⌘ en Mac). Puedes recuperar una escena eliminada con sus enlaces. Se conservan hasta 80 cambios mientras el libro está abierto. Al cerrarlo o recargar se vacía esta lista. Para conservar una versión usa Historial o descarga una copia.',
+      },
+      {
         heading: 'Eliminar una escena',
         body: 'Selecciona la escena y pulsa el botón rojo <strong>"Eliminar"</strong>. Todas las conexiones que apuntaban a esa escena se desconectarán automáticamente.',
       },
@@ -92,6 +100,10 @@ const topics: HelpTopic[] = [
       {
         heading: 'Moverse por el mapa',
         body: 'Usa la <strong>rueda del ratón</strong> para hacer zoom. Haz <strong>clic y arrastra</strong> en un espacio vacío para desplazarte. Haz <strong>clic y arrastra</strong> una tarjeta para moverla.',
+      },
+      {
+        heading: 'Enlazar escenas',
+        body: 'Arrastra el punto inferior de una escena hasta el superior de otra. Se añade una decisión con el título del destino. Puedes cambiar el texto en el editor. La flecha junto al destino abre esa escena.',
       },
       {
         heading: 'Crear escenas desde el mapa',

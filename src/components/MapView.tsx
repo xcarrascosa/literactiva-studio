@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useEffect, useState } from 'react';
 import {
   ReactFlow,
   Background,
@@ -10,7 +10,8 @@ import {
   useEdgesState,
   NodeChange,
   Connection,
-  addEdge,
+  ReactFlowProvider,
+  useReactFlow,
   BackgroundVariant,
   NodeProps,
   Handle,
@@ -18,6 +19,8 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useProjectStore } from '@/stores/ProjectProvider';
+import { Input } from '@/components/ui/input';
+import { plainText, searchScenes } from '@/lib/sceneSearch';
 import { BookPage } from '@/types/project';
 import { Plus, Home, Flag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -32,6 +35,7 @@ const categoryColors: Record<string, string> = {
 
 function PageNode({ data, selected }: NodeProps) {
   const page = data.page as BookPage;
+  const excerpt = useMemo(() => plainText(page.content).slice(0, 120), [page.content]);
   const isFirst = data.isFirst as boolean;
 
   return (
@@ -40,7 +44,7 @@ function PageNode({ data, selected }: NodeProps) {
       categoryColors[page.category] || categoryColors.normal,
       selected && "ring-2 ring-primary ring-offset-2 ring-offset-background",
     )}>
-      <Handle type="target" position={Position.Top} className="!bg-primary !w-2 !h-2" />
+      <Handle type="target" position={Position.Top} className="!bg-primary !w-3 !h-3" />
 
       <div className="p-3">
         <div className="flex items-center gap-1.5 mb-1.5">
@@ -51,7 +55,7 @@ function PageNode({ data, selected }: NodeProps) {
         </div>
         {page.content && (
           <p className="text-[10px] text-muted-foreground line-clamp-3 leading-relaxed">
-            {page.content.slice(0, 120)}
+            {excerpt}
           </p>
         )}
         {page.choices.length > 0 && (
@@ -65,7 +69,7 @@ function PageNode({ data, selected }: NodeProps) {
         )}
       </div>
 
-      <Handle type="source" position={Position.Bottom} className="!bg-accent !w-2 !h-2" />
+      {!page.isEnding && <Handle type="source" position={Position.Bottom} className="!bg-accent !w-3 !h-3" />}
     </div>
   );
 }
@@ -73,7 +77,14 @@ function PageNode({ data, selected }: NodeProps) {
 const nodeTypes = { pageNode: PageNode };
 
 export function MapView() {
-  const { currentProject, selectPage, addPage, updatePagePosition, updateChoice, selectedPageId } = useProjectStore();
+  return <ReactFlowProvider><SceneMap /></ReactFlowProvider>;
+}
+
+function SceneMap() {
+  const { setCenter } = useReactFlow();
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const { currentProject, selectPage, addPage, updatePagePosition, addChoice, selectedPageId } = useProjectStore();
 
   const { initialNodes, initialEdges } = useMemo(() => {
     if (!currentProject) return { initialNodes: [], initialEdges: [] };
@@ -112,11 +123,10 @@ export function MapView() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
-  // Sync when project changes
-  useMemo(() => {
+  useEffect(() => {
     setNodes(initialNodes);
     setEdges(initialEdges);
-  }, [initialNodes, initialEdges]);
+  }, [initialNodes, initialEdges, setNodes, setEdges]);
 
   const handleNodesChange = useCallback((changes: NodeChange[]) => {
     onNodesChange(changes);
@@ -127,20 +137,32 @@ export function MapView() {
     });
   }, [onNodesChange, updatePagePosition]);
 
-  const onNodeDoubleClick = useCallback((_: React.MouseEvent, node: Node) => {
-    selectPage(node.id);
-  }, [selectPage]);
+  const connect = ({ source, target }: Connection) => {
+    const from = currentProject?.pages.find(page => page.id === source);
+    const to = currentProject?.pages.find(page => page.id === target);
+    if (!from || !to || from.isEnding || source === target) return;
+    selectPage(source);
+    addChoice(source, to);
+  };
 
-  const onNodeClick = useCallback((_: React.MouseEvent, node: Node) => {
-    selectPage(node.id);
-  }, [selectPage]);
+  const results = query.trim() ? searchScenes(currentProject?.pages ?? [], query) : [];
+  const focusScene = (id: string) => {
+    selectPage(id);
+    setQuery('');
+    setFocusId(id);
+  };
 
-  const handleAddPage = useCallback(() => {
-    const x = 250 + Math.random() * 200;
-    const y = (currentProject?.pages.length || 0) * 200 + 50;
-    const page = addPage(x, y);
-    selectPage(page.id);
-  }, [addPage, selectPage, currentProject]);
+  useEffect(() => {
+    if (!focusId) return;
+    const node = nodes.find(node => node.id === focusId);
+    if (!node) return;
+    const frame = requestAnimationFrame(() => {
+      void setCenter(node.position.x + 100, node.position.y + (node.measured?.height ?? 100) / 2,
+        { duration: 250, zoom: 1 });
+      setFocusId(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusId, nodes, setCenter]);
 
   return (
     <div className="w-full h-full relative">
@@ -149,8 +171,11 @@ export function MapView() {
         edges={edges}
         onNodesChange={handleNodesChange}
         onEdgesChange={onEdgesChange}
-        onNodeDoubleClick={onNodeDoubleClick}
-        onNodeClick={onNodeClick}
+        onNodeClick={(_, node) => selectPage(node.id)}
+        onConnect={connect}
+        isValidConnection={({ source, target }) => source !== target}
+        deleteKeyCode={null}
+        multiSelectionKeyCode={null}
         nodeTypes={nodeTypes}
         fitView
         fitViewOptions={{ padding: 0.2 }}
@@ -161,15 +186,30 @@ export function MapView() {
         <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="hsl(230, 14%, 18%)" />
         <Controls />
         <MiniMap
+          position="top-right"
           nodeColor="hsl(258, 65%, 58%)"
           maskColor="hsl(230, 20%, 10%, 0.8)"
           style={{ width: 150, height: 100 }}
         />
       </ReactFlow>
 
+      <div className="absolute left-3 top-3 z-10 w-60 max-w-[75%] rounded-md bg-background shadow-md">
+        <Input data-local-undo type="search" aria-label="Buscar en el mapa" placeholder="Buscar en el mapa…"
+          value={query} onChange={event => setQuery(event.target.value)}
+          onKeyDown={event => {
+            if (event.key === 'Enter' && results.length) focusScene(results[0].id);
+            if (event.key === 'Escape') setQuery('');
+          }} />
+        {query.trim() && <div className="max-h-52 overflow-auto p-1 text-sm">
+          {!results.length && <p className="p-2 text-muted-foreground">Sin resultados</p>}
+          {results.map(page => <button key={page.id} className="block w-full truncate rounded px-2 py-1 text-left hover:bg-muted"
+            onClick={() => focusScene(page.id)}>#{page.number} {page.title}</button>)}
+        </div>}
+      </div>
       <Button
-        onClick={handleAddPage}
-        className="absolute bottom-6 right-6 rounded-full h-12 w-12 shadow-lg"
+        aria-label="Añadir escena"
+        onClick={() => focusScene(addPage().id)}
+        className="absolute bottom-6 right-6 z-10 rounded-full h-12 w-12 shadow-lg"
         size="icon"
       >
         <Plus className="h-5 w-5" />

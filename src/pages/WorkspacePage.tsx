@@ -2,7 +2,7 @@ import { useProjectStore } from '@/stores/ProjectProvider';
 import { useState, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Save, Eye, Download, ArrowLeft, Map, List, BookOpen,
+  Undo2, Redo2, Save, Eye, Download, ArrowLeft, Map, List, BookOpen,
   Image as ImageIcon, CheckCircle, Clock,
   FileText, FileArchive, ScrollText,
 } from 'lucide-react';
@@ -30,7 +30,7 @@ import { HelpButton } from '@/components/HelpSystem';
 type Tab = 'map' | 'pages' | 'cover' | 'credits' | 'preview' | 'validation' | 'history';
 
 export default function WorkspacePage() {
-  const { currentProject, closeProject, updateProjectTitle, saveNow, saveStatus, selectedPageId } = useProjectStore();
+  const { currentProject, closeProject, updateProjectTitle, saveNow, saveStatus, selectedPageId, undo, redo, canUndo, canRedo } = useProjectStore();
   const [activeTab, setActiveTab] = useState<Tab>('map');
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleValue, setTitleValue] = useState('');
@@ -97,11 +97,18 @@ export default function WorkspacePage() {
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); handleSave(); }
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing || e.defaultPrevented) return;
+      const key = e.key.toLowerCase();
+      if (key === 's') { e.preventDefault(); handleSave(); return; }
+      if (key !== 'z' && key !== 'y') return;
+      if (e.target instanceof Element && e.target.closest('[data-local-undo], [role="dialog"]')) return;
+      e.preventDefault();
+      if (key === 'y' || e.shiftKey) redo();
+      else undo();
     };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [handleSave]);
+    window.addEventListener('keydown', handler, true);
+    return () => window.removeEventListener('keydown', handler, true);
+  }, [handleSave, undo, redo]);
 
   if (!currentProject) return null;
 
@@ -126,6 +133,7 @@ export default function WorkspacePage() {
         {editingTitle ? (
           <Input
             className="h-7 w-52 text-sm"
+            data-local-undo
             value={titleValue}
             onChange={e => setTitleValue(e.target.value)}
             onBlur={() => { updateProjectTitle(titleValue); setEditingTitle(false); }}
@@ -145,6 +153,14 @@ export default function WorkspacePage() {
         <span role="status" className="hidden md:inline text-xs text-muted-foreground">
           {saveStatus === 'saved' ? 'Guardado en este dispositivo' : saveStatus === 'saving' ? 'Guardando…' : 'Sin guardar'}
         </span>
+        <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" disabled={!canUndo} onClick={undo}
+          aria-label="Deshacer" title="Deshacer (Ctrl/⌘ Z)">
+          <Undo2 className="h-4 w-4" />
+        </Button>
+        <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" disabled={!canRedo} onClick={redo}
+          aria-label="Rehacer" title="Rehacer (Ctrl/⌘ Mayús Z)">
+          <Redo2 className="h-4 w-4" />
+        </Button>
         <HelpButton />
         <ThemeSwitcher />
         <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={handleSave}>
@@ -221,7 +237,7 @@ export default function WorkspacePage() {
                 animate={{ x: 0, opacity: 1 }}
                 className="w-[440px] border-l border-border overflow-y-auto"
               >
-                <PageEditor />
+                <PageEditor key={selectedPageId} />
               </motion.div>
             )}
           </>
@@ -232,7 +248,7 @@ export default function WorkspacePage() {
               <PageList />
             </div>
             <div className="flex-1 overflow-y-auto">
-              {selectedPageId ? <PageEditor /> : (
+              {selectedPageId ? <PageEditor key={selectedPageId} /> : (
                 <div className="flex items-center justify-center h-full text-muted-foreground text-base">
                   Selecciona una escena para editarla
                 </div>

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough,
   Heading1, Heading2, Heading3, List, ListOrdered, Quote,
-  AlignLeft, AlignCenter, AlignRight, ImageIcon, Minus, Undo, Redo,
+  AlignLeft, AlignCenter, AlignRight, ImageIcon, Minus,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
@@ -26,6 +26,7 @@ export function RichTextEditor({ content, onChange, placeholder }: Props) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
+        undoRedo: false,
         heading: { levels: [1, 2, 3] },
       }),
       Placeholder.configure({ placeholder: placeholder || 'Escribe aquí...' }),
@@ -49,7 +50,7 @@ export function RichTextEditor({ content, onChange, placeholder }: Props) {
   useEffect(() => {
     if (editor && content !== editor.getHTML()) {
       isUpdatingRef.current = true;
-      editor.commands.setContent(content);
+      editor.commands.setContent(content, { emitUpdate: false });
       isUpdatingRef.current = false;
     }
   }, [content, editor]);
@@ -144,13 +145,6 @@ export function RichTextEditor({ content, onChange, placeholder }: Props) {
         </ToolBtn>
 
         <div className="flex-1" />
-
-        <ToolBtn onClick={() => editor.chain().focus().undo().run()} title="Deshacer">
-          <Undo className="h-3.5 w-3.5" />
-        </ToolBtn>
-        <ToolBtn onClick={() => editor.chain().focus().redo().run()} title="Rehacer">
-          <Redo className="h-3.5 w-3.5" />
-        </ToolBtn>
 
         <span className="text-[10px] text-muted-foreground ml-2">{wordCount} palabras</span>
       </div>

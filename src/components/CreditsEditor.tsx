@@ -16,7 +16,7 @@ export function CreditsEditor() {
       </div>
       <RichTextEditor
         content={currentProject.credits || ''}
-        onChange={(html) => updateCurrent(p => ({ ...p, credits: html }))}
+        onChange={(html) => updateCurrent(p => ({ ...p, credits: html }), 'credits')}
       />
     </div>
   );

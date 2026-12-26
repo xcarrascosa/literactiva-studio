@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { Input } from '@/components/ui/input';
+import { searchScenes } from '@/lib/sceneSearch';
 import { useProjectStore } from '@/stores/ProjectProvider';
 import { Plus, Home, Flag, Skull, Bookmark } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -13,18 +16,23 @@ const categoryIcons = {
 export function PageList() {
   const { currentProject, selectedPageId, selectPage, addPage } = useProjectStore();
 
+  const [query, setQuery] = useState('');
   if (!currentProject) return null;
 
+  const results = searchScenes(currentProject.pages, query);
   return (
     <div className="p-3 space-y-1">
       <div className="flex items-center justify-between mb-3">
         <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Escenas</span>
-        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => addPage()}>
+        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Añadir escena" onClick={() => { setQuery(''); addPage(); }}>
           <Plus className="h-3.5 w-3.5" />
         </Button>
       </div>
 
-      {currentProject.pages.map((page, i) => (
+      <Input type="search" data-local-undo aria-label="Buscar escenas" placeholder="Número, título o texto…"
+        value={query} onChange={event => setQuery(event.target.value)} />
+      {query && <p className="px-1 py-2 text-xs text-muted-foreground" role="status">{results.length} de {currentProject.pages.length} escenas</p>}
+      {results.map(page => (
         <button
           key={page.id}
           onClick={() => selectPage(page.id)}
@@ -35,7 +43,7 @@ export function PageList() {
               : "text-foreground/80 hover:bg-muted"
           )}
         >
-          {i === 0 && <Home className="h-3.5 w-3.5 text-primary shrink-0" />}
+          {page === currentProject.pages[0] && <Home className="h-3.5 w-3.5 text-primary shrink-0" />}
           {categoryIcons[page.category]}
           <span className="font-mono text-xs text-muted-foreground shrink-0">#{page.number}</span>
           <span className="truncate">{page.title}</span>
