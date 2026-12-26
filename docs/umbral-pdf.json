@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Umbral",
+  "style": "classic",
+  "size": 12,
+  "leading": 1.55,
+  "indent": false,
+  "justify": true,
+  "headers": true,
+  "initial": false,
+  "index": "numbers"
+}

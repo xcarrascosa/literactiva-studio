@@ -27,6 +27,7 @@ import {
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { HelpButton } from '@/components/HelpSystem';
 
+const PrintDialog = lazy(() => import('@/components/PrintDialog'));
 const EbookDialog = lazy(() => import('@/components/EbookDialog'));
 const WebExportDialog = lazy(() => import('@/components/WebExportDialog'));
 
@@ -70,16 +71,7 @@ export default function WorkspacePage() {
     a.click(); URL.revokeObjectURL(url);
   }, [currentProject]);
 
-  const handleExportPDF = useCallback(async () => {
-    if (!currentProject) return;
-    try {
-      const { exportToPDF } = await import('@/lib/exportPDF');
-      await exportToPDF(currentProject);
-    } catch {
-      toast.error('No se pudo exportar el libro en PDF. Inténtalo de nuevo.');
-    }
-  }, [currentProject]);
-
+  const [print, setPrint] = useState(false);
   const [ebook, setEbook] = useState<'general' | 'kdp' | null>(null);
 
   useEffect(() => {
@@ -111,6 +103,9 @@ export default function WorkspacePage() {
 
   return (
     <div className="h-screen flex flex-col bg-background overflow-hidden">
+      {print && <Suspense fallback={<p role="status">Abriendo maquetador…</p>}>
+        <PrintDialog close={() => setPrint(false)} />
+      </Suspense>}
       {ebook && <Suspense fallback={<p role="status">Abriendo exportador…</p>}>
         <EbookDialog kindle={ebook === 'kdp'} close={() => setEbook(null)} />
       </Suspense>}
@@ -173,8 +168,8 @@ export default function WorkspacePage() {
             <DropdownMenuItem onSelect={() => setWebFormat('itch')} className="text-xs gap-2">
               <FileArchive className="h-3 w-3" /> itch.io (.zip)
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={handleExportPDF} className="text-xs gap-2">
-              <FileText className="h-3 w-3" /> PDF (6×9 pulgadas)
+            <DropdownMenuItem onSelect={() => setPrint(true)} className="text-xs gap-2">
+              <FileText className="h-3 w-3" /> PDF · Imprenta, KDP y lectura
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setEbook('general')} className="text-xs gap-2">
               <FileArchive className="h-3 w-3" /> EPUB · Kobo y otros lectores

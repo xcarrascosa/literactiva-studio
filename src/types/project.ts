@@ -1,3 +1,4 @@
+import type { PrintSettings } from '@/lib/print/settings';
 import type { EbookTheme } from '@/lib/epub/theme';
 import type { WebTheme } from '@/lib/web/theme';
 
@@ -43,6 +44,7 @@ export interface CoverConfig {
 export interface ProjectSettings {
   webTheme?: WebTheme;
   ebookTheme?: EbookTheme;
+  print?: PrintSettings;
   defaultFont: string;
   pageSize: string;
 }

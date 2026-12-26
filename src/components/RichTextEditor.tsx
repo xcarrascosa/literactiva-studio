@@ -2,7 +2,6 @@ import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import TextAlign from '@tiptap/extension-text-align';
-import Underline from '@tiptap/extension-underline';
 import Image from '@tiptap/extension-image';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
@@ -31,7 +30,6 @@ export function RichTextEditor({ content, onChange, placeholder }: Props) {
       }),
       Placeholder.configure({ placeholder: placeholder || 'Escribe aquí...' }),
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      Underline,
       Image.configure({ inline: false, allowBase64: true }),
     ],
     content,

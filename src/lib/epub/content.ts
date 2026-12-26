@@ -9,7 +9,7 @@ export type Manuscript = {
   cover: Cover;
   images: Illustration[];
   credits: string;
-  scenes: { page: BookPage; content: string; image: string }[];
+  scenes: { page: BookPage; content: string; image: string; imagePath?: string }[];
 };
 
 function characters(text: string) {
@@ -96,6 +96,7 @@ export async function prepareManuscript(project: Project): Promise<Manuscript> {
     credits: credits.replace(/<\/?p>|<br>/g, '').trim() ? xhtmlFragment(credits, images) : '',
     scenes: raw.map(({ page, content, image }) => ({
       page, content: xhtmlFragment(content, images),
+      imagePath: image === null ? undefined : images[image].path,
       image: image === null ? '' : `<p class="picture"><img alt="${xml(page.image.alt || '')}" src="${images[image].path}" /></p>`,
     })),
   };
