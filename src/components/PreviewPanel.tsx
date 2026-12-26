@@ -1,3 +1,4 @@
+import type { Choice } from '@/types/project';
 import { useState } from 'react';
 import { useProjectStore } from '@/stores/ProjectProvider';
 import { BookOpen, ArrowRight } from 'lucide-react';
@@ -19,7 +20,7 @@ export function PreviewPanel() {
     ? currentProject.pages.find(p => p.id === currentPageId)
     : null;
 
-  const handleChoice = (choice: any) => {
+  const handleChoice = (choice: Choice) => {
     if (choice.targetPageId) setCurrentPageId(choice.targetPageId);
   };
 

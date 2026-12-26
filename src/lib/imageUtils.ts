@@ -9,16 +9,18 @@ export async function imageToBase64(url: string): Promise<string> {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) { reject(new Error('Canvas context failed')); return; }
-      ctx.drawImage(img, 0, 0);
-      // Detect format from URL
-      const isJpeg = url.endsWith('.jpg') || url.endsWith('.jpeg');
-      const mimeType = isJpeg ? 'image/jpeg' : 'image/png';
-      resolve(canvas.toDataURL(mimeType, 0.92));
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) { reject(new Error('Canvas context failed')); return; }
+        ctx.drawImage(img, 0, 0);
+        // Detect format from URL
+        const isJpeg = url.endsWith('.jpg') || url.endsWith('.jpeg');
+        const mimeType = isJpeg ? 'image/jpeg' : 'image/png';
+        resolve(canvas.toDataURL(mimeType, 0.92));
+      } catch (error) { reject(error); }
     };
     img.onerror = () => reject(new Error(`Failed to load image: ${url}`));
     img.src = url;

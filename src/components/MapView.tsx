@@ -127,11 +127,11 @@ export function MapView() {
     });
   }, [onNodesChange, updatePagePosition]);
 
-  const onNodeDoubleClick = useCallback((_: any, node: Node) => {
+  const onNodeDoubleClick = useCallback((_: React.MouseEvent, node: Node) => {
     selectPage(node.id);
   }, [selectPage]);
 
-  const onNodeClick = useCallback((_: any, node: Node) => {
+  const onNodeClick = useCallback((_: React.MouseEvent, node: Node) => {
     selectPage(node.id);
   }, [selectPage]);
 

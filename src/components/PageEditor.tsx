@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { Plus, Trash2, GripVertical, ArrowRight, ImageIcon, X } from 'lucide-react';
-import { PageCategory } from '@/types/project';
+import { PageCategory, PageImage } from '@/types/project';
 import { RichTextEditor } from '@/components/RichTextEditor';
 import { useState } from 'react';
 
@@ -102,7 +102,7 @@ export function PageEditor() {
           </div>
           <Select
             value={page.image.position}
-            onValueChange={v => updatePage(page.id, { image: { ...page.image!, position: v as any } })}
+            onValueChange={v => updatePage(page.id, { image: { ...page.image!, position: v as PageImage['position'] } })}
           >
             <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>

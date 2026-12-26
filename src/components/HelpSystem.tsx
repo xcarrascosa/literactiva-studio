@@ -147,7 +147,7 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Qué formatos puedo exportar?',
-        body: 'Pulsa el botón <strong>"Exportar"</strong> en la barra superior y elige:<br/>• <strong>HTML</strong>: una página web interactiva que puedes abrir en cualquier navegador o subir a internet.<br/>• <strong>PDF</strong>: un documento listo para imprimir en formato 6×9 pulgadas con tipografía serif, portada, créditos, escenas con letra capitular e índice final.<br/>• <strong>ePub</strong>: un libro electrónico para leer en Kindle, Kobo u otros lectores.<br/>• <strong>JSON</strong>: una copia de seguridad del proyecto que puedes volver a importar.',
+        body: 'Pulsa el botón <strong>"Exportar"</strong> en la barra superior y elige:<br/>• <strong>HTML</strong>: una página web interactiva que puedes abrir en cualquier navegador o subir a internet.<br/>• <strong>PDF</strong>: un documento listo para imprimir en formato 6×9 pulgadas con tipografía serif, portada, créditos, escenas con letra capitular e índice final.<br/>• <strong>ePub</strong>: un libro electrónico para leer en Kindle, Kobo u otros lectores.<br/>• <strong>Proyecto (.literactiva)</strong> guarda una copia editable con portada e ilustraciones. Descárgala periódicamente. El guardado automático solo está disponible en este navegador.<br/>• <strong>JSON</strong> conserva el formato anterior y puede incluir referencias a imágenes locales.',
       },
       {
         heading: '¿Por qué "escena" y no "página"?',
@@ -162,11 +162,11 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Cómo importo un proyecto?',
-        body: 'En la pantalla de inicio, pulsa el botón <strong>"Importar"</strong> y selecciona un archivo <strong>.json</strong> que hayas exportado previamente.',
+        body: 'En la pantalla de inicio, pulsa el botón <strong>"Importar"</strong> y selecciona un archivo <strong>.literactiva</strong> o <strong>.json</strong> que hayas exportado previamente.',
       },
       {
         heading: 'Requisitos del archivo',
-        body: 'El archivo debe ser un JSON válido de Literactiva (máximo 20 MB). Si el archivo no tiene la estructura correcta, el programa te avisará.',
+        body: 'El archivo debe contener un proyecto de Literactiva. Se abrirá como una copia independiente. Si el archivo no tiene la estructura correcta, el programa te avisará.',
       },
     ],
   },

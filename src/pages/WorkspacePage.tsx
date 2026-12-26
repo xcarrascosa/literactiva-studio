@@ -17,9 +17,9 @@ import { CoverEditor } from '@/components/CoverEditor';
 import { CreditsEditor } from '@/components/CreditsEditor';
 import { ValidationPanel } from '@/components/ValidationPanel';
 import { VersionHistoryPanel } from '@/components/VersionHistoryPanel';
+import { toast } from 'sonner';
+import { makeProjectFile } from '@/lib/projectFile';
 import { exportToHTML } from '@/lib/exportHTML';
-import { exportToPDF } from '@/lib/exportPDF';
-import { exportToEPub } from '@/lib/exportEPub';
 import { cn } from '@/lib/utils';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
@@ -30,7 +30,7 @@ import { HelpButton } from '@/components/HelpSystem';
 type Tab = 'map' | 'pages' | 'cover' | 'credits' | 'preview' | 'validation' | 'history';
 
 export default function WorkspacePage() {
-  const { currentProject, closeProject, updateProjectTitle, saveNow, selectedPageId } = useProjectStore();
+  const { currentProject, closeProject, updateProjectTitle, saveNow, saveStatus, selectedPageId } = useProjectStore();
   const [activeTab, setActiveTab] = useState<Tab>('map');
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleValue, setTitleValue] = useState('');
@@ -51,6 +51,20 @@ export default function WorkspacePage() {
     a.click(); URL.revokeObjectURL(url);
   }, [currentProject]);
 
+  const downloadProject = async () => {
+    if (!currentProject) return;
+    try {
+      const file = await makeProjectFile(currentProject);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([file], { type: 'application/octet-stream' }));
+      link.download = currentProject.title.replace(/\s+/g, '_') + '.literactiva';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    } catch {
+      toast.error('No se pudo crear la copia con imágenes. Descarga el JSON para conservar el texto y las referencias.');
+    }
+  };
+
   const handleExportJSON = useCallback(() => {
     if (!currentProject) return;
     const json = JSON.stringify(currentProject, null, 2);
@@ -61,14 +75,24 @@ export default function WorkspacePage() {
     a.click(); URL.revokeObjectURL(url);
   }, [currentProject]);
 
-  const handleExportPDF = useCallback(() => {
+  const handleExportPDF = useCallback(async () => {
     if (!currentProject) return;
-    exportToPDF(currentProject);
+    try {
+      const { exportToPDF } = await import('@/lib/exportPDF');
+      await exportToPDF(currentProject);
+    } catch {
+      toast.error('No se pudo exportar el libro en PDF. Inténtalo de nuevo.');
+    }
   }, [currentProject]);
 
   const handleExportEPub = useCallback(async () => {
     if (!currentProject) return;
-    await exportToEPub(currentProject);
+    try {
+      const { exportToEPub } = await import('@/lib/exportEPub');
+      await exportToEPub(currentProject);
+    } catch {
+      toast.error('No se pudo exportar el libro en EPub. Inténtalo de nuevo.');
+    }
   }, [currentProject]);
 
   useEffect(() => {
@@ -95,7 +119,7 @@ export default function WorkspacePage() {
     <div className="h-screen flex flex-col bg-background overflow-hidden">
       {/* Top Bar */}
       <header className="h-12 border-b border-border flex items-center px-3 gap-2 shrink-0">
-        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={closeProject}>
+        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Volver a la biblioteca" onClick={closeProject}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <BookOpen className="h-4 w-4 text-primary" /><span className="text-sm font-display font-bold tracking-tight hidden sm:inline">Literactiva</span>
@@ -118,6 +142,9 @@ export default function WorkspacePage() {
         )}
         <span className="text-xs text-muted-foreground ml-1">{currentProject.genre}</span>
         <div className="flex-1" />
+        <span role="status" className="hidden md:inline text-xs text-muted-foreground">
+          {saveStatus === 'saved' ? 'Guardado en este dispositivo' : saveStatus === 'saving' ? 'Guardando…' : 'Sin guardar'}
+        </span>
         <HelpButton />
         <ThemeSwitcher />
         <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={handleSave}>
@@ -140,12 +167,24 @@ export default function WorkspacePage() {
             <DropdownMenuItem onClick={handleExportEPub} className="text-xs gap-2">
               <FileArchive className="h-3 w-3" /> ePub
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={downloadProject} className="text-xs gap-2">
+              <FileArchive className="h-3 w-3" /> Proyecto con imágenes (.literactiva)
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={handleExportJSON} className="text-xs gap-2">
-              <FileText className="h-3 w-3" /> JSON (Backup)
+              <FileText className="h-3 w-3" /> JSON (formato anterior)
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
+
+      {(saveStatus === 'error' || saveStatus === 'conflict') && (
+        <div role="alert" className="px-4 py-2 text-sm bg-destructive/10 text-destructive">
+          {saveStatus === 'conflict'
+            ? 'Otra pestaña modificó o eliminó este libro. Descarga tu copia antes de recargar.'
+            : 'No se ha podido guardar. Descarga una copia y libera espacio antes de volver a pulsar Guardar.'}
+          <button className="ml-3 underline font-semibold" onClick={downloadProject}>Descargar copia</button>
+        </div>
+      )}
 
       {/* Tab Bar */}
       <div className="h-10 border-b border-border flex items-center px-3 gap-1 shrink-0 overflow-x-auto">

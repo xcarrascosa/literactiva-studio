@@ -24,9 +24,6 @@ const genreColors: Record<Genre, string> = {
   'Otro': 'from-gray-600/20 to-slate-600/20',
 };
 
-const MAX_IMPORT_SIZE_MB = 20;
-const MAX_IMPORT_SIZE = MAX_IMPORT_SIZE_MB * 1024 * 1024;
-
 export default function HomePage() {
   const { projects, openProject, deleteProject, importProject } = useProjectStore();
   const [showNewModal, setShowNewModal] = useState(false);
@@ -34,50 +31,22 @@ export default function HomePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate file type
-    if (!file.name.endsWith('.json')) {
-      toast({ title: 'Formato no válido', description: 'Solo se pueden importar archivos .json', variant: 'destructive' });
-      e.target.value = '';
-      return;
-    }
-
-    // Validate file size
-    if (file.size > MAX_IMPORT_SIZE) {
-      toast({ title: 'Archivo demasiado grande', description: `Máximo ${MAX_IMPORT_SIZE_MB} MB.`, variant: 'destructive' });
-      e.target.value = '';
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const text = ev.target?.result as string;
-      
-      // Validate JSON structure
-      try {
-        const parsed = JSON.parse(text);
-        if (!parsed.id || !parsed.pages || !Array.isArray(parsed.pages) || !parsed.title) {
-          toast({ title: 'Archivo no compatible', description: 'El archivo no tiene la estructura de un proyecto Literactiva válido.', variant: 'destructive' });
-          return;
-        }
-      } catch {
-        toast({ title: 'JSON inválido', description: 'El archivo no contiene JSON válido.', variant: 'destructive' });
-        return;
-      }
-
-      const result = importProject(text);
-      if (result) {
-        openProject(result.id);
-        toast({ title: 'Proyecto importado', description: `"${result.title}" importado correctamente.` });
-      } else {
-        toast({ title: 'Error al importar', description: 'No se pudo importar el proyecto.', variant: 'destructive' });
-      }
-    };
-    reader.readAsText(file);
     e.target.value = '';
+    if (!/\.(json|literactiva)$/i.test(file.name)) {
+      toast({ title: 'Selecciona un archivo .literactiva o .json', variant: 'destructive' });
+      return;
+    }
+    try {
+      const result = importProject(await file.text());
+      if (!result) throw new Error();
+      toast({ title: 'Proyecto importado', description: result.title });
+    } catch {
+      toast({ title: 'No se pudo importar el archivo', description: 'Comprueba que sea un proyecto de Literactiva compatible.', variant: 'destructive' });
+    }
   };
 
   return (
@@ -94,7 +63,7 @@ export default function HomePage() {
           <Button variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()}>
             <Upload className="h-4 w-4 mr-2" /> Importar
           </Button>
-          <input ref={fileInputRef} type="file" accept=".json" className="hidden" onChange={handleImport} />
+          <input ref={fileInputRef} type="file" accept=".literactiva,.json" className="hidden" onChange={handleImport} />
         </div>
       </header>
 
@@ -110,7 +79,6 @@ export default function HomePage() {
               const demo = createDemoProject();
               const result = importProject(JSON.stringify(demo));
               if (result) {
-                openProject(result.id);
                 toast({ title: 'Plantilla cargada', description: '"La Cueva del Destino" — explora el proyecto para aprender.' });
               }
             }}>

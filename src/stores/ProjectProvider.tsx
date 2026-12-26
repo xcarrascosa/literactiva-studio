@@ -4,21 +4,23 @@ import {
   createDefaultPage, createDefaultProject,
 } from '@/types/project';
 
-const STORAGE_KEY = 'literactiva-projects';
-const OLD_STORAGE_KEY = 'librojuego-projects';
+import { toast } from 'sonner';
+import { openLibrary, legacyData, RevisionConflict } from '@/lib/projectStorage';
+import { readProjectFile } from '@/lib/projectFile';
+
+type SaveStatus = 'saving' | 'saved' | 'error' | 'conflict';
 
 interface ProjectStore {
   projects: Project[];
   currentProject: Project | null;
   selectedPageId: string | null;
 
-  loadProjects: () => void;
+  saveStatus: SaveStatus;
   createProject: (title: string, author: string, description: string, genre: Project['genre']) => Project;
   openProject: (id: string) => void;
   closeProject: () => void;
   deleteProject: (id: string) => void;
   importProject: (json: string) => Project | null;
-  exportProjectJSON: () => string | null;
 
   updateProjectTitle: (title: string) => void;
   updateCurrent: (updater: (p: Project) => Project) => void;
@@ -44,133 +46,136 @@ export function useProjectStore() {
   return ctx;
 }
 
-function saveToStorage(projects: Project[]) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
-  } catch (e) {
-    console.warn('Failed to save projects', e);
-  }
-}
-
-function loadFromStorage(): Project[] {
-  try {
-    let raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      raw = localStorage.getItem(OLD_STORAGE_KEY);
-      if (raw) {
-        localStorage.setItem(STORAGE_KEY, raw);
-        localStorage.removeItem(OLD_STORAGE_KEY);
-      }
-    }
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as any[];
-    // Migration: strip old items/variables, conditions/effects
-    return parsed.map(p => ({
-      ...p,
-      items: undefined,
-      variables: undefined,
-      credits: p.credits ?? '',
-      pages: (p.pages || []).map((pg: any) => ({
-        ...pg,
-        image: pg.image ? {
-          ...pg.image,
-          position: ((pos: string) =>
-            pos === 'top' ? 'before-title'
-            : pos === 'center' ? 'after-title'
-            : pos === 'bottom' ? 'end-of-text'
-            : pos)(pg.image.position as string) as any
-        } : pg.image,
-        choices: (pg.choices || []).map((c: any) => ({
-          id: c.id,
-          text: c.text,
-          targetPageId: c.targetPageId,
-        })),
-      })),
-    }));
-  } catch {
-    return [];
-  }
-}
-
 export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [currentProject, setCurrentProject] = useState<Project | null>(null);
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
-  const autoSaveRef = useRef<NodeJS.Timeout | null>(null);
+  const [startup, setStartup] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
+  const library = useRef<Awaited<ReturnType<typeof openLibrary>>>();
+  const active = useRef<Project | null>(null);
+  const books = useRef<Project[]>([]);
+  const dirty = useRef(false);
+  const timer = useRef<number>();
+  const writing = useRef<Promise<boolean> | null>(null);
 
-  const loadProjects = useCallback(() => {
-    setProjects(loadFromStorage());
+  useEffect(() => {
+    let disposed = false;
+    openLibrary().then(db => {
+      if (disposed) return db.close();
+      library.current = db;
+      books.current = db.projects;
+      setProjects(db.projects);
+      setStartup('ready');
+    }).catch(() => { if (!disposed) setStartup('error'); });
+    return () => {
+      disposed = true;
+      window.clearTimeout(timer.current);
+      library.current?.close();
+    };
   }, []);
 
-  useEffect(() => { loadProjects(); }, [loadProjects]);
-
-  const persist = useCallback((updated: Project[], current: Project | null) => {
-    setProjects(updated);
-    if (current) {
-      const idx = updated.findIndex(p => p.id === current.id);
-      if (idx >= 0) setCurrentProject(updated[idx]);
-    }
-    saveToStorage(updated);
-  }, []);
-
-  const updateCurrent = useCallback((updater: (p: Project) => Project) => {
-    setCurrentProject(prev => {
-      if (!prev) return prev;
-      const updated = updater({ ...prev, metadata: { ...prev.metadata, modified: new Date().toISOString() } });
-      setProjects(ps => {
-        const newPs = ps.map(p => p.id === updated.id ? updated : p);
-        saveToStorage(newPs);
-        return newPs;
-      });
-      return updated;
-    });
+  const saveNow = useCallback((): Promise<boolean> => {
+    window.clearTimeout(timer.current);
+    if (writing.current) return writing.current;
+    if (!dirty.current) return Promise.resolve(true);
+    writing.current = (async () => {
+      try {
+        // Edits made during a transaction must also commit before leaving the editor.
+        while (dirty.current && active.current) {
+          const snapshot = active.current;
+          await library.current!.write(snapshot.id, snapshot);
+          dirty.current = active.current !== snapshot;
+        }
+        setSaveStatus('saved');
+        return true;
+      } catch (error) {
+        setSaveStatus(error instanceof RevisionConflict ? 'conflict' : 'error');
+        return false;
+      } finally {
+        writing.current = null;
+      }
+    })();
+    return writing.current;
   }, []);
 
   useEffect(() => {
-    autoSaveRef.current = setInterval(() => {
-      if (currentProject) {
-        setProjects(ps => { saveToStorage(ps); return ps; });
-      }
-    }, 30000);
-    return () => { if (autoSaveRef.current) clearInterval(autoSaveRef.current); };
-  }, [currentProject]);
+    const warn = (event: BeforeUnloadEvent) => {
+      if (!dirty.current) return;
+      void saveNow();
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    const flush = () => { if (document.hidden) void saveNow(); };
+    window.addEventListener('beforeunload', warn);
+    document.addEventListener('visibilitychange', flush);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      document.removeEventListener('visibilitychange', flush);
+    };
+  }, [saveNow]);
 
-  const createProject: ProjectStore['createProject'] = (title, author, description, genre) => {
-    const p = createDefaultProject(title, author, description, genre);
-    const updated = [...projects, p];
-    persist(updated, null);
-    return p;
+  const edit = useCallback((project: Project) => {
+    active.current = project;
+    setCurrentProject(project);
+    if (!dirty.current) {
+      dirty.current = true;
+      setSaveStatus('saving');
+      timer.current = window.setTimeout(saveNow, 400);
+    }
+  }, [saveNow]);
+
+  const updateCurrent = useCallback((updater: (p: Project) => Project) => {
+    const previous = active.current;
+    if (!previous) return;
+    const updated = updater(previous);
+    edit({ ...updated, metadata: { ...updated.metadata, modified: new Date().toISOString() } });
+  }, [edit]);
+
+  function start(project: Project) {
+    setSelectedPageId(project.pages[0]?.id ?? null);
+    edit(project);
+    void saveNow();
+    return project;
+  }
+
+  const createProject: ProjectStore['createProject'] = (...args) => start(createDefaultProject(...args));
+
+  const openProject = (id: string) => {
+    const project = books.current.find(book => book.id === id);
+    if (!project || active.current) return;
+    active.current = project;
+    setCurrentProject(project);
+    setSelectedPageId(project.pages[0]?.id ?? null);
   };
 
-  const openProject: ProjectStore['openProject'] = (id) => {
-    const loaded = loadFromStorage();
-    setProjects(loaded);
-    const p = loaded.find(pr => pr.id === id);
-    if (p) { setCurrentProject(p); setSelectedPageId(p.pages[0]?.id || null); }
+  const closeProject = async () => {
+    if (!await saveNow() || dirty.current || !active.current) return;
+    const project = active.current;
+    books.current = [...books.current.filter(book => book.id !== project.id), project];
+    setProjects(books.current);
+    active.current = null;
+    setCurrentProject(null);
+    setSelectedPageId(null);
   };
 
-  const closeProject = () => { setCurrentProject(null); setSelectedPageId(null); };
-
-  const deleteProject: ProjectStore['deleteProject'] = (id) => {
-    persist(projects.filter(p => p.id !== id), currentProject?.id === id ? null : currentProject);
-    if (currentProject?.id === id) { setCurrentProject(null); setSelectedPageId(null); }
+  const deleteProject = async (id: string) => {
+    try {
+      await library.current!.write(id, null);
+      books.current = books.current.filter(book => book.id !== id);
+      setProjects(books.current);
+    } catch {
+      toast.error('No se pudo eliminar el proyecto. Recarga la biblioteca e inténtalo de nuevo.');
+    }
   };
 
   const importProject: ProjectStore['importProject'] = (json) => {
+    if (active.current) return null;
     try {
-      const p = JSON.parse(json) as Project;
-      if (!p.id || !p.pages) return null;
-      const migrated = {
-        ...p,
-        id: crypto.randomUUID?.() || String(Date.now()),
-      };
-      const updated = [...projects, migrated];
-      persist(updated, null);
-      return updated[updated.length - 1];
+      return start({ ...readProjectFile(json), id: crypto.randomUUID?.() || String(Date.now()) });
     } catch { return null; }
   };
 
-  const exportProjectJSON = () => currentProject ? JSON.stringify(currentProject, null, 2) : null;
   const updateProjectTitle: ProjectStore['updateProjectTitle'] = (title) => updateCurrent(p => ({ ...p, title }));
   const selectPage: ProjectStore['selectPage'] = (id) => setSelectedPageId(id);
 
@@ -239,17 +244,31 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
-  const saveNow = () => {
-    if (currentProject) {
-      setProjects(ps => { saveToStorage(ps); return ps; });
-    }
-  };
+  if (startup === 'loading') return <p className="p-8">Abriendo la biblioteca…</p>;
+  if (startup === 'error') return (
+    <main className="max-w-xl mx-auto p-8 space-y-4">
+      <h1 className="text-xl font-bold">No se pudo abrir la biblioteca</h1>
+      <p>Comprueba el espacio disponible y los permisos del navegador. Los datos anteriores se conservan.</p>
+      <button className="underline mr-4" onClick={() => location.reload()}>Reintentar</button>
+      <button className="underline" onClick={() => {
+        try {
+          const raw = legacyData();
+          if (!raw) return toast.error('No hay datos del formato anterior.');
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+          link.download = 'biblioteca-anterior.json';
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        } catch { toast.error('No se pudo acceder al almacenamiento anterior.'); }
+      }}>Descargar datos del formato anterior</button>
+    </main>
+  );
 
   return (
     <ProjectContext.Provider value={{
       projects, currentProject, selectedPageId,
-      loadProjects, createProject, openProject, closeProject, deleteProject,
-      importProject, exportProjectJSON, updateProjectTitle, updateCurrent,
+      saveStatus, createProject, openProject, closeProject, deleteProject,
+      importProject, updateProjectTitle, updateCurrent,
       selectPage, addPage, updatePage, deletePage,
       addChoice, updateChoice, deleteChoice,
       updatePagePosition, saveNow,

@@ -20,7 +20,7 @@ interface Props {
 }
 
 export function NewProjectModal({ open, onClose }: Props) {
-  const { createProject, openProject } = useProjectStore();
+  const { createProject } = useProjectStore();
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
   const [description, setDescription] = useState('');
@@ -28,8 +28,7 @@ export function NewProjectModal({ open, onClose }: Props) {
 
   const handleCreate = () => {
     if (!title.trim()) return;
-    const p = createProject(title.trim(), author.trim(), description.trim(), genre);
-    openProject(p.id);
+    createProject(title.trim(), author.trim(), description.trim(), genre);
     onClose();
     setTitle(''); setAuthor(''); setDescription(''); setGenre('Fantasía');
   };

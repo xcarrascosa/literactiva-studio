@@ -26,7 +26,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setTheme = useCallback((t: ThemeMode) => {
     setThemeState(t);
-    try { localStorage.setItem(THEME_KEY, t); } catch {}
+    try { localStorage.setItem(THEME_KEY, t); } catch { /* Keep the theme for this session. */ }
   }, []);
 
   useEffect(() => {
