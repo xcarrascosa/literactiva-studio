@@ -1,0 +1,144 @@
+import type { BookPage, Project } from '@/types/project';
+import { renderText, WebAssets, type Illustration } from '../web/assets';
+import { compatibleImage, makeCover, type Cover } from './images';
+import type { EbookTheme, Profile } from './theme';
+
+export type Chapter = { id: string; label: string; body: string };
+export type Manuscript = {
+  project: Project;
+  cover: Cover;
+  images: Illustration[];
+  credits: string;
+  scenes: { page: BookPage; content: string; image: string }[];
+};
+
+function characters(text: string) {
+  return Array.from(text).filter(char => {
+    const n = char.codePointAt(0);
+    return n === 9 || n === 10 || n === 13 || (n >= 32 && n <= 0xd7ff) || (n >= 0xe000 && n <= 0xfffd) || n >= 0x10000;
+  }).join('');
+}
+
+export function xml(text: string) {
+  return characters(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+export function checkStory(project: Project) {
+  if (!project.title.trim()) throw new Error('Dale un título al libro antes de exportar.');
+  if (!project.pages.length) throw new Error('Añade al menos una escena.');
+  const ids = new Set(project.pages.map(page => page.id));
+  const broken = project.pages.filter(page => !page.isEnding && page.choices.some(c => !ids.has(c.targetPageId) || !c.text.trim()));
+  if (broken.length) throw new Error('Completa el texto y el destino de las decisiones en las escenas ' +
+    broken.map(p => '#' + p.number).join(', ') + '.');
+}
+
+// Serialise the sanitised editor fragment as XML, including empty tags and
+// Unicode entities. Keep the vocabulary compatible with EPUB 2's XHTML subset.
+export function xhtmlFragment(html: string, images: Illustration[]) {
+  const root = document.createElement('template');
+  root.innerHTML = html;
+  const body = document.createElement('div');
+  body.className = 'story';
+  body.append(root.content);
+  for (const element of body.querySelectorAll('img[data-asset]')) {
+    element.setAttribute('src', images[Number(element.getAttribute('data-asset'))].path);
+    element.removeAttribute('data-asset');
+  }
+  for (const a of body.querySelectorAll('a')) {
+    a.removeAttribute('target');
+    a.removeAttribute('rel');
+  }
+  for (const el of body.querySelectorAll('s,del,u,mark')) {
+    const span = document.createElement('span');
+    span.className = el.matches('s,del') ? 'strike' : 'underline';
+    span.append(...el.childNodes);
+    el.replaceWith(span);
+  }
+  for (const ol of body.querySelectorAll('ol')) ol.removeAttribute('start');
+  // Block containers cannot contain bare text or inline images in old readers.
+  for (const container of [body, ...body.querySelectorAll('blockquote')]) {
+    let line: HTMLParagraphElement | undefined;
+    for (const node of [...container.childNodes]) {
+      if (node.nodeType === Node.ELEMENT_NODE && (node as Element).matches('p,ol,ul,blockquote,pre,hr,h1,h2,h3,h4,h5,h6')) {
+        line = undefined;
+      } else if (node.textContent.trim() || node.nodeType === Node.ELEMENT_NODE || line) {
+        if (!line) {
+          line = document.createElement('p');
+          container.insertBefore(line, node);
+        }
+        line.append(node);
+      }
+    }
+  }
+  const value = new XMLSerializer().serializeToString(body);
+  return characters(value);
+}
+
+export async function prepareManuscript(project: Project): Promise<Manuscript> {
+  checkStory(project);
+  const background = project.cover.backgroundImage;
+  const covers = new WebAssets();
+  if (background) await covers.add(background, 'la portada');
+  const cover = await makeCover(project, covers.images[0]?.data);
+  const media = new WebAssets();
+  const credits = await renderText(project.credits, media, 'los créditos');
+  const raw: { page: BookPage; content: string; image: number | null }[] = [];
+  for (const page of project.pages) {
+    const where = 'la escena ' + page.number;
+    const content = await renderText(page.content, media, where, page.title);
+    const image = page.image ? await media.add(page.image.url, where) : null;
+    raw.push({ page, content, image });
+  }
+  const images: Illustration[] = [];
+  for (const source of media.images) images.push(await compatibleImage(source));
+  return {
+    project, cover, images,
+    credits: credits.replace(/<\/?p>|<br>/g, '').trim() ? xhtmlFragment(credits, images) : '',
+    scenes: raw.map(({ page, content, image }) => ({
+      page, content: xhtmlFragment(content, images),
+      image: image === null ? '' : `<p class="picture"><img alt="${xml(page.image.alt || '')}" src="${images[image].path}" /></p>`,
+    })),
+  };
+}
+
+export function chapters(book: Manuscript, theme: EbookTheme, profile: Profile) {
+  const { project, scenes, credits } = book;
+  const destinations = new Map(scenes.map(({ page }, i) => [page.id, 'scene-' + (i + 1) + '.xhtml']));
+  const divider = theme.ornament === 'none' ? '' : theme.ornament === 'stars'
+    ? '<p class="divider">* &#160; * &#160; *</p>' : '<div class="divider rule"></div>';
+  const entries: Chapter[] = scenes.map(({ page, content, image }, i) => {
+    const number = 'Escena ' + page.number;
+    const label = theme.index === 'titles' && page.title ? number + ' · ' + page.title : number;
+    const position = (pos: string) => page.image?.position === pos ? image : '';
+    const ending = page.category === 'death' ? 'Has muerto' : page.category === 'checkpoint' ? 'Continuará' : 'Fin';
+    const choices = page.choices.map((choice, n) =>
+      `<p class="action"><a href="${destinations.get(choice.targetPageId)}"><span class="ordinal">${n + 1}.</span> ${xml(choice.text)}</a></p>`).join('\n');
+    const end = `<p class="finish">${page.isEnding ? ending : 'Sin decisiones'}</p><p class="center"><a href="scene-1.xhtml">Volver a empezar</a></p>`;
+    return {
+      id: 'scene-' + (i + 1), label,
+      body: `${position('before-title')}${page.title ? '<p class="label">' + number + '</p>' : ''}
+<h1>${xml(page.title || number)}</h1>${position('after-title')}
+${content}${position('end-of-text')}${divider}
+<div class="actions">${page.isEnding || !choices ? end : choices}</div>`,
+    };
+  });
+  const start = '<p class="center"><a href="scene-1.xhtml">Empezar la aventura</a></p>';
+  const front: Chapter[] = [];
+  if (profile !== 'kdp') front.push({
+    id: 'cover', label: 'Cubierta',
+    body: `<p class="cover"><img src="images/cover.jpg" alt="${xml(project.title)}" /></p>`,
+  });
+  front.push({
+    id: 'title', label: 'Portadilla',
+    body: `<div class="title"><p class="label">${xml(project.genre)}</p><h1>${xml(project.title)}</h1>
+      ${project.author ? '<p class="author">' + xml(project.author) + '</p>' : ''}${divider}
+      <p class="center">Elige una opción al final de cada escena para seguir tu camino.</p>
+      ${start}<p class="center"><a href="contents.xhtml">Índice</a></p></div>`,
+  });
+  if (credits) front.push({ id: 'credits', label: 'Créditos', body: '<h1>Créditos</h1>' + credits });
+  const list = [...front.filter(c => c.id !== 'cover'), ...entries];
+  const toc = list.map(c => `<li><a href="${c.id}.xhtml">${xml(c.label)}</a></li>`).join('\n');
+  const index = { id: 'contents', label: 'Índice', body: `<h1>Índice</h1><ol class="contents">${toc}</ol>` };
+  const spine = [...front, index, ...entries];
+  return { spine, list, toc };
+}

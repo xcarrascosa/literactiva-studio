@@ -27,6 +27,7 @@ import {
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { HelpButton } from '@/components/HelpSystem';
 
+const EbookDialog = lazy(() => import('@/components/EbookDialog'));
 const WebExportDialog = lazy(() => import('@/components/WebExportDialog'));
 
 type Tab = 'map' | 'pages' | 'cover' | 'credits' | 'preview' | 'validation' | 'history';
@@ -79,15 +80,7 @@ export default function WorkspacePage() {
     }
   }, [currentProject]);
 
-  const handleExportEPub = useCallback(async () => {
-    if (!currentProject) return;
-    try {
-      const { exportToEPub } = await import('@/lib/exportEPub');
-      await exportToEPub(currentProject);
-    } catch {
-      toast.error('No se pudo exportar el libro en EPub. Inténtalo de nuevo.');
-    }
-  }, [currentProject]);
+  const [ebook, setEbook] = useState<'general' | 'kdp' | null>(null);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -118,6 +111,9 @@ export default function WorkspacePage() {
 
   return (
     <div className="h-screen flex flex-col bg-background overflow-hidden">
+      {ebook && <Suspense fallback={<p role="status">Abriendo exportador…</p>}>
+        <EbookDialog kindle={ebook === 'kdp'} close={() => setEbook(null)} />
+      </Suspense>}
       {webFormat && <Suspense fallback={<p role="status">Abriendo exportador…</p>}>
         <WebExportDialog format={webFormat} close={() => setWebFormat(null)} />
       </Suspense>}
@@ -180,8 +176,11 @@ export default function WorkspacePage() {
             <DropdownMenuItem onClick={handleExportPDF} className="text-xs gap-2">
               <FileText className="h-3 w-3" /> PDF (6×9 pulgadas)
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={handleExportEPub} className="text-xs gap-2">
-              <FileArchive className="h-3 w-3" /> ePub
+            <DropdownMenuItem onSelect={() => setEbook('general')} className="text-xs gap-2">
+              <FileArchive className="h-3 w-3" /> EPUB · Kobo y otros lectores
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setEbook('kdp')} className="text-xs gap-2">
+              <BookOpen className="h-3 w-3" /> Amazon KDP · Kindle
             </DropdownMenuItem>
             <DropdownMenuItem onClick={downloadProject} className="text-xs gap-2">
               <FileArchive className="h-3 w-3" /> Proyecto con imágenes (.literactiva)

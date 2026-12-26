@@ -100,8 +100,11 @@ export function PageEditor() {
             </Button>
           </div>
           <div className="rounded-lg overflow-hidden border border-border">
-            <img src={page.image.url} alt="" className="w-full max-h-40 object-cover" />
+            <img src={page.image.url} alt={page.image.alt || ''} className="w-full max-h-40 object-cover" />
           </div>
+          <Label htmlFor="image-alt">Texto alternativo</Label>
+          <Input id="image-alt" value={page.image.alt ?? ''} placeholder="Déjalo vacío si la imagen es decorativa"
+            onChange={e => updatePage(page.id, { image: { ...page.image!, alt: e.target.value } })} />
           <Select
             value={page.image.position}
             onValueChange={v => updatePage(page.id, { image: { ...page.image!, position: v as PageImage['position'] } })}

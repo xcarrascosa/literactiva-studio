@@ -70,7 +70,7 @@ export async function prepareWebBook(project: Project): Promise<WebBook> {
   for (const [index, page] of project.pages.entries()) {
     const context = 'la escena ' + page.number;
     const prose = await renderText(page.content, assets, context, page.title);
-    const image = page.image ? `<img alt="" data-asset="${await assets.add(page.image.url, context)}">` : '';
+    const image = page.image ? `<img alt="${escape(page.image.alt || '')}" data-asset="${await assets.add(page.image.url, context)}">` : '';
     const at = (pos: string) => page.image?.position === pos ? image : '';
     const choices = page.choices.map((choice, i) => {
       const target = indices.get(choice.targetPageId);

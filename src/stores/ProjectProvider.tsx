@@ -240,7 +240,8 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updatePage: ProjectStore['updatePage'] = (pageId, updates) => {
-    const key = 'content' in updates ? 'content' : 'title' in updates ? 'title' : null;
+    const key = 'content' in updates ? 'content' : 'title' in updates ? 'title'
+      : updates.image && 'alt' in updates.image && updates.image.alt !== active.current?.pages.find(p => p.id === pageId)?.image?.alt ? 'alt' : null;
     updateCurrent(p => ({ ...p, pages: p.pages.map(pg => pg.id === pageId ? { ...pg, ...updates } : pg) }),
       key ? key + ':' + pageId : undefined);
   };

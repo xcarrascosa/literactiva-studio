@@ -1,3 +1,4 @@
+import { ebookTheme } from './epub/theme';
 import { themeSchema } from './web/theme';
 import { z } from 'zod';
 import type { Project } from '@/types/project';
@@ -17,12 +18,12 @@ const schema = z.object({
     titleText: z.string().default(''), subtitleText: z.string().default(''), authorText: z.string().default(''),
     textPosition: point.default({ x: 50, y: 50 }),
   }).default({}),
-  settings: z.object({ webTheme: themeSchema.optional(), defaultFont: z.string(), pageSize: z.string() }).default({ defaultFont: 'Lora', pageSize: 'A5' }),
+  settings: z.object({ ebookTheme: ebookTheme.optional(), webTheme: themeSchema.optional(), defaultFont: z.string(), pageSize: z.string() }).default({ defaultFont: 'Lora', pageSize: 'A5' }),
   metadata: z.object({ created: z.string(), modified: z.string(), version: z.string().default('1.0') })
     .default(() => ({ created: new Date().toISOString(), modified: new Date().toISOString() })),
   pages: z.array(z.object({
     id, number: z.number().int(), title: z.string(), content: z.string(), position: point,
-    image: z.object({ url: id, position: imagePosition }).nullable().default(null),
+    image: z.object({ url: id, alt: z.string().optional(), position: imagePosition }).nullable().default(null),
     isEnding: z.boolean().default(false),
     category: z.enum(['normal', 'ending', 'death', 'checkpoint']).default('normal'),
     choices: z.array(z.object({ id, text: z.string(), targetPageId: id.nullable().default(null) })).default([]),

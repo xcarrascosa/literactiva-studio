@@ -159,11 +159,19 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Qué formatos puedo exportar?',
-        body: 'Pulsa el botón <strong>"Exportar"</strong> en la barra superior y elige:<br/>• <strong>HTML autónomo</strong> incluye el lector y todas las imágenes en un solo archivo. Puedes abrirlo sin conexión o alojarlo en tu web.<br/>• <strong>itch.io</strong> crea un ZIP con index.html y las imágenes por separado.<br/>• <strong>PDF</strong>: un documento listo para imprimir en formato 6×9 pulgadas con tipografía serif, portada, créditos, escenas con letra capitular e índice final.<br/>• <strong>ePub</strong>: un libro electrónico para leer en Kindle, Kobo u otros lectores.<br/>• <strong>Proyecto (.literactiva)</strong> guarda una copia editable con portada e ilustraciones. Descárgala periódicamente. El guardado automático solo está disponible en este navegador.<br/>• <strong>JSON</strong> conserva el formato anterior y puede incluir referencias a imágenes locales.',
+        body: 'Pulsa el botón <strong>"Exportar"</strong> en la barra superior y elige:<br/>• <strong>HTML autónomo</strong> incluye el lector y todas las imágenes en un solo archivo. Puedes abrirlo sin conexión o alojarlo en tu web.<br/>• <strong>itch.io</strong> crea un ZIP con index.html y las imágenes por separado.<br/>• <strong>PDF</strong>: un documento listo para imprimir en formato 6×9 pulgadas con tipografía serif, portada, créditos, escenas con letra capitular e índice final.<br/>• <strong>EPUB</strong> para Kobo y otros lectores, con opción EPUB 2 para modelos antiguos.<br/>• <strong>Amazon KDP</strong> crea un EPUB 3 ajustable para Kindle.<br/>• <strong>Proyecto (.literactiva)</strong> guarda una copia editable con portada e ilustraciones. Descárgala periódicamente. El guardado automático solo está disponible en este navegador.<br/>• <strong>JSON</strong> conserva el formato anterior y puede incluir referencias a imágenes locales.',
       },
       {
         heading: '¿Cómo cambio el diseño del lector?',
         body: 'En cualquiera de las dos opciones web, elige una plantilla y abre <strong>Personalizar</strong>. Prueba la portada y la primera escena a distintos anchos. Pulsa <strong>Aplicar diseño</strong> para guardar el diseño con el libro. También se recuerda al descargarlo. Usa <strong>JSON</strong> para compartir solo el diseño e <strong>Importar plantilla</strong> para usarlo en otro libro. La vista previa no modifica la partida del lector.',
+      },
+      {
+        heading: '¿Cómo preparo mi eBook?',
+        body: 'En EPUB o Amazon KDP selecciona una plantilla y abre <strong>Personalizar</strong>. Prueba las decisiones en la vista previa. El índice puede ocultar los títulos para evitar revelar la trama. El diseño se guarda al exportar o aplicar. Puedes guardar e importar plantillas de eBook en JSON, independientes de las plantillas web.',
+      },
+      {
+        heading: '¿Qué archivos necesita KDP?',
+        body: 'Amazon acepta EPUB y ha retirado MOBI. Descarga el EPUB para KDP y la cubierta JPG. Comprueba en Kindle Previewer los enlaces y la maquetación. Usa una cubierta con título y autor que coincidan con los datos del libro. Amazon recomienda 1600 × 2560 píxeles.',
       },
       {
         heading: '¿Cómo publico en itch.io?',

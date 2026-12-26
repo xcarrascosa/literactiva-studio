@@ -13,7 +13,7 @@ export function createDemoProject(): Project {
     {
       id: ids[0], number: 1, title: 'El despertar',
       content: '<h1>El despertar</h1><p>Abres los ojos en una <strong>cueva oscura</strong>. El aire huele a humedad y a musgo. No recuerdas cómo has llegado aquí. A tu izquierda hay un <em>pasadizo estrecho</em> y a tu derecha una <em>escalera de piedra</em> que sube.</p><p>Una antorcha crepita en la pared, a punto de apagarse.</p>',
-      image: { url: demoEscena1, position: 'after-title' },
+      image: { url: demoEscena1, alt: 'Una antorcha ilumina un pasadizo y una escalera de piedra dentro de la cueva.', position: 'after-title' },
       position: { x: 400, y: 50 },
       choices: [
         { id: uid(), text: 'Ir por el pasadizo estrecho', targetPageId: ids[1] },

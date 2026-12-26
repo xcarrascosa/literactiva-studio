@@ -1,3 +1,4 @@
+import type { EbookTheme } from '@/lib/epub/theme';
 import type { WebTheme } from '@/lib/web/theme';
 
 export type Genre = 'Fantasía' | 'Ciencia Ficción' | 'Terror' | 'Aventura' | 'Misterio' | 'Infantil' | 'Otro';
@@ -13,6 +14,7 @@ export interface Choice {
 }
 
 export interface PageImage {
+  alt?: string;
   url: string;
   position: 'before-title' | 'after-title' | 'end-of-text';
 }
@@ -40,6 +42,7 @@ export interface CoverConfig {
 
 export interface ProjectSettings {
   webTheme?: WebTheme;
+  ebookTheme?: EbookTheme;
   defaultFont: string;
   pageSize: string;
 }

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Norte",
+  "heading": "sans-serif",
+  "align": "left",
+  "paragraph": "space",
+  "choices": "frame",
+  "ornament": "line",
+  "titleSize": 1.65,
+  "spacing": 1.5,
+  "index": "titles"
+}

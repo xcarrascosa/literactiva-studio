@@ -1,286 +1,96 @@
 import JSZip from 'jszip';
-import { saveAs } from 'file-saver';
-import { Project } from '@/types/project';
-import { preloadProjectImages, preloadCoverImage } from '@/lib/imageUtils';
+import { chapters, xml, type Chapter, type Manuscript } from './epub/content';
+import { ebookTheme, stylesheet, type EbookTheme, type Profile } from './epub/theme';
 
-export async function exportToEPub(project: Project) {
+const declaration = '<?xml version="1.0" encoding="UTF-8"?>';
+const container = `${declaration}
+<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0">
+  <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
+</container>`;
+
+function documentFile(label: string, body: string, legacy: boolean) {
+  const type = legacy
+    ? '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">'
+    : '<!DOCTYPE html>';
+  return `${declaration}
+${type}
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es"${legacy ? '' : ' lang="es" xmlns:epub="http://www.idpf.org/2007/ops"'}>
+<head><title>${xml(label)}</title><link rel="stylesheet" type="text/css" href="style.css" /></head>
+<body>${body}</body>
+</html>`;
+}
+
+function ncx(list: Chapter[], identifier: string, title: string) {
+  return `${declaration}
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1" xml:lang="es">
+<head>
+  <meta name="dtb:uid" content="${identifier}"/>
+  <meta name="dtb:depth" content="1"/>
+  <meta name="dtb:totalPageCount" content="0"/>
+  <meta name="dtb:maxPageNumber" content="0"/>
+</head>
+<docTitle><text>${xml(title)}</text></docTitle>
+<navMap>
+${list.map((c, i) => `<navPoint id="n${i + 1}" playOrder="${i + 1}"><navLabel><text>${xml(c.label)}</text></navLabel><content src="${c.id}.xhtml"/></navPoint>`).join('\n')}
+</navMap></ncx>`;
+}
+
+export async function exportToEPub(book: Manuscript, design: EbookTheme, profile: Profile) {
+  const theme = ebookTheme.parse(design);
+  const legacy = profile === 'epub2';
+  const { spine, list, toc } = chapters(book, theme, profile);
+  const { project } = book;
+  const identifier = xml(project.id);
   const zip = new JSZip();
-
-  // Preload all page images to base64
-  const imageMap = await preloadProjectImages(project.pages);
-  const coverB64 = await preloadCoverImage(project.cover.backgroundImage);
-
   zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
-
-  zip.file('META-INF/container.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
-  <rootfiles>
-    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
-  </rootfiles>
-</container>`);
-
-  const sortedPages = [...project.pages].sort((a, b) => a.number - b.number);
-  const uuid = project.id;
-  const hasCredits = !!project.credits;
-
-  // Collect page images for manifest
-  const pageImages: { idx: number; data: string; ext: string; mime: string }[] = [];
-  sortedPages.forEach((page, i) => {
-    const b64 = imageMap.get(page.id);
-    if (b64) {
-      const isJpeg = b64.includes('image/jpeg');
-      const ext = isJpeg ? 'jpg' : 'png';
-      const mime = isJpeg ? 'image/jpeg' : 'image/png';
-      pageImages.push({ idx: i, data: b64, ext, mime });
-    }
+  zip.file('META-INF/container.xml', container);
+  const manifest: string[] = [];
+  function add(id: string, path: string, type: string, data: string, property?: string) {
+    const props = property && !legacy ? ` properties="${property}"` : '';
+    manifest.push(`<item id="${id}" href="${path}" media-type="${type}"${props}/>`);
+    const image = type.startsWith('image/');
+    zip.file('OEBPS/' + path, image ? data.split(',')[1] : data, {
+      base64: image, compression: image ? 'STORE' : 'DEFLATE',
+    });
+  }
+  add('style', 'style.css', 'text/css', stylesheet(theme, profile));
+  add('cover-image', 'images/cover.jpg', 'image/jpeg', book.cover.data, 'cover-image');
+  book.images.forEach((image, i) => {
+    const type = image.path.endsWith('.jpg') ? 'jpeg' : image.path.endsWith('.gif') ? 'gif' : 'png';
+    add('image-' + i, image.path, 'image/' + type, image.data);
   });
-
-  // Manifest & spine items for pages
-  const manifestItems = sortedPages.map((_, i) =>
-    `    <item id="page${i}" href="page${i}.xhtml" media-type="application/xhtml+xml"/>`
-  ).join('\n');
-  const spineItems = sortedPages.map((_, i) =>
-    `    <itemref idref="page${i}"/>`
-  ).join('\n');
-
-  // Cover image in manifest if available
-  const hasCoverImage = !!coverB64;
-  const coverImageManifest = hasCoverImage
-    ? '    <item id="cover-image" href="cover-image.jpg" media-type="image/jpeg" properties="cover-image"/>\n'
-    : '';
-
-  // Page images manifest entries
-  const pageImagesManifest = pageImages.map(pi =>
-    `    <item id="page-img-${pi.idx}" href="page-img-${pi.idx}.${pi.ext}" media-type="${pi.mime}"/>`
-  ).join('\n');
-  const pageImagesManifestStr = pageImagesManifest ? pageImagesManifest + '\n' : '';
-
-  zip.file('OEBPS/content.opf', `<?xml version="1.0" encoding="UTF-8"?>
-<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="bookid" version="3.0">
-  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
-    <dc:identifier id="bookid">urn:uuid:${uuid}</dc:identifier>
-    <dc:title>${escXML(project.title)}</dc:title>
-    <dc:creator>${escXML(project.author || 'Anónimo')}</dc:creator>
-    <dc:language>es</dc:language>
-    <dc:description>${escXML(project.description || '')}</dc:description>
-    <meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d+Z/, 'Z')}</meta>
-  </metadata>
-  <manifest>
-    <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
-    <item id="style" href="style.css" media-type="text/css"/>
-    <item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>
-${coverImageManifest}${pageImagesManifestStr}${hasCredits ? '    <item id="credits" href="credits.xhtml" media-type="application/xhtml+xml"/>\n' : ''}${manifestItems}
-    <item id="index" href="index.xhtml" media-type="application/xhtml+xml"/>
-  </manifest>
-  <spine>
-    <itemref idref="cover"/>
-${hasCredits ? '    <itemref idref="credits"/>\n' : ''}${spineItems}
-    <itemref idref="index"/>
-  </spine>
-</package>`);
-
-  // Style
-  zip.file('OEBPS/style.css', `body { font-family: Georgia, serif; color: #222; line-height: 1.8; margin: 1em; }
-h1 { font-size: 1.8em; color: #4c1d95; margin-bottom: 0.3em; }
-h2 { font-size: 1.4em; color: #5b21b6; margin-bottom: 0.3em; }
-.page-num { color: #888; font-size: 0.8em; }
-.choices { margin-top: 1.5em; }
-.choice { display: block; margin: 0.5em 0; padding: 0.5em; border: 1px solid #d1d5db; border-radius: 4px; color: #5b21b6; text-decoration: none; }
-.ending { text-align: center; font-style: italic; color: #5b21b6; font-size: 1.2em; margin-top: 2em; }
-.subtitle { font-style: italic; color: #666; }
-.author { color: #888; }
-.drop-cap::first-letter { font-size: 3em; float: left; line-height: 0.8; margin-right: 0.1em; color: #4c1d95; font-weight: bold; }
-.cover-overlay { background: rgba(0,0,0,0.9); color: white; padding: 1em 1.5em; display: inline-block; font-family: Helvetica, Arial, sans-serif; }
-.cover-overlay h1 { color: white; }
-.cover-overlay .subtitle { color: #ddd; }
-.cover-overlay .author { color: #bbb; }
-.index-entry { margin: 0.3em 0; }
-.index-h2 { margin-left: 1.5em; }
-.page-image { max-width: 100%; margin: 0.8em 0 1em 0; display: block; }
-`);
-
-  // Cover page
-  let coverBody = '';
-  if (hasCoverImage) {
-    coverBody += '<div style="text-align:center;"><img src="cover-image.jpg" alt="Cover" style="max-width:100%;max-height:90vh;"/></div>\n';
+  add('ncx', 'toc.ncx', 'application/x-dtbncx+xml', ncx(list, identifier, project.title));
+  for (const chapter of spine) {
+    add(chapter.id, chapter.id + '.xhtml', 'application/xhtml+xml', documentFile(chapter.label, chapter.body, legacy));
   }
-  if (project.cover.showTextOverlay && (project.cover.titleText || project.cover.subtitleText || project.cover.authorText)) {
-    coverBody += '<div class="cover-overlay" style="text-align:center;margin-top:1em;">\n';
-    if (project.cover.titleText) coverBody += `  <h1>${escXML(project.cover.titleText)}</h1>\n`;
-    if (project.cover.subtitleText) coverBody += `  <p class="subtitle">${escXML(project.cover.subtitleText)}</p>\n`;
-    if (project.cover.authorText) coverBody += `  <p class="author">${escXML(project.cover.authorText)}</p>\n`;
-    coverBody += '</div>\n';
+  if (!legacy) {
+    const navigation = `<nav epub:type="toc"><h1>Índice</h1><ol>${toc}</ol></nav>
+<nav epub:type="landmarks" hidden="hidden"><h2>Secciones</h2><ol>
+${profile === 'kdp' ? '' : '<li><a epub:type="cover" href="cover.xhtml">Cubierta</a></li>'}
+<li><a epub:type="toc" href="contents.xhtml">Índice</a></li>
+<li><a epub:type="bodymatter" href="scene-1.xhtml">Inicio</a></li>
+</ol></nav>`;
+    add('nav', 'nav.xhtml', 'application/xhtml+xml', documentFile('Índice', navigation, false), 'nav');
   }
-  if (!coverBody) {
-    coverBody = `<div style="text-align:center;padding-top:30%;"><h1>${escXML(project.title)}</h1><p class="author">por ${escXML(project.author || 'Anónimo')}</p></div>`;
-  }
-
-  zip.file('OEBPS/cover.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head><title>${escXML(project.title)}</title><link rel="stylesheet" href="style.css"/></head>
-<body>${coverBody}</body>
-</html>`);
-
-  // Save cover image if base64
-  if (hasCoverImage && coverB64!.startsWith('data:')) {
-    const base64 = coverB64!.split(',')[1];
-    zip.file('OEBPS/cover-image.jpg', base64, { base64: true });
-  }
-
-  // Save page images (all pre-converted to base64)
-  for (const pi of pageImages) {
-    if (pi.data.startsWith('data:')) {
-      const base64 = pi.data.split(',')[1];
-      zip.file(`OEBPS/page-img-${pi.idx}.${pi.ext}`, base64, { base64: true });
-    }
-  }
-
-  if (hasCredits) {
-    const creditsContent = sanitizeForXHTML(project.credits);
-    zip.file('OEBPS/credits.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head><title>Créditos</title><link rel="stylesheet" href="style.css"/></head>
-<body>
-<h1>Créditos</h1>
-${creditsContent}
-</body>
-</html>`);
-  }
-
-  // Collect index entries (H1/H2 only) — deduplicated
-  const indexEntries: { level: number; text: string; pageIdx: number; pageNum: number }[] = [];
-  const firstPageIdx = 0; // for ending links
-
-  // Pages
-  sortedPages.forEach((page, i) => {
-    let html = '';
-
-    const titleNorm = (page.title || '').trim().toLowerCase();
-
-    // Check if the content already starts with a heading matching the title
-    const contentStr = page.content || '';
-    const firstHeadingMatch = contentStr.match(/^<h([12])[^>]*>(.*?)<\/h\1>/i);
-    let contentAlreadyHasTitle = false;
-    if (firstHeadingMatch) {
-      const div = document.createElement('div');
-      div.innerHTML = firstHeadingMatch[2];
-      const headingText = (div.textContent || '').trim().toLowerCase();
-      if (headingText === titleNorm) contentAlreadyHasTitle = true;
-    }
-
-    const pageImg = pageImages.find(pi => pi.idx === i);
-    const imgTag = pageImg ? `<img class="page-image" src="page-img-${i}.${pageImg.ext}" alt="${escXML(page.title || '')}" style="width:100%;max-height:50vh;object-fit:cover;border-radius:4px;margin:0.8em 0;"/>\n` : '';
-    const imgPos = page.image?.position || 'after-title';
-
-    if (imgPos === 'before-title') html += imgTag;
-
-    // Only render title separately if content doesn't already have it
-    if (page.title && !contentAlreadyHasTitle) {
-      html += `<h2>${escXML(page.title)}</h2>\n`;
-    }
-
-    if (imgPos === 'after-title') html += imgTag;
-
-    // Add title to index (once)
-    if (page.title) {
-      indexEntries.push({ level: 1, text: page.title, pageIdx: i, pageNum: page.number });
-    }
-
-    // Extract H1/H2 from content for index, skipping duplicates of the title
-    const headingRegex = /<h([12])[^>]*>(.*?)<\/h\1>/gi;
-    let match;
-    while ((match = headingRegex.exec(contentStr)) !== null) {
-      const div = document.createElement('div');
-      div.innerHTML = match[2];
-      const plainText = div.textContent || '';
-      if (plainText.trim().toLowerCase() === titleNorm) continue; // skip duplicate
-      indexEntries.push({ level: parseInt(match[1]), text: plainText, pageIdx: i, pageNum: page.number });
-    }
-
-    // Content with drop cap class
-    const content = sanitizeForXHTML(page.content);
-    if (content) html += `<div class="drop-cap">${content}</div>\n`;
-
-    if (imgPos === 'end-of-text' && imgTag) html += imgTag;
-
-    if (page.isEnding) {
-      let endLabel = '— FIN —';
-      if (page.category === 'death') endLabel = '— HAS MUERTO —';
-      else if (page.category === 'checkpoint') endLabel = '— CONTINUARÁ —';
-      html += `<p class="ending"><a href="page${firstPageIdx}.xhtml" style="color:inherit;text-decoration:none;">${escXML(endLabel)}</a></p>\n`;
-      html += `<p style="text-align:center;font-size:0.8em;color:#888;"><a href="page${firstPageIdx}.xhtml" style="color:#888;text-decoration:none;">Volver al inicio</a></p>\n`;
-    } else if (page.choices.length > 0) {
-      html += '<div class="choices">\n';
-      page.choices.forEach(choice => {
-        const targetPage = project.pages.find(p => p.id === choice.targetPageId);
-        const targetIdx = targetPage ? sortedPages.findIndex(sp => sp.id === targetPage.id) : -1;
-
-        if (targetIdx >= 0) {
-          html += `<a class="choice" href="page${targetIdx}.xhtml">➤ ${escXML(choice.text || '...')}</a>\n`;
-        } else {
-          html += `<span class="choice">➤ ${escXML(choice.text || '...')}</span>\n`;
-        }
-      });
-      html += '</div>\n';
-    }
-
-    zip.file(`OEBPS/page${i}.xhtml`, `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head><title>${escXML(page.title || `Página ${page.number}`)}</title><link rel="stylesheet" href="style.css"/></head>
-<body>${html}</body>
-</html>`);
-  });
-
-  // Index page at the end
-  let indexHTML = '<h1>Índice</h1>\n<div>\n';
-  indexEntries.forEach(entry => {
-    const cls = entry.level === 2 ? ' class="index-entry index-h2"' : ' class="index-entry"';
-    indexHTML += `<p${cls}><a href="page${entry.pageIdx}.xhtml">${escXML(entry.text)}</a></p>\n`;
-  });
-  indexHTML += '</div>\n';
-
-  zip.file('OEBPS/index.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head><title>Índice</title><link rel="stylesheet" href="style.css"/></head>
-<body>${indexHTML}</body>
-</html>`);
-
-  // Nav (TOC for readers) - also only H1/H2
-  const tocEntries = indexEntries.map(entry =>
-    `      <li><a href="page${entry.pageIdx}.xhtml">${escXML(entry.text)}</a></li>`
-  ).join('\n');
-
-  zip.file('OEBPS/nav.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
-<head><title>Índice</title><link rel="stylesheet" href="style.css"/></head>
-<body>
-  <nav epub:type="toc">
-    <h1>Índice</h1>
-    <ol>
-${tocEntries}
-    </ol>
-  </nav>
-</body>
-</html>`);
-
-  const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/epub+zip' });
-  saveAs(blob, `${project.title.replace(/\s+/g, '_')}.epub`);
-}
-
-function escXML(str: string): string {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function sanitizeForXHTML(html: string): string {
-  if (!html) return '';
-  return html
-    .replace(/<br\s*>/gi, '<br/>')
-    .replace(/<hr\s*>/gi, '<hr/>')
-    .replace(/<img([^>]*?)(?<!\/)>/gi, '<img$1/>')
-    .replace(/&nbsp;/g, '&#160;');
+  const modified = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  const guide = legacy ? `<guide>
+<reference type="cover" title="Cubierta" href="cover.xhtml"/>
+<reference type="toc" title="Índice" href="contents.xhtml"/>
+<reference type="text" title="Inicio" href="scene-1.xhtml"/>
+</guide>` : '';
+  zip.file('OEBPS/content.opf', `${declaration}
+<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="bookid" version="${legacy ? '2.0' : '3.0'}">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dc:identifier id="bookid">${identifier}</dc:identifier>
+<dc:title>${xml(project.title)}</dc:title>
+<dc:creator>${xml(project.author || 'Anónimo')}</dc:creator>
+<dc:language>es</dc:language>
+<dc:subject>${xml(project.genre)}</dc:subject>
+${project.description ? '<dc:description>' + xml(project.description) + '</dc:description>' : ''}
+${legacy ? '<meta name="cover" content="cover-image"/>' : '<meta property="dcterms:modified">' + modified + '</meta>'}
+</metadata>
+<manifest>${manifest.join('\n')}</manifest>
+<spine toc="ncx">${spine.map(c => `<itemref idref="${c.id}"/>`).join('\n')}</spine>
+${guide}</package>`);
+  return zip.generateAsync({ type: 'blob', mimeType: 'application/epub+zip', compression: 'DEFLATE' });
 }
