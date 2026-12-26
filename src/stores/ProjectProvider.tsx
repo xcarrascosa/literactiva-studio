@@ -6,7 +6,7 @@ import {
 
 import { EditHistory } from '@/lib/editHistory';
 import { toast } from 'sonner';
-import { openLibrary, legacyData, RevisionConflict } from '@/lib/projectStorage';
+import { openLibrary, legacyData, RevisionConflict, type Snapshot } from '@/lib/projectStorage';
 import { readProjectFile } from '@/lib/projectFile';
 
 type SaveStatus = 'saving' | 'saved' | 'error' | 'conflict';
@@ -41,7 +41,12 @@ interface ProjectStore {
   deleteChoice: (pageId: string, choiceId: string) => void;
 
   updatePagePosition: (pageId: string, x: number, y: number) => void;
-  saveNow: () => void;
+  saveNow: () => Promise<boolean>;
+  saveConflictCopy: () => Promise<void>;
+  snapshots: Snapshot[];
+  createSnapshot: () => Promise<void>;
+  restoreSnapshot: (id: string) => Promise<void>;
+  deleteSnapshot: (id: string) => Promise<void>;
 }
 
 const ProjectContext = createContext<ProjectStore | null>(null);
@@ -62,7 +67,10 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     selection.current = id;
     setSelection(id);
   }, []);
-  const [startup, setStartup] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
+  const lastSnapshot = useRef<Project>();
+  const opening = useRef(false);
+  const [startup, setStartup] = useState<'blocked' | 'loading' | 'ready' | 'error'>('loading');
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
   const library = useRef<Awaited<ReturnType<typeof openLibrary>>>();
   const active = useRef<Project | null>(null);
@@ -73,7 +81,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let disposed = false;
-    openLibrary().then(db => {
+    openLibrary(() => { if (!disposed) setStartup('blocked'); }).then(db => {
       if (disposed) return db.close();
       library.current = db;
       books.current = db.projects;
@@ -89,6 +97,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
 
   const saveNow = useCallback((): Promise<boolean> => {
     window.clearTimeout(timer.current);
+    timer.current = undefined;
     if (writing.current) return writing.current;
     if (!dirty.current) return Promise.resolve(true);
     writing.current = (async () => {
@@ -130,7 +139,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const edit = useCallback((project: Project) => {
     active.current = project;
     setCurrentProject(project);
-    if (!dirty.current) {
+    if (!dirty.current || (!writing.current && timer.current === undefined)) {
       dirty.current = true;
       setSaveStatus('saving');
       timer.current = window.setTimeout(saveNow, 400);
@@ -157,7 +166,84 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     edit({ ...updated, metadata: { ...updated.metadata, modified: new Date().toISOString() } });
   }, [edit, setSelectedPageId]);
 
-  function start(project: Project) {
+  const projectId = currentProject?.id;
+  useEffect(() => {
+    if (!projectId) return;
+    let disposed = false;
+    setSnapshots([]);
+    library.current.history(projectId).then(list => {
+      if (!disposed) setSnapshots(list);
+    }).catch(() => { if (!disposed) toast.error('No se pudo leer el historial de este libro.'); });
+    const timer = window.setInterval(async () => {
+      const project = active.current;
+      if (!project || project.id !== projectId || project === lastSnapshot.current) return;
+      if (!await saveNow() || disposed || active.current?.id !== projectId) return;
+      const saved = active.current;
+      try {
+        const list = await library.current.snapshot(saved, true);
+        if (!disposed) {
+          lastSnapshot.current = saved;
+          setSnapshots(list);
+        }
+      } catch {
+        if (!disposed) toast.error('No se pudo crear la versión automática. Descarga una copia del libro.');
+      }
+    }, 600000);
+    return () => { disposed = true; window.clearInterval(timer); };
+  }, [projectId, saveNow]);
+
+  async function backup() {
+    const project = active.current;
+    if (!project || !await saveNow() || active.current !== project) throw new Error();
+    const list = await library.current.snapshot(project);
+    if (active.current !== project) throw new Error();
+    lastSnapshot.current = project;
+    setSnapshots(list);
+  }
+
+  async function createSnapshot() {
+    try {
+      await backup();
+      toast.success('Instantánea creada');
+    } catch { toast.error('No se pudo crear la instantánea. Comprueba el guardado y el espacio disponible.'); }
+  }
+
+  async function restoreSnapshot(id: string) {
+    const before = active.current;
+    if (!before) return;
+    try {
+      const restored = await library.current.version(before.id, id);
+      if (before !== active.current) return;
+      // Do not touch the manuscript if the safety copy fails or the user keeps writing.
+      await backup();
+      if (before !== active.current) return;
+      updateCurrent(() => restored);
+      if (await saveNow()) toast.success('Versión restaurada. La anterior está en el historial.');
+    } catch { toast.error('No se pudo leer la versión o guardar la copia previa. El libro sigue intacto.'); }
+  }
+
+  async function deleteSnapshot(id: string) {
+    const book = active.current;
+    if (!book) return;
+    try {
+      const list = await library.current.deleteVersion(book.id, id);
+      if (active.current?.id === book.id) setSnapshots(list);
+    } catch { toast.error('No se pudo eliminar la versión.'); }
+  }
+
+  function newLibraryEntry(source: Project, conflict = false) {
+    const siblings = books.current.filter(book => book.title.trim().toLowerCase() === source.title.trim().toLowerCase());
+    const used = new Set(siblings.map(b => b.metadata.libraryCopy));
+    let copy = 1;
+    while (used.has(copy)) copy++;
+    const metadata = { ...source.metadata, modified: new Date().toISOString() };
+    if (siblings.length || conflict) metadata.libraryCopy = copy;
+    else delete metadata.libraryCopy;
+    return { ...source, metadata };
+  }
+
+  function start(source: Project) {
+    const project = newLibraryEntry(source);
     setSelectedPageId(project.pages[0]?.id ?? null);
     edit(project);
     void saveNow();
@@ -166,12 +252,26 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
 
   const createProject: ProjectStore['createProject'] = (...args) => start(createDefaultProject(...args));
 
-  const openProject = (id: string) => {
-    const project = books.current.find(book => book.id === id);
-    if (!project || active.current) return;
-    active.current = project;
-    setCurrentProject(project);
-    setSelectedPageId(project.pages[0]?.id ?? null);
+  const openProject = async (id: string) => {
+    if (active.current || opening.current) return;
+    opening.current = true;
+    try {
+      const project = await library.current.latest(id);
+      if (active.current) return;
+      active.current = project;
+      lastSnapshot.current = project;
+      setCurrentProject(project);
+      setSelectedPageId(project.pages[0]?.id ?? null);
+    } catch { toast.error('No se pudo abrir el libro. Recarga la biblioteca.'); }
+    finally { opening.current = false; }
+  };
+
+  const saveConflictCopy = async () => {
+    const project = active.current;
+    if (!project || writing.current || saveStatus !== 'conflict') return;
+    history.current = new EditHistory();
+    edit(newLibraryEntry({ ...project, id: crypto.randomUUID?.() || String(Date.now()) }, true));
+    if (await saveNow()) toast.success('Tus cambios están guardados en un proyecto independiente.');
   };
 
   const closeProject = async () => {
@@ -296,6 +396,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
+  if (startup === 'blocked') return <p className="p-8">Cierra las otras pestañas de Literactiva para actualizar la biblioteca. Se abrirá automáticamente.</p>;
   if (startup === 'loading') return <p className="p-8">Abriendo la biblioteca…</p>;
   if (startup === 'error') return (
     <main className="max-w-xl mx-auto p-8 space-y-4">
@@ -325,7 +426,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       undo: () => navigateHistory('undo'), redo: () => navigateHistory('redo'),
       selectPage, addPage, duplicatePage, updatePage, deletePage,
       addChoice, updateChoice, deleteChoice,
-      updatePagePosition, saveNow,
+      updatePagePosition, saveNow, saveConflictCopy, snapshots, createSnapshot, restoreSnapshot, deleteSnapshot,
     }}>
       {children}
     </ProjectContext.Provider>

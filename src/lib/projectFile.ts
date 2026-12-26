@@ -20,7 +20,7 @@ const schema = z.object({
     textPosition: point.default({ x: 50, y: 50 }),
   }).default({}),
   settings: z.object({ print: printSettings.optional(), ebookTheme: ebookTheme.optional(), webTheme: themeSchema.optional(), defaultFont: z.string(), pageSize: z.string() }).default({ defaultFont: 'Lora', pageSize: 'A5' }),
-  metadata: z.object({ created: z.string(), modified: z.string(), version: z.string().default('1.0') })
+  metadata: z.object({ libraryCopy: z.number().int().positive().optional(), created: z.string(), modified: z.string(), version: z.string().default('1.0') })
     .default(() => ({ created: new Date().toISOString(), modified: new Date().toISOString() })),
   pages: z.array(z.object({
     id, number: z.number().int(), title: z.string(), content: z.string(), position: point,

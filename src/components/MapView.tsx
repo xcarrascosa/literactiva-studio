@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useEffect, useState } from 'react';
+import { useCallback, useMemo, useEffect, useState, useRef } from 'react';
 import {
-  ReactFlow,
+  ReactFlow, MarkerType,
   Background,
   Controls,
   MiniMap,
@@ -11,7 +11,7 @@ import {
   NodeChange,
   Connection,
   ReactFlowProvider,
-  useReactFlow,
+  useReactFlow, useStore,
   BackgroundVariant,
   NodeProps,
   Handle,
@@ -21,8 +21,9 @@ import '@xyflow/react/dist/style.css';
 import { useProjectStore } from '@/stores/ProjectProvider';
 import { Input } from '@/components/ui/input';
 import { plainText, searchScenes } from '@/lib/sceneSearch';
+import { arrangeScenes } from '@/lib/validation';
 import { BookPage } from '@/types/project';
-import { Plus, Home, Flag } from 'lucide-react';
+import { Plus, Home, Flag, Network } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -34,12 +35,13 @@ const categoryColors: Record<string, string> = {
 };
 
 function PageNode({ data, selected }: NodeProps) {
+  const compact = useStore(state => state.transform[2] < 0.8);
   const page = data.page as BookPage;
   const excerpt = useMemo(() => plainText(page.content).slice(0, 120), [page.content]);
   const isFirst = data.isFirst as boolean;
 
   return (
-    <div className={cn(
+    <div title={'#' + page.number + ' ' + page.title} className={cn(
       "w-[200px] rounded-lg border-2 bg-card shadow-lg transition-all cursor-pointer",
       categoryColors[page.category] || categoryColors.normal,
       selected && "ring-2 ring-primary ring-offset-2 ring-offset-background",
@@ -50,19 +52,20 @@ function PageNode({ data, selected }: NodeProps) {
         <div className="flex items-center gap-1.5 mb-1.5">
           {isFirst && <Home className="h-3 w-3 text-primary" />}
           {page.isEnding && <Flag className="h-3 w-3 text-ending" />}
-          <span className="text-[10px] font-mono text-muted-foreground">#{page.number}</span>
-          <span className="text-xs font-semibold truncate flex-1">{page.title}</span>
+          <span className={cn('font-mono text-muted-foreground', compact ? 'text-base' : 'text-xs')}>#{page.number}</span>
+          <span className={cn('font-semibold flex-1', compact ? 'text-lg line-clamp-2 leading-tight' : 'text-sm truncate')}>{page.title}</span>
         </div>
-        {page.content && (
-          <p className="text-[10px] text-muted-foreground line-clamp-3 leading-relaxed">
+        {compact && <p className="text-sm text-muted-foreground">{page.isEnding ? 'Fin' : page.choices.length + ' decisiones'}</p>}
+        {!compact && page.content && (
+          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
             {excerpt}
           </p>
         )}
-        {page.choices.length > 0 && (
+        {!compact && !page.isEnding && page.choices.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1">
             {page.choices.map(c => (
-              <span key={c.id} className="text-[9px] px-1.5 py-0.5 rounded bg-primary/10 text-primary truncate max-w-full">
-                {c.text || '...'}
+              <span key={c.id} className="text-[11px] px-1.5 py-0.5 rounded bg-primary/10 text-primary truncate max-w-full">
+                {c.text || '…'}{!c.targetPageId && ' · Sin destino'}
               </span>
             ))}
           </div>
@@ -76,15 +79,22 @@ function PageNode({ data, selected }: NodeProps) {
 
 const nodeTypes = { pageNode: PageNode };
 
-export function MapView() {
-  return <ReactFlowProvider><SceneMap /></ReactFlowProvider>;
+export function MapView({ openEditor }: { openEditor: () => void }) {
+  return <ReactFlowProvider><SceneMap openEditor={openEditor} /></ReactFlowProvider>;
 }
 
-function SceneMap() {
-  const { setCenter } = useReactFlow();
+function SceneMap({ openEditor }: { openEditor: () => void }) {
+  const { setCenter, fitView } = useReactFlow();
+  const [arranging, setArranging] = useState(false);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const { currentProject, selectPage, addPage, updatePagePosition, addChoice, selectedPageId } = useProjectStore();
+  const { currentProject, updateCurrent, selectPage, addPage, updatePagePosition, addChoice, selectedPageId } = useProjectStore();
+
+  const previous = useRef(selectedPageId);
+  useEffect(() => {
+    if (previous.current !== selectedPageId) setFocusId(selectedPageId);
+    previous.current = selectedPageId;
+  }, [selectedPageId]);
 
   const { initialNodes, initialEdges } = useMemo(() => {
     if (!currentProject) return { initialNodes: [], initialEdges: [] };
@@ -98,16 +108,20 @@ function SceneMap() {
     }));
 
     const edges: Edge[] = [];
+    const ids = new Set(currentProject.pages.map(p => p.id));
     currentProject.pages.forEach(page => {
+      if (page.isEnding) return;
       page.choices.forEach(choice => {
-        if (choice.targetPageId) {
+        if (choice.targetPageId && ids.has(choice.targetPageId)) {
           edges.push({
             id: `${page.id}-${choice.id}`,
             source: page.id,
             target: choice.targetPageId,
-            label: choice.text?.slice(0, 30) || '',
+            label: page.id === selectedPageId ? choice.text.slice(0, 30) : '',
             type: 'smoothstep',
-            style: { stroke: 'hsl(258, 65%, 58%)', strokeWidth: 2 },
+            markerEnd: { type: MarkerType.ArrowClosed, color: 'hsl(258, 65%, 58%)' },
+            zIndex: page.id === selectedPageId ? 2 : 0,
+            style: { stroke: 'hsl(258, 65%, 58%)', strokeWidth: page.id === selectedPageId ? 3 : 1.6 },
             labelStyle: { fill: 'hsl(220, 20%, 70%)', fontSize: 10 },
             labelBgStyle: { fill: 'hsl(230, 18%, 13%)', fillOpacity: 0.9 },
             labelBgPadding: [6, 3] as [number, number],
@@ -128,6 +142,15 @@ function SceneMap() {
     setEdges(initialEdges);
   }, [initialNodes, initialEdges, setNodes, setEdges]);
 
+  useEffect(() => {
+    if (!arranging || nodes.some((n, i) => n.position.x !== initialNodes[i]?.position.x || n.position.y !== initialNodes[i]?.position.y)) return;
+    const frame = requestAnimationFrame(() => {
+      void fitView({ duration: 250, padding: 0.25, maxZoom: 1.15 });
+      setArranging(false);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [arranging, nodes, initialNodes, fitView]);
+
   const handleNodesChange = useCallback((changes: NodeChange[]) => {
     onNodesChange(changes);
     changes.forEach(change => {
@@ -141,6 +164,7 @@ function SceneMap() {
     const from = currentProject?.pages.find(page => page.id === source);
     const to = currentProject?.pages.find(page => page.id === target);
     if (!from || !to || from.isEnding || source === target) return;
+    previous.current = source;
     selectPage(source);
     addChoice(source, to);
   };
@@ -171,14 +195,15 @@ function SceneMap() {
         edges={edges}
         onNodesChange={handleNodesChange}
         onEdgesChange={onEdgesChange}
-        onNodeClick={(_, node) => selectPage(node.id)}
+        onNodeClick={(_, node) => { previous.current = node.id; selectPage(node.id); }}
+        onNodeDoubleClick={(_, node) => { selectPage(node.id); openEditor(); }}
         onConnect={connect}
         isValidConnection={({ source, target }) => source !== target}
         deleteKeyCode={null}
         multiSelectionKeyCode={null}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.2 }}
+        fitViewOptions={{ padding: 0.2, maxZoom: 1.15 }}
         minZoom={0.2}
         maxZoom={2}
         proOptions={{ hideAttribution: true }}
@@ -186,14 +211,14 @@ function SceneMap() {
         <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="hsl(230, 14%, 18%)" />
         <Controls />
         <MiniMap
-          position="top-right"
+          className="hidden md:block" position="top-right"
           nodeColor="hsl(258, 65%, 58%)"
           maskColor="hsl(230, 20%, 10%, 0.8)"
           style={{ width: 150, height: 100 }}
         />
       </ReactFlow>
 
-      <div className="absolute left-3 top-3 z-10 w-60 max-w-[75%] rounded-md bg-background shadow-md">
+      <div className="absolute left-3 top-3 z-10 w-56 max-w-[60%] rounded-md bg-background shadow-md">
         <Input data-local-undo type="search" aria-label="Buscar en el mapa" placeholder="Buscar en el mapa…"
           value={query} onChange={event => setQuery(event.target.value)}
           onKeyDown={event => {
@@ -206,6 +231,14 @@ function SceneMap() {
             onClick={() => focusScene(page.id)}>#{page.number} {page.title}</button>)}
         </div>}
       </div>
+      {nodes.length > 1 && <Button variant="secondary" size="sm" className="absolute left-3 bottom-44 z-10 shadow gap-1.5"
+        title="Organiza las escenas por distancia al inicio. Puedes deshacerlo."
+        onClick={() => {
+          updateCurrent(book => ({ ...book, pages: arrangeScenes(book.pages) }));
+          setArranging(true);
+        }}>
+        <Network className="h-4 w-4" /> Ordenar mapa
+      </Button>}
       <Button
         aria-label="Añadir escena"
         onClick={() => focusScene(addPage().id)}

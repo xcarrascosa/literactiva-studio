@@ -4,13 +4,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Switch } from '@/components/ui/switch';
-import { Copy, Plus, Trash2, GripVertical, ArrowRight, ImageIcon, X } from 'lucide-react';
+import { Copy, Plus, Trash2, ArrowUp, ArrowDown, ArrowRight, ImageIcon, X } from 'lucide-react';
 import { PageCategory, PageImage } from '@/types/project';
 import { RichTextEditor } from '@/components/RichTextEditor';
 import { useState } from 'react';
 
-export function PageEditor() {
+export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () => void; onToggleList?: () => void; focus?: boolean }) {
   const {
     currentProject, selectedPageId, updatePage, deletePage,
     addChoice, updateChoice, deleteChoice, addPage, duplicatePage, selectPage,
@@ -24,6 +28,13 @@ export function PageEditor() {
   if (!page) return null;
 
   const otherPages = currentProject.pages.filter(p => p.id !== page.id);
+
+  const incoming = otherPages.reduce((n, p) => n + p.choices.filter(c => c.targetPageId === page.id).length, 0);
+  const move = (from: number, to: number) => {
+    const choices = page.choices.slice();
+    choices.splice(to, 0, ...choices.splice(from, 1));
+    updatePage(page.id, { choices });
+  };
 
   const handleCreateAndLink = (choiceId: string) => {
     addPage(page.position.x + 300, page.position.y + 200, { source: page.id, choice: choiceId });
@@ -63,27 +74,42 @@ export function PageEditor() {
   };
 
   return (
-    <div className="p-8 space-y-8 animate-fade-in max-w-3xl mx-auto">
+    <div className="p-4 sm:p-6 space-y-5 animate-fade-in max-w-3xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <span className="font-mono text-sm text-muted-foreground">Escena #{page.number}</span>
-        <Button variant="ghost" size="sm" onClick={() => duplicatePage(page)}>
+      <div className="flex flex-wrap items-center gap-1">
+        <span className="font-mono text-xs text-muted-foreground mr-auto">Escena #{page.number}</span>
+        {onExpand && <Button variant="outline" size="sm" onClick={onExpand}>Escribir</Button>}
+        {onToggleList && <Button variant="outline" size="sm" className="hidden md:flex" onClick={onToggleList}>{focus ? 'Mostrar lista' : 'Ocultar lista'}</Button>}
+        <Button variant="ghost" size="sm" className="px-2" onClick={() => duplicatePage(page)}>
           <Copy className="h-3.5 w-3.5 mr-1" /> Duplicar
         </Button>
-        <Button
-          variant="ghost" size="sm"
-          className="text-destructive hover:text-destructive h-8 text-sm"
-          onClick={() => deletePage(page.id)}
-        >
-          <Trash2 className="h-3.5 w-3.5 mr-1" /> Eliminar
-        </Button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="ghost" size="icon" className="text-destructive h-8 w-8" aria-label="Eliminar escena" title="Eliminar escena">
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>¿Eliminar la escena #{page.number} «{page.title}»?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {incoming > 0 && 'Decisiones que se quedarán sin destino: ' + incoming + '. '}
+                {page === currentProject.pages[0] && otherPages.length > 0 && 'La aventura comenzará en la escena #' + otherPages[0].number + '. '}
+                Puedes deshacerlo mientras el proyecto siga abierto.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={() => deletePage(page.id)}>Eliminar escena</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
 
       {/* Title */}
       <div className="space-y-3">
-        <Label className="text-base font-display">Título</Label>
+        <Label htmlFor="scene-title" className="text-base font-display">Título</Label>
         <Input
-          value={page.title}
+          id="scene-title" value={page.title}
           onChange={e => updatePage(page.id, { title: e.target.value })}
           className="h-12 text-xl font-display"
           placeholder="Título de la escena"
@@ -157,7 +183,8 @@ export function PageEditor() {
           <Label className="text-sm">Categoría</Label>
           <Select
             value={page.category}
-            onValueChange={v => updatePage(page.id, { category: v as PageCategory })}
+            onValueChange={v => updatePage(page.id, { category: v as PageCategory,
+              isEnding: v === 'death' || v === 'ending' || (v === 'checkpoint' && page.isEnding) })}
           >
             <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -171,7 +198,8 @@ export function PageEditor() {
         <div className="flex items-center gap-2 pt-6">
           <Switch
             checked={page.isEnding}
-            onCheckedChange={v => updatePage(page.id, { isEnding: v })}
+            onCheckedChange={v => updatePage(page.id, { isEnding: v,
+              category: page.category === 'checkpoint' ? 'checkpoint' : v ? 'ending' : 'normal' })}
             id="ending"
           />
           <Label htmlFor="ending" className="text-sm">Fin</Label>
@@ -194,15 +222,19 @@ export function PageEditor() {
         </div>
 
         {page.isEnding && (
-          <p className="text-sm text-muted-foreground italic">Esta escena es un final, no tiene decisiones.</p>
+          <p className="text-sm text-muted-foreground italic">{page.choices.length ? 'Las decisiones quedan desactivadas en los finales. Desmarca Fin para recuperarlas.' : 'La aventura termina en esta escena.'}</p>
         )}
 
-        {page.choices.map((choice, i) => (
+        {!page.isEnding && page.choices.map((choice, i) => (
           <div key={choice.id} className="rounded-lg border border-border bg-surface p-3 space-y-2">
             <div className="flex items-start gap-2">
-              <GripVertical className="h-4 w-4 text-muted-foreground mt-1.5 shrink-0 cursor-grab" />
+              {page.choices.length > 1 && <div className="flex flex-col">
+                <Button size="icon" variant="ghost" className="h-8 w-7" disabled={!i} aria-label={'Subir decisión ' + (i+1)} onClick={() => move(i,i-1)}><ArrowUp /></Button>
+                <Button size="icon" variant="ghost" className="h-8 w-7" disabled={i === page.choices.length - 1} aria-label={'Bajar decisión ' + (i+1)} onClick={() => move(i,i+1)}><ArrowDown /></Button>
+              </div>}
               <div className="flex-1 min-w-0 space-y-2">
                 <Input
+                  aria-label={'Decisión ' + (i+1)}
                   value={choice.text}
                   onChange={e => updateChoice(page.id, choice.id, { text: e.target.value })}
                   placeholder={`Opción ${i + 1}: "Ir al norte..."`}
@@ -214,7 +246,7 @@ export function PageEditor() {
                     value={choice.targetPageId || '_none'}
                     onValueChange={v => updateChoice(page.id, choice.id, { targetPageId: v === '_none' ? null : v })}
                   >
-                    <SelectTrigger className="h-8 text-sm flex-1 min-w-0 [&>span]:truncate">
+                    <SelectTrigger aria-label={'Destino de la decisión ' + (i+1)} className="h-8 text-sm flex-1 min-w-0 [&>span]:truncate">
                       <SelectValue placeholder="Destino..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -242,6 +274,7 @@ export function PageEditor() {
               <Button
                 variant="ghost" size="icon"
                 className="h-7 w-7 text-destructive hover:text-destructive shrink-0"
+                aria-label={'Eliminar decisión ' + (i+1)}
                 onClick={() => deleteChoice(page.id, choice.id)}
               >
                 <Trash2 className="h-3.5 w-3.5" />

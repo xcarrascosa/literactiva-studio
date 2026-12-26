@@ -46,7 +46,7 @@ export class WebAssets {
 // Rebuild rich text from the editor's supported elements. Never copy arbitrary
 // attributes, CSS, executable markup or remote resources into the reader.
 const tags = new Set('p h1 h2 h3 h4 h5 h6 strong b i em u s del blockquote ol ul li br hr pre code span mark'.split(' '));
-export async function renderText(html: string, assets: WebAssets, context: string, title?: string) {
+function cleanText(html: string, addImage: (img: HTMLImageElement, src: string) => void, title?: string) {
   const input = document.createElement('template');
   input.innerHTML = html;
   const heading = input.content.firstElementChild;
@@ -54,7 +54,7 @@ export async function renderText(html: string, assets: WebAssets, context: strin
     heading.remove();
   }
   const output = document.createElement('div');
-  async function copy(parent: Node, target: HTMLElement) {
+  function copy(parent: Node, target: HTMLElement) {
     for (const node of parent.childNodes) {
       if (node.nodeType === Node.TEXT_NODE) {
         target.append(node.textContent);
@@ -66,7 +66,7 @@ export async function renderText(html: string, assets: WebAssets, context: strin
       if (['script', 'style', 'svg', 'iframe', 'object', 'template', 'math'].includes(tag)) continue;
       if (tag === 'img') {
         const image = document.createElement('img');
-        image.dataset.asset = String(await assets.add(el.getAttribute('src') || '', context));
+        addImage(image, el.getAttribute('src') || '');
         image.alt = el.getAttribute('alt') || '';
         target.append(image);
         continue;
@@ -74,7 +74,7 @@ export async function renderText(html: string, assets: WebAssets, context: strin
       const href = tag === 'a' ? el.getAttribute('href') : null;
       const link = href && /^(https?:\/\/|mailto:)/i.test(href);
       if (!tags.has(tag) && !link) {
-        await copy(el, target);
+        copy(el, target);
         continue;
       }
       const clean = document.createElement(tag);
@@ -86,10 +86,23 @@ export async function renderText(html: string, assets: WebAssets, context: strin
       const align = el.style?.textAlign;
       if (['left', 'center', 'right', 'justify'].includes(align)) clean.style.textAlign = align;
       if (tag === 'ol' && /^\d+$/.test(el.getAttribute('start') || '')) clean.setAttribute('start', el.getAttribute('start'));
-      await copy(el, clean);
+      copy(el, clean);
       target.append(clean);
     }
   }
-  await copy(input.content, output);
+  copy(input.content, output);
+  return output;
+}
+
+export function previewText(html: string, title: string) {
+  return cleanText(html, (image, src) => {
+    if (/^data:image\/(png|jpeg|gif|webp|avif);base64,/i.test(src) || /^(https?:|blob:|\/)/i.test(src)) image.src = src;
+  }, title).innerHTML;
+}
+
+export async function renderText(html: string, assets: WebAssets, context: string, title?: string) {
+  const images: [HTMLImageElement, string][] = [];
+  const output = cleanText(html, (image, src) => images.push([image, src]), title);
+  for (const [image, src] of images) image.dataset.asset = String(await assets.add(src, context));
   return output.innerHTML;
 }

@@ -6,7 +6,7 @@ import { NewProjectModal } from '@/components/NewProjectModal';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { HelpButton } from '@/components/HelpSystem';
 import { createDemoProject } from '@/lib/demoProject';
-import { Genre } from '@/types/project';
+import { Genre, libraryTitle } from '@/types/project';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -31,6 +31,7 @@ export default function HomePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
+  const deleting = projects.find(book => book.id === deleteId);
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -43,7 +44,7 @@ export default function HomePage() {
     try {
       const result = importProject(await file.text());
       if (!result) throw new Error();
-      toast({ title: 'Proyecto importado', description: result.title });
+      toast({ title: 'Proyecto importado', description: libraryTitle(result) });
     } catch {
       toast({ title: 'No se pudo importar el archivo', description: 'Comprueba que sea un proyecto de Literactiva compatible.', variant: 'destructive' });
     }
@@ -52,7 +53,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
-      <header className="border-b border-border px-8 py-5 flex items-center justify-between">
+      <header className="border-b border-border px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <BookOpen className="h-7 w-7 text-primary" />
           <h1 className="text-2xl font-bold tracking-tight font-display">Literactiva Studio</h1>
@@ -68,13 +69,13 @@ export default function HomePage() {
       </header>
 
       {/* Content */}
-      <main className="flex-1 px-8 py-14 max-w-6xl mx-auto w-full">
-        <div className="flex items-center justify-between mb-10">
+      <main className="flex-1 px-4 sm:px-8 py-8 max-w-6xl mx-auto w-full">
+        <div className="flex flex-wrap gap-4 items-center justify-between mb-8">
           <div>
             <h2 className="text-3xl font-bold font-display">Mis Proyectos</h2>
-            <p className="text-muted-foreground text-base mt-2">Crea y gestiona tus librojuegos interactivos</p>
+            <p className="text-muted-foreground text-base mt-2">Los libros se guardan en este navegador. Descarga copias desde Exportar.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" className="gap-2" onClick={() => {
               const demo = createDemoProject();
               const result = importProject(JSON.stringify(demo));
@@ -110,15 +111,15 @@ export default function HomePage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <AnimatePresence>
-              {projects.map((project, i) => (
+              {[...projects].sort((a,b) => b.metadata.modified.localeCompare(a.metadata.modified)).map((project, i) => (
                 <motion.div
                   key={project.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ delay: i * 0.05 }}
+                  transition={{ delay: Math.min(i, 6) * 0.05 }}
                   onClick={() => openProject(project.id)}
-                  className="group cursor-pointer rounded-xl border border-border bg-card hover:border-primary/40 transition-all duration-200 overflow-hidden"
+                  className="group cursor-pointer relative rounded-xl border border-border bg-card hover:border-primary/40 transition-all duration-200 overflow-hidden"
                 >
                   <div className={`h-36 bg-gradient-to-br ${genreColors[project.genre]} flex items-end p-4 relative overflow-hidden`}>
                     {project.cover?.backgroundImage && (
@@ -131,10 +132,13 @@ export default function HomePage() {
                     <span className="relative z-10 text-xs px-2.5 py-1 rounded-full bg-background/70 backdrop-blur-sm text-foreground/90 font-medium">
                       {project.genre}
                     </span>
+                    {project.metadata.libraryCopy && <span className="absolute right-3 top-3 rounded-full bg-primary text-primary-foreground text-xs px-3 py-1">
+                      Copia {project.metadata.libraryCopy}
+                    </span>}
                   </div>
                   <div className="p-5">
                     <h3 className="font-display font-semibold text-base mb-1.5 truncate group-hover:text-primary transition-colors">
-                      {project.title}
+                      <button className="text-left after:absolute after:inset-0" aria-label={'Abrir ' + libraryTitle(project)}>{project.title || 'Sin título'}</button>
                     </h3>
                     <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{project.description || 'Sin descripción'}</p>
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -143,11 +147,11 @@ export default function HomePage() {
                       </span>
                       <span className="flex items-center gap-1.5">
                         <Calendar className="h-3.5 w-3.5" />
-                        {new Date(project.metadata.modified).toLocaleDateString('es')}
+                        {new Date(project.metadata.modified).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' })}
                       </span>
                     </div>
                   </div>
-                  <div className="border-t border-border px-4 py-2 flex justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="border-t border-border relative z-10 px-4 py-2 flex justify-end">
                     <Button
                       variant="ghost"
                       size="sm"
@@ -171,7 +175,7 @@ export default function HomePage() {
           <AlertDialogHeader>
             <AlertDialogTitle>¿Eliminar proyecto?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción no se puede deshacer. El proyecto y todas sus páginas serán eliminados permanentemente.
+              Se eliminarán «{deleting && libraryTitle(deleting)}», sus escenas y su historial de este navegador. Esta acción no se puede deshacer.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

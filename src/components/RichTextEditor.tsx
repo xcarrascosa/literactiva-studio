@@ -23,6 +23,7 @@ export function RichTextEditor({ content, onChange, placeholder }: Props) {
   const isUpdatingRef = useRef(false);
 
   const editor = useEditor({
+    shouldRerenderOnTransaction: true,
     extensions: [
       StarterKit.configure({
         undoRedo: false,
@@ -40,6 +41,7 @@ export function RichTextEditor({ content, onChange, placeholder }: Props) {
     },
     editorProps: {
       attributes: {
+        role: 'textbox', 'aria-label': 'Texto del manuscrito', 'aria-multiline': 'true',
         class: 'prose prose-invert prose-sm max-w-none min-h-[180px] px-4 py-3 focus:outline-none font-narrative leading-relaxed',
       },
     },
@@ -70,7 +72,7 @@ export function RichTextEditor({ content, onChange, placeholder }: Props) {
       size="icon"
       className={cn("h-7 w-7", active && "bg-primary/20 text-primary")}
       onClick={onClick}
-      title={title}
+      title={title} aria-label={title} aria-pressed={active}
       type="button"
     >
       {children}
@@ -81,9 +83,9 @@ export function RichTextEditor({ content, onChange, placeholder }: Props) {
     editor.getText().trim().split(/\s+/).filter(Boolean).length;
 
   return (
-    <div className="rounded-lg border border-border bg-card overflow-hidden">
+    <div className="rounded-lg border border-border bg-card">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-border bg-muted/30">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 px-2 py-1.5 rounded-t-lg border-b border-border bg-card">
         <ToolBtn active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} title="Negrita">
           <Bold className="h-3.5 w-3.5" />
         </ToolBtn>

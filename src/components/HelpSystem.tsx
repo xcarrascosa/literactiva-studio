@@ -64,8 +64,12 @@ const topics: HelpTopic[] = [
         body: 'Usa las flechas de la barra superior o Ctrl+Z y Ctrl+Mayús+Z (⌘ en Mac). Puedes recuperar una escena eliminada con sus enlaces. Se conservan hasta 80 cambios mientras el libro está abierto. Al cerrarlo o recargar se vacía esta lista. Para conservar una versión usa Historial o descarga una copia.',
       },
       {
+        heading: 'Guardado e historial',
+        body: 'Cada libro se guarda automáticamente en este navegador. En <strong>Historial</strong> puedes crear y recuperar versiones. Mientras editas se guarda una cada diez minutos si hay cambios. Se conservan las veinte últimas por proyecto. Al restaurar se guarda primero una copia del estado actual. Si dos pestañas modifican el mismo libro, puedes guardar la segunda como proyecto independiente. Descarga periódicamente una copia <strong>.literactiva</strong> desde Exportar. Incluye la versión actual y sus imágenes. El historial permanece en el navegador.',
+      },
+      {
         heading: 'Eliminar una escena',
-        body: 'Selecciona la escena y pulsa el botón rojo <strong>"Eliminar"</strong>. Todas las conexiones que apuntaban a esa escena se desconectarán automáticamente.',
+        body: 'Selecciona la escena y pulsa el botón rojo <strong>"Eliminar"</strong>. Antes de confirmar verás cuántas decisiones quedarán sin destino. Usa Validación para localizarlas.',
       },
     ],
   },
@@ -80,7 +84,7 @@ const topics: HelpTopic[] = [
       },
       {
         heading: 'Añadir una decisión',
-        body: 'En el editor de la escena, ve a la sección <strong>"Decisiones"</strong> y pulsa <strong>"+ Añadir"</strong>. Escribe el texto de la opción y elige a qué escena lleva usando el desplegable <strong>"Destino"</strong>.',
+        body: 'En el editor de la escena, ve a la sección <strong>"Decisiones"</strong> y pulsa <strong>"+ Añadir"</strong>. Escribe el texto de la opción y elige a qué escena lleva usando el desplegable <strong>"Destino"</strong>. Las flechas permiten cambiar el orden de las decisiones. Al marcar Fin se desactivan hasta que vuelvas a desmarcarlo.',
       },
       {
         heading: 'Crear escena y enlazar a la vez',
@@ -99,7 +103,7 @@ const topics: HelpTopic[] = [
       },
       {
         heading: 'Moverse por el mapa',
-        body: 'Usa la <strong>rueda del ratón</strong> para hacer zoom. Haz <strong>clic y arrastra</strong> en un espacio vacío para desplazarte. Haz <strong>clic y arrastra</strong> una tarjeta para moverla.',
+        body: 'Usa la <strong>rueda del ratón</strong> para hacer zoom. Haz <strong>clic y arrastra</strong> en un espacio vacío para desplazarte. Haz <strong>clic y arrastra</strong> una tarjeta para moverla. Haz doble clic para escribir. <strong>Ordenar mapa</strong> coloca las escenas por distancia al inicio y los borradores inaccesibles debajo. Puedes deshacerlo sin cambiar la numeración ni las decisiones.',
       },
       {
         heading: 'Enlazar escenas',

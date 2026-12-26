@@ -1,4 +1,5 @@
-import { Project } from '@/types/project';
+import type { BookPage, Project } from '@/types/project';
+import { plainText } from './sceneSearch';
 
 export interface ValidationIssue {
   type: 'error' | 'warning' | 'info';
@@ -8,181 +9,131 @@ export interface ValidationIssue {
   category: 'orphan' | 'deadend' | 'loop' | 'incomplete' | 'structure';
 }
 
+// Use only choices that the reader can actually follow. Walk both directions
+// iteratively so a long chain of scenes doesn't exhaust the call stack.
+export function routes(pages: BookPage[]) {
+  const edges = new Map(pages.map(page => [page.id, [] as string[]]));
+  const parents = new Map(pages.map(page => [page.id, [] as string[]]));
+  for (const page of pages) {
+    if (page.isEnding) continue;
+    for (const { targetPageId: target } of page.choices) {
+      if (!target || !edges.has(target)) continue;
+      edges.get(page.id).push(target);
+      parents.get(target).push(page.id);
+    }
+  }
+  function walk(graph: Map<string, string[]>, queue: string[]) {
+    const distances = new Map(queue.map(id => [id, 1]));
+    for (let i = 0; i < queue.length; i++) {
+      const id = queue[i];
+      for (const next of graph.get(id)) {
+        if (distances.has(next)) continue;
+        distances.set(next, distances.get(id) + 1);
+        queue.push(next);
+      }
+    }
+    return distances;
+  }
+  const reachable = walk(edges, pages.length ? [pages[0].id] : []);
+  const canFinish = walk(parents, pages.filter(p => p.isEnding).map(p => p.id));
+  const cycles = new Set<string>();
+  const visited = new Set<string>();
+  const path = new Set<string>();
+  const stack = pages.length ? [{ id: pages[0].id, index: 0 }] : [];
+  while (stack.length) {
+    const item = stack[stack.length - 1];
+    visited.add(item.id);
+    path.add(item.id);
+    const next = edges.get(item.id)[item.index++];
+    if (!next) {
+      path.delete(item.id);
+      stack.pop();
+    } else if (path.has(next)) cycles.add(next);
+    else if (!visited.has(next)) stack.push({ id: next, index: 0 });
+  }
+  return { reachable, canFinish, cycles };
+}
+
 export function validateProject(project: Project): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
-  const pages = project.pages;
-
-  if (pages.length === 0) {
-    issues.push({ type: 'warning', message: 'El proyecto no tiene escenas.', category: 'structure' });
-    return issues;
+  const { pages } = project;
+  if (!pages.length) return [{ type: 'error', message: 'El proyecto no tiene escenas.', category: 'structure' }];
+  const ids = new Set(pages.map(p => p.id));
+  const { reachable, canFinish, cycles } = routes(pages);
+  if (!project.title.trim()) issues.push({ type: 'error', category: 'structure', message: 'Falta el título del libro.' });
+  if (!canFinish.has(pages[0].id)) {
+    issues.push({ type: 'warning', category: 'structure', message: 'Desde el inicio no se puede llegar a ningún final.' });
   }
-
-  const firstPage = pages[0];
-  const pageMap = new Map(pages.map(p => [p.id, p]));
-
-  const targetedIds = new Set<string>();
-  pages.forEach(page => {
-    page.choices.forEach(c => {
-      if (c.targetPageId) targetedIds.add(c.targetPageId);
-    });
-  });
-
-  pages.forEach(page => {
-    if (page.id !== firstPage.id && !targetedIds.has(page.id)) {
-      issues.push({
-        type: 'warning', pageId: page.id, pageNumber: page.number,
-        message: `Escena #${page.number} "${page.title}" es huérfana (ninguna opción lleva a ella).`,
-        category: 'orphan',
-      });
+  for (const page of pages) {
+    const issue = (type: ValidationIssue['type'], category: ValidationIssue['category'], message: string) =>
+      issues.push({ type, category, pageId: page.id, pageNumber: page.number, message: '#' + page.number + ' · ' + page.title + ' — ' + message });
+    if (!reachable.has(page.id)) issue('warning', 'orphan', 'No se puede llegar desde el inicio.');
+    if (!plainText(page.content) && !page.image && !/<img\b/i.test(page.content)) issue('warning', 'incomplete', 'Falta el contenido.');
+    if (page.isEnding) continue;
+    if (!page.choices.length) issue('error', 'deadend', 'Añade una decisión o marca esta escena como final.');
+    if (cycles.has(page.id)) {
+      if (canFinish.has(page.id)) issue('info', 'loop', 'Hay un bucle con salida hacia un final.');
+      else issue('warning', 'loop', 'Desde este bucle no se puede alcanzar ningún final.');
     }
-
-    if (!page.isEnding && page.choices.length === 0) {
-      issues.push({
-        type: 'error', pageId: page.id, pageNumber: page.number,
-        message: `Escena #${page.number} "${page.title}" no tiene opciones ni está marcada como final.`,
-        category: 'deadend',
-      });
-    }
-
-    page.choices.forEach((c, i) => {
-      if (!c.targetPageId) {
-        issues.push({
-          type: 'error', pageId: page.id, pageNumber: page.number,
-          message: `Opción ${i + 1} en escena #${page.number} no tiene destino asignado.`,
-          category: 'deadend',
-        });
-      } else if (!pageMap.has(c.targetPageId)) {
-        issues.push({
-          type: 'error', pageId: page.id, pageNumber: page.number,
-          message: `Opción "${c.text}" en escena #${page.number} apunta a una escena inexistente.`,
-          category: 'structure',
-        });
+    page.choices.forEach((choice, i) => {
+      const label = 'Opción ' + (i + 1);
+      const target = choice.targetPageId;
+      if (!target) issue('error', 'deadend', label + ' sin destino.');
+      else if (!ids.has(target)) issue('error', 'structure', label + ' con destino inexistente.');
+      else if (canFinish.has(page.id) && !canFinish.has(target)) {
+        issue('warning', 'deadend', label + ' conduce a una ruta sin ningún final.');
       }
-
-      if (!c.text.trim()) {
-        issues.push({
-          type: 'warning', pageId: page.id, pageNumber: page.number,
-          message: `Opción ${i + 1} en escena #${page.number} no tiene texto.`,
-          category: 'incomplete',
-        });
-      }
-    });
-
-    const textContent = page.content.replace(/<[^>]*>/g, '').trim();
-    if (!textContent) {
-      issues.push({
-        type: 'warning', pageId: page.id, pageNumber: page.number,
-        message: `Escena #${page.number} "${page.title}" no tiene contenido.`,
-        category: 'incomplete',
-      });
-    }
-  });
-
-  pages.forEach(page => {
-    page.choices.forEach(c => {
-      if (c.targetPageId === page.id) {
-        issues.push({
-          type: 'warning', pageId: page.id, pageNumber: page.number,
-          message: `Escena #${page.number} tiene una opción que apunta a sí misma (bucle).`,
-          category: 'loop',
-        });
-      }
-    });
-  });
-
-  const visited = new Set<string>();
-  const inStack = new Set<string>();
-  const cyclePages = new Set<string>();
-
-  function dfs(id: string) {
-    if (inStack.has(id)) { cyclePages.add(id); return; }
-    if (visited.has(id)) return;
-    visited.add(id); inStack.add(id);
-    const page = pageMap.get(id);
-    if (page) {
-      page.choices.forEach(c => {
-        if (c.targetPageId && c.targetPageId !== id) dfs(c.targetPageId);
-      });
-    }
-    inStack.delete(id);
-  }
-  dfs(firstPage.id);
-
-  cyclePages.forEach(id => {
-    const page = pageMap.get(id);
-    if (page) {
-      issues.push({
-        type: 'info', pageId: page.id, pageNumber: page.number,
-        message: `Escena #${page.number} forma parte de un ciclo. Verifica que no sea un bucle infinito.`,
-        category: 'loop',
-      });
-    }
-  });
-
-  const endings = pages.filter(p => p.isEnding);
-  if (endings.length === 0) {
-    issues.push({
-      type: 'warning',
-      message: 'No hay escenas marcadas como final. La historia no tiene conclusión.',
-      category: 'structure',
+      if (!choice.text.trim()) issue('error', 'incomplete', label + ' sin texto.');
     });
   }
-
   return issues;
 }
 
-export function getProjectStats(project: Project) {
-  const pages = project.pages;
-  const stripHTML = (html: string) => {
-    const div = document.createElement('div');
-    div.innerHTML = html;
-    return div.textContent || div.innerText || '';
-  };
-
-  const totalWords = pages.reduce((sum, p) => {
-    const text = stripHTML(p.content).trim();
-    return sum + (text ? text.split(/\s+/).length : 0);
-  }, 0);
-
-  const totalChars = pages.reduce((sum, p) => sum + stripHTML(p.content).length, 0);
-  const endings = pages.filter(p => p.isEnding).length;
-  const deaths = pages.filter(p => p.category === 'death').length;
-  const checkpoints = pages.filter(p => p.category === 'checkpoint').length;
-  const totalChoices = pages.reduce((sum, p) => sum + p.choices.length, 0);
-  const avgChoicesPerPage = pages.length > 0 ? (totalChoices / pages.length).toFixed(1) : '0';
-  const pagesWithImages = pages.filter(p => p.image).length;
-
+export function getProjectStats({ pages }: Project) {
+  const texts = pages.map(p => plainText(p.content));
+  const totalChoices = pages.reduce((sum, p) => sum + (p.isEnding ? 0 : p.choices.length), 0);
+  const { reachable } = routes(pages);
   let maxDepth = 0;
-  if (pages.length > 0) {
-    const pageMap = new Map(pages.map(p => [p.id, p]));
-    const visited = new Set<string>();
-    const queue: [string, number][] = [[pages[0].id, 1]];
-    visited.add(pages[0].id);
-    while (queue.length > 0) {
-      const [id, depth] = queue.shift()!;
-      maxDepth = Math.max(maxDepth, depth);
-      const page = pageMap.get(id);
-      if (page) {
-        page.choices.forEach(c => {
-          if (c.targetPageId && !visited.has(c.targetPageId)) {
-            visited.add(c.targetPageId);
-            queue.push([c.targetPageId, depth + 1]);
-          }
-        });
-      }
-    }
-  }
-
+  for (const depth of reachable.values()) maxDepth = Math.max(maxDepth, depth);
   return {
     totalPages: pages.length,
-    totalWords,
-    totalChars,
-    endings,
-    deaths,
-    checkpoints,
+    totalWords: texts.reduce((sum, t) => sum + (t.match(/\S+/g)?.length ?? 0), 0),
+    totalChars: texts.reduce((sum, t) => sum + t.length, 0),
+    endings: pages.filter(p => p.isEnding).length,
+    deaths: pages.filter(p => p.category === 'death').length,
+    checkpoints: pages.filter(p => p.category === 'checkpoint').length,
     totalChoices,
-    avgChoicesPerPage,
-    pagesWithImages,
-    maxDepth,
+    avgChoicesPerPage: pages.length ? (totalChoices / pages.length).toFixed(1) : '0',
+    pagesWithImages: pages.filter(p => p.image || /<img\b/i.test(p.content)).length,
+    maxDepth, reachable: reachable.size,
   };
+}
+
+// Group by distance from the opening scene. Disconnected drafts stay together
+// below the playable story. Only coordinates change, never manuscript order.
+export function arrangeScenes(pages: BookPage[]) {
+  const { reachable } = routes(pages);
+  const levels = new Map<number, BookPage[]>();
+  const drafts: BookPage[] = [];
+  for (const page of pages) {
+    const depth = reachable.get(page.id);
+    if (!depth) drafts.push(page);
+    else {
+      if (!levels.has(depth)) levels.set(depth, []);
+      levels.get(depth).push(page);
+    }
+  }
+  const rows = [...levels.keys()].sort((a,b) => a - b).map(depth => levels.get(depth));
+  for (let i = 0; i < drafts.length; i += 5) rows.push(drafts.slice(i, i + 5));
+  const positions = new Map<string, BookPage['position']>();
+  let y = 50;
+  for (const row of rows) {
+    let count = 0;
+    row.forEach((page, i) => {
+      positions.set(page.id, { x: 400 + (i - (row.length - 1) / 2) * 270, y });
+      if (!page.isEnding) count = Math.max(count, page.choices.length);
+    });
+    y += 180 + count * 24;
+  }
+  return pages.map(page => ({ ...page, position: positions.get(page.id) }));
 }

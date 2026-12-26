@@ -1,13 +1,17 @@
 import type { Choice } from '@/types/project';
-import { useState } from 'react';
+import { previewText } from '@/lib/web/assets';
+import { useState, useRef, useEffect } from 'react';
 import { useProjectStore } from '@/stores/ProjectProvider';
 import { BookOpen, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export function PreviewPanel() {
-  const { currentProject } = useProjectStore();
+export function PreviewPanel({ openEditor }: { openEditor: () => void }) {
+  const { currentProject, selectedPageId, selectPage } = useProjectStore();
   const [currentPageId, setCurrentPageId] = useState<string | null>(null);
 
+  const [trail, setTrail] = useState<string[]>([]);
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => { top.current?.parentElement?.scrollTo(0, 0); }, [currentPageId]);
   if (!currentProject || currentProject.pages.length === 0) {
     return (
       <div className="flex items-center justify-center h-full text-muted-foreground text-base">
@@ -21,12 +25,20 @@ export function PreviewPanel() {
     : null;
 
   const handleChoice = (choice: Choice) => {
-    if (choice.targetPageId) setCurrentPageId(choice.targetPageId);
+    if (choice.targetPageId) {
+      setTrail(previous => [...previous, currentPageId]);
+      setCurrentPageId(choice.targetPageId);
+    }
   };
 
   return (
-    <div className="max-w-2xl mx-auto py-16 px-8">
-      {!currentPageId && (
+    <div ref={top} className="max-w-2xl mx-auto py-8 px-5">
+      {currentPageId && <div className="mb-6 flex flex-wrap items-center gap-4 text-sm text-primary">
+        {trail.length > 0 && <button onClick={() => { setCurrentPageId(trail[trail.length - 1]); setTrail(trail.slice(0, -1)); }}>← Atrás</button>}
+        <button onClick={() => { setCurrentPageId(null); setTrail([]); }}>Reiniciar</button>
+        {activePage && <button className="ml-auto" onClick={() => { selectPage(activePage.id); openEditor(); }}>Editar escena #{activePage.number}</button>}
+      </div>}
+      {!activePage && (
         <div className="text-center mb-12 pb-10 border-b border-border">
           <BookOpen className="h-10 w-10 text-primary mx-auto mb-6" />
           <h1 className="text-4xl font-bold font-display mb-3">{currentProject.title}</h1>
@@ -40,6 +52,8 @@ export function PreviewPanel() {
           >
             Comenzar la aventura
           </button>
+          {selectedPageId && selectedPageId !== currentProject.pages[0].id &&
+            <button className="mx-auto mt-5 block text-sm text-primary" onClick={() => setCurrentPageId(selectedPageId)}>Probar desde la escena seleccionada</button>}
         </div>
       )}
 
@@ -47,7 +61,7 @@ export function PreviewPanel() {
         <div className="animate-fade-in">
           {activePage.image?.position === 'before-title' && (
             <div className="mb-4">
-              <img src={activePage.image.url} alt={activePage.title || ''} className="w-full rounded-lg border border-border" style={{ objectFit: 'cover', maxHeight: '300px' }} />
+              <img src={activePage.image.url} alt={activePage.image.alt || ''} className="w-full rounded-lg border border-border" style={{ objectFit: 'cover', maxHeight: '300px' }} />
             </div>
           )}
           {activePage.title && (
@@ -55,16 +69,16 @@ export function PreviewPanel() {
           )}
           {activePage.image?.position === 'after-title' && (
             <div className="mb-8">
-              <img src={activePage.image.url} alt={activePage.title || ''} className="w-full rounded-lg border border-border" style={{ objectFit: 'cover', maxHeight: '300px' }} />
+              <img src={activePage.image.url} alt={activePage.image.alt || ''} className="w-full rounded-lg border border-border" style={{ objectFit: 'cover', maxHeight: '300px' }} />
             </div>
           )}
           <div
             className="font-narrative leading-relaxed text-foreground/90 mb-10 prose prose-invert prose-lg max-w-none"
-            dangerouslySetInnerHTML={{ __html: activePage.content || '<p class="text-muted-foreground italic">(sin contenido)</p>' }}
+            dangerouslySetInnerHTML={{ __html: previewText(activePage.content, activePage.title) || '<p class="text-muted-foreground italic">(sin contenido)</p>' }}
           />
           {activePage.image?.position === 'end-of-text' && (
             <div className="mb-6">
-              <img src={activePage.image.url} alt={activePage.title || ''} className="w-full rounded-lg border border-border" style={{ objectFit: 'cover', maxHeight: '300px' }} />
+              <img src={activePage.image.url} alt={activePage.image.alt || ''} className="w-full rounded-lg border border-border" style={{ objectFit: 'cover', maxHeight: '300px' }} />
             </div>
           )}
 
@@ -72,7 +86,7 @@ export function PreviewPanel() {
             <div className="text-center py-6">
               <p className="text-primary font-narrative italic text-lg mb-4">— FIN —</p>
               <button
-                onClick={() => setCurrentPageId(null)}
+                onClick={() => { setCurrentPageId(null); setTrail([]); }}
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors underline"
               >
                 Volver al inicio
@@ -84,7 +98,7 @@ export function PreviewPanel() {
                 <button
                   key={choice.id}
                   onClick={() => handleChoice(choice)}
-                  disabled={!choice.targetPageId}
+                  disabled={!currentProject.pages.some(p => p.id === choice.targetPageId)}
                   className={cn(
                     "w-full text-left px-5 py-4 rounded-lg border transition-all flex items-center gap-3",
                     choice.targetPageId
@@ -93,7 +107,7 @@ export function PreviewPanel() {
                   )}
                 >
                   <ArrowRight className="h-4 w-4 shrink-0 text-primary" />
-                  <span className="text-base font-narrative">{choice.text || '(opción vacía)'}</span>
+                  <span className="text-base font-narrative">{choice.text || '(opción vacía)'}{!currentProject.pages.some(p => p.id === choice.targetPageId) && ' · Sin destino'}</span>
                 </button>
               ))}
               {activePage.choices.length === 0 && (

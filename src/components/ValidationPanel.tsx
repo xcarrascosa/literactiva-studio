@@ -11,14 +11,14 @@ const issueIcons = {
 };
 
 const categoryLabels: Record<string, string> = {
-  orphan: 'Huérfana',
+  orphan: 'Inaccesible',
   deadend: 'Sin salida',
   loop: 'Bucle',
   incomplete: 'Incompleta',
   structure: 'Estructura',
 };
 
-export function ValidationPanel() {
+export function ValidationPanel({ openEditor }: { openEditor: () => void }) {
   const { currentProject, selectPage } = useProjectStore();
 
   const issues = useMemo(
@@ -50,7 +50,7 @@ export function ValidationPanel() {
             <StatCard icon={<GitBranch className="h-4 w-4" />} label="Decisiones" value={stats.totalChoices} />
             <StatCard icon={<Swords className="h-4 w-4" />} label="Finales" value={stats.endings} />
             <StatCard icon={<ImageIcon className="h-4 w-4" />} label="Con imágenes" value={stats.pagesWithImages} />
-            <StatCard icon={<GitBranch className="h-4 w-4" />} label="Prof. máxima" value={stats.maxDepth} />
+            <StatCard icon={<GitBranch className="h-4 w-4" />} label="Accesibles desde el inicio" value={stats.reachable} />
             <StatCard icon={<FileText className="h-4 w-4" />} label="Media opciones/esc." value={stats.avgChoicesPerPage} />
           </div>
         )}
@@ -84,7 +84,8 @@ export function ValidationPanel() {
             {issues.map((issue, i) => (
               <button
                 key={i}
-                onClick={() => issue.pageId && selectPage(issue.pageId)}
+                disabled={!issue.pageId}
+                onClick={() => { selectPage(issue.pageId); openEditor(); }}
                 className={cn(
                   "w-full text-left rounded-lg border p-3 flex items-start gap-3 transition-colors",
                   issue.type === 'error' && "border-destructive/30 bg-destructive/5 hover:bg-destructive/10",
@@ -98,7 +99,7 @@ export function ValidationPanel() {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm">{issue.message}</p>
                   <span className="text-xs text-muted-foreground mt-0.5 inline-block">
-                    {categoryLabels[issue.category]}
+                    {categoryLabels[issue.category]}{issue.pageId && ' · Editar escena →'}
                   </span>
                 </div>
               </button>

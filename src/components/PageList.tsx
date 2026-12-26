@@ -13,7 +13,7 @@ const categoryIcons = {
   checkpoint: <Bookmark className="h-3 w-3 text-warning" />,
 };
 
-export function PageList() {
+export function PageList({ onPick }: { onPick: () => void }) {
   const { currentProject, selectedPageId, selectPage, addPage } = useProjectStore();
 
   const [query, setQuery] = useState('');
@@ -24,7 +24,7 @@ export function PageList() {
     <div className="p-3 space-y-1">
       <div className="flex items-center justify-between mb-3">
         <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Escenas</span>
-        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Añadir escena" onClick={() => { setQuery(''); addPage(); }}>
+        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Añadir escena" onClick={() => { setQuery(''); addPage(); onPick(); }}>
           <Plus className="h-3.5 w-3.5" />
         </Button>
       </div>
@@ -35,7 +35,7 @@ export function PageList() {
       {results.map(page => (
         <button
           key={page.id}
-          onClick={() => selectPage(page.id)}
+          onClick={() => { selectPage(page.id); onPick(); }}
           className={cn(
             "w-full text-left px-3 py-2.5 rounded-md text-sm transition-all flex items-center gap-2",
             selectedPageId === page.id
@@ -47,7 +47,7 @@ export function PageList() {
           {categoryIcons[page.category]}
           <span className="font-mono text-xs text-muted-foreground shrink-0">#{page.number}</span>
           <span className="truncate">{page.title}</span>
-          <span className="ml-auto text-xs text-muted-foreground">{page.choices.length}→</span>
+          <span className="ml-auto text-xs text-muted-foreground">{page.isEnding ? 'Fin' : page.choices.length + '→'}</span>
         </button>
       ))}
     </div>

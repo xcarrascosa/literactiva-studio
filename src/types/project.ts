@@ -50,6 +50,7 @@ export interface ProjectSettings {
 }
 
 export interface ProjectMetadata {
+  libraryCopy?: number;
   created: string;
   modified: string;
   version: string;
@@ -107,4 +108,9 @@ export function createDefaultProject(title: string, author: string, description:
       version: '1.0',
     },
   };
+}
+
+export function libraryTitle(project: Project) {
+  const name = project.title || 'Sin título';
+  return project.metadata.libraryCopy ? name + ' · Copia ' + project.metadata.libraryCopy : name;
 }

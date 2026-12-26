@@ -20,7 +20,7 @@ export function ThemeSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8">
+        <Button aria-label="Cambiar tema" variant="ghost" size="icon" className="h-8 w-8">
           {current.icon}
         </Button>
       </DropdownMenuTrigger>

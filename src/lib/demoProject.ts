@@ -58,7 +58,7 @@ export function createDemoProject(): Project {
       id: ids[4], number: 5, title: 'El corredor norte',
       content: '<h2>El corredor norte</h2><p>Con la espada al cinto y las monedas tintineando, avanzas por un corredor decorado con <strong>tapices raídos</strong>. Una puerta se abre a una <em>biblioteca</em> y otra a un <em>jardín interior</em> lleno de enredaderas.</p>',
       image: null,
-      position: { x: 500, y: 500 },
+      position: { x: 400, y: 500 },
       choices: [
         { id: uid(), text: 'Entrar en la biblioteca', targetPageId: ids[5] },
         { id: uid(), text: 'Explorar el jardín interior', targetPageId: ids[7] },
