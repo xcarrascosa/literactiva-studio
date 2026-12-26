@@ -1,3 +1,4 @@
+import { themeSchema } from './web/theme';
 import { z } from 'zod';
 import type { Project } from '@/types/project';
 import { imageToBase64 } from './imageUtils';
@@ -16,7 +17,7 @@ const schema = z.object({
     titleText: z.string().default(''), subtitleText: z.string().default(''), authorText: z.string().default(''),
     textPosition: point.default({ x: 50, y: 50 }),
   }).default({}),
-  settings: z.object({ defaultFont: z.string(), pageSize: z.string() }).default({ defaultFont: 'Lora', pageSize: 'A5' }),
+  settings: z.object({ webTheme: themeSchema.optional(), defaultFont: z.string(), pageSize: z.string() }).default({ defaultFont: 'Lora', pageSize: 'A5' }),
   metadata: z.object({ created: z.string(), modified: z.string(), version: z.string().default('1.0') })
     .default(() => ({ created: new Date().toISOString(), modified: new Date().toISOString() })),
   pages: z.array(z.object({

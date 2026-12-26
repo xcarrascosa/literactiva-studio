@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Atlántico",
+  "background": "#EDF5F4",
+  "text": "#163141",
+  "accent": "#005C76",
+  "font": "serif",
+  "width": 660,
+  "radius": 14,
+  "choices": "solid",
+  "ornament": "star"
+}

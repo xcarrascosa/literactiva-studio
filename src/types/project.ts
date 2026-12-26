@@ -1,3 +1,5 @@
+import type { WebTheme } from '@/lib/web/theme';
+
 export type Genre = 'Fantasía' | 'Ciencia Ficción' | 'Terror' | 'Aventura' | 'Misterio' | 'Infantil' | 'Otro';
 
 export type PageCategory = 'normal' | 'ending' | 'death' | 'checkpoint';
@@ -37,6 +39,7 @@ export interface CoverConfig {
 }
 
 export interface ProjectSettings {
+  webTheme?: WebTheme;
   defaultFont: string;
   pageSize: string;
 }

@@ -1,5 +1,5 @@
 import { useProjectStore } from '@/stores/ProjectProvider';
-import { useState, useCallback, useEffect } from 'react';
+import { lazy, Suspense, useState, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   Undo2, Redo2, Save, Eye, Download, ArrowLeft, Map, List, BookOpen,
@@ -19,13 +19,15 @@ import { ValidationPanel } from '@/components/ValidationPanel';
 import { VersionHistoryPanel } from '@/components/VersionHistoryPanel';
 import { toast } from 'sonner';
 import { makeProjectFile } from '@/lib/projectFile';
-import { exportToHTML } from '@/lib/exportHTML';
+import type { WebFormat } from '@/lib/exportHTML';
 import { cn } from '@/lib/utils';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { HelpButton } from '@/components/HelpSystem';
+
+const WebExportDialog = lazy(() => import('@/components/WebExportDialog'));
 
 type Tab = 'map' | 'pages' | 'cover' | 'credits' | 'preview' | 'validation' | 'history';
 
@@ -41,15 +43,7 @@ export default function WorkspacePage() {
 
   const handleSave = useCallback(() => { saveNow(); }, [saveNow]);
 
-  const handleExportHTML = useCallback(async () => {
-    if (!currentProject) return;
-    const html = await exportToHTML(currentProject);
-    const blob = new Blob([html], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = `${currentProject.title.replace(/\s+/g, '_')}.html`;
-    a.click(); URL.revokeObjectURL(url);
-  }, [currentProject]);
+  const [webFormat, setWebFormat] = useState<WebFormat | null>(null);
 
   const downloadProject = async () => {
     if (!currentProject) return;
@@ -124,6 +118,9 @@ export default function WorkspacePage() {
 
   return (
     <div className="h-screen flex flex-col bg-background overflow-hidden">
+      {webFormat && <Suspense fallback={<p role="status">Abriendo exportador…</p>}>
+        <WebExportDialog format={webFormat} close={() => setWebFormat(null)} />
+      </Suspense>}
       {/* Top Bar */}
       <header className="h-12 border-b border-border flex items-center px-3 gap-2 shrink-0">
         <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Volver a la biblioteca" onClick={closeProject}>
@@ -174,8 +171,11 @@ export default function WorkspacePage() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={handleExportHTML} className="text-xs gap-2">
-              <FileText className="h-3 w-3" /> HTML (Web interactiva)
+            <DropdownMenuItem onSelect={() => setWebFormat('html')} className="text-xs gap-2">
+              <FileText className="h-3 w-3" /> HTML autónomo (.html)
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setWebFormat('itch')} className="text-xs gap-2">
+              <FileArchive className="h-3 w-3" /> itch.io (.zip)
             </DropdownMenuItem>
             <DropdownMenuItem onClick={handleExportPDF} className="text-xs gap-2">
               <FileText className="h-3 w-3" /> PDF (6×9 pulgadas)

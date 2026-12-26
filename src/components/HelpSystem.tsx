@@ -159,7 +159,19 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Qué formatos puedo exportar?',
-        body: 'Pulsa el botón <strong>"Exportar"</strong> en la barra superior y elige:<br/>• <strong>HTML</strong>: una página web interactiva que puedes abrir en cualquier navegador o subir a internet.<br/>• <strong>PDF</strong>: un documento listo para imprimir en formato 6×9 pulgadas con tipografía serif, portada, créditos, escenas con letra capitular e índice final.<br/>• <strong>ePub</strong>: un libro electrónico para leer en Kindle, Kobo u otros lectores.<br/>• <strong>Proyecto (.literactiva)</strong> guarda una copia editable con portada e ilustraciones. Descárgala periódicamente. El guardado automático solo está disponible en este navegador.<br/>• <strong>JSON</strong> conserva el formato anterior y puede incluir referencias a imágenes locales.',
+        body: 'Pulsa el botón <strong>"Exportar"</strong> en la barra superior y elige:<br/>• <strong>HTML autónomo</strong> incluye el lector y todas las imágenes en un solo archivo. Puedes abrirlo sin conexión o alojarlo en tu web.<br/>• <strong>itch.io</strong> crea un ZIP con index.html y las imágenes por separado.<br/>• <strong>PDF</strong>: un documento listo para imprimir en formato 6×9 pulgadas con tipografía serif, portada, créditos, escenas con letra capitular e índice final.<br/>• <strong>ePub</strong>: un libro electrónico para leer en Kindle, Kobo u otros lectores.<br/>• <strong>Proyecto (.literactiva)</strong> guarda una copia editable con portada e ilustraciones. Descárgala periódicamente. El guardado automático solo está disponible en este navegador.<br/>• <strong>JSON</strong> conserva el formato anterior y puede incluir referencias a imágenes locales.',
+      },
+      {
+        heading: '¿Cómo cambio el diseño del lector?',
+        body: 'En cualquiera de las dos opciones web, elige una plantilla y abre <strong>Personalizar</strong>. Prueba la portada y la primera escena a distintos anchos. Pulsa <strong>Aplicar diseño</strong> para guardar el diseño con el libro. También se recuerda al descargarlo. Usa <strong>JSON</strong> para compartir solo el diseño e <strong>Importar plantilla</strong> para usarlo en otro libro. La vista previa no modifica la partida del lector.',
+      },
+      {
+        heading: '¿Cómo publico en itch.io?',
+        body: 'Escoge HTML como tipo de proyecto en itch.io. Sube el ZIP completo y marca que se puede jugar en el navegador. Activa la compatibilidad con móviles y prueba el borrador antes de publicarlo. El lector se adapta al espacio del marco.',
+      },
+      {
+        heading: '¿Cómo se guarda la partida?',
+        body: 'El lector recuerda la última escena y el tamaño de letra en el navegador, si este lo permite. Vuelve a la portada para continuar o reiniciar. Puedes elegir las primeras nueve decisiones con las teclas 1 a 9. Si el almacenamiento está bloqueado, la partida dura hasta cerrar o recargar la página.',
       },
       {
         heading: '¿Por qué "escena" y no "página"?',
