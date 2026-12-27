@@ -2,10 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,300;1,8..60,400;1,8..60,500&family=Inter:wght@300;400;500;600;700&display=swap');
-
 @layer base {
-  /* === DARK (default) === */
+  /* === DARK === */
   :root,
   [data-theme="dark"] {
     --background: 230 20% 10%;
@@ -43,47 +41,42 @@
     --success: 145 60% 45%;
     --warning: 38 90% 55%;
     --ending: 340 65% 55%;
-    --font-display: 'Playfair Display', 'Georgia', serif;
-    --font-body: 'Source Serif 4', 'Georgia', serif;
-    --font-narrative: 'Source Serif 4', 'Georgia', serif;
+    --font-display: Georgia, 'Noto Serif', serif;
+    --font-body: system-ui, 'Segoe UI', sans-serif;
+    --font-narrative: Georgia, 'Noto Serif', serif;
   }
 
-  /* === LIGHT === */
+  /* Editorial palette */
   [data-theme="light"] {
-    --background: 0 0% 98%;
-    --foreground: 230 15% 15%;
+    --background: 0 0% 100%;
+    --foreground: 150 6% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 230 15% 15%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 230 15% 15%;
-    --primary: 258 65% 52%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 230 10% 92%;
-    --secondary-foreground: 230 15% 30%;
-    --muted: 230 10% 94%;
-    --muted-foreground: 230 8% 46%;
-    --accent: 215 70% 50%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 72% 50%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 230 10% 85%;
-    --input: 230 10% 85%;
-    --ring: 258 65% 52%;
-    --sidebar-background: 230 10% 96%;
-    --sidebar-foreground: 230 10% 35%;
-    --sidebar-primary: 258 65% 52%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 230 10% 90%;
-    --sidebar-accent-foreground: 230 15% 15%;
-    --sidebar-border: 230 10% 88%;
-    --sidebar-ring: 258 65% 52%;
-    --surface: 0 0% 96%;
-    --surface-hover: 230 10% 92%;
-    --glow-primary: 258 80% 60%;
-    --glow-accent: 215 80% 55%;
-    --success: 145 60% 40%;
-    --warning: 38 90% 50%;
-    --ending: 340 65% 50%;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary: 145 71% 25%;
+    --secondary: 120 8% 95%;
+    --secondary-foreground: var(--foreground);
+    --muted: 120 8% 96%;
+    --muted-foreground: 135 3% 39%;
+    --accent: 143 26% 94%;
+    --accent-foreground: 144 64% 19%;
+    --destructive: 0 65% 43%;
+    --border: 120 6% 89%;
+    --input: 120 6% 83%;
+    --ring: var(--primary);
+    --sidebar-background: var(--muted);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+    --surface: 100 12% 98%;
+    --surface-hover: var(--muted);
+    --success: var(--primary);
+    --warning: 31 79% 35%;
+    --ending: 340 65% 40%;
   }
 
   /* === CRT GREEN PHOSPHOR === */
@@ -171,8 +164,8 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-body);
-    font-size: 1.0625rem;
-    line-height: 1.7;
+    font-size: 1rem;
+    line-height: 1.55;
     letter-spacing: -0.003em;
   }
 
@@ -291,3 +284,15 @@
 [data-theme="crt"] * {
   text-shadow: 0 0 4px hsl(120 90% 45% / 0.4);
 }
+
+[data-theme="light"] .react-flow__background { background-color: #fafbf9 !important; }
+[data-theme="light"] .react-flow__node > div { box-shadow: 0 2px 6px #19391f0a; }
+[data-theme="light"] .tiptap, [data-theme="light"] .prose { color: hsl(var(--foreground)); }
+[data-theme="light"] .tiptap a { color: hsl(var(--primary)); text-decoration: underline; }
+.manuscript .tiptap p, .manuscript .tiptap li { font-size: 1.22rem; line-height: 1.72; }
+.manuscript .tiptap { min-height: 36vh; padding: 1rem 0; }
+.manuscript #scene-title { font-size: clamp(1.7rem, 4vw, 2.55rem); line-height: 1.25; height: auto; padding: .3rem 0; letter-spacing: -.035em; font-weight: 700; border: 0; box-shadow: none; }
+.manuscript .writing-area { border-width: 0; }
+.manuscript .writing-area > div:first-child { padding-left: 0; border-top: 1px solid hsl(var(--border)); border-radius: 0; }
+.manuscript .tiptap:focus-visible { outline: none; }
+.manuscript .writing-area:focus-within > div:first-child { border-bottom-color: hsl(var(--primary)); }

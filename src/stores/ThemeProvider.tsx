@@ -9,7 +9,7 @@ interface ThemeStore {
   setTheme: (t: ThemeMode) => void;
 }
 
-const ThemeContext = createContext<ThemeStore>({ theme: 'dark', setTheme: () => {} });
+const ThemeContext = createContext<ThemeStore>({ theme: 'light', setTheme: () => {} });
 
 export function useTheme() {
   return useContext(ThemeContext);
@@ -18,9 +18,10 @@ export function useTheme() {
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(() => {
     try {
-      return (localStorage.getItem(THEME_KEY) as ThemeMode) || 'dark';
+      const stored = localStorage.getItem(THEME_KEY) as ThemeMode;
+      return ['light','dark','crt','pink'].includes(stored) ? stored : 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   });
 
@@ -32,6 +33,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute('data-theme', theme);
+    root.classList.toggle('dark', theme !== 'light' && theme !== 'pink');
   }, [theme]);
 
   return (

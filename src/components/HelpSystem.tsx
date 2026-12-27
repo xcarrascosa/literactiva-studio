@@ -65,7 +65,7 @@ const topics: HelpTopic[] = [
       },
       {
         heading: 'Guardado e historial',
-        body: 'Cada libro se guarda automáticamente en este navegador. En <strong>Historial</strong> puedes crear y recuperar versiones. Mientras editas se guarda una cada diez minutos si hay cambios. Se conservan las veinte últimas por proyecto. Al restaurar se guarda primero una copia del estado actual. Si dos pestañas modifican el mismo libro, puedes guardar la segunda como proyecto independiente. Descarga periódicamente una copia <strong>.literactiva</strong> desde Exportar. Incluye la versión actual y sus imágenes. El historial permanece en el navegador.',
+        body: 'Cada libro se guarda automáticamente en la biblioteca local de la aplicación o del navegador. En <strong>Historial</strong> puedes crear y recuperar versiones. Mientras editas se guarda una cada diez minutos si hay cambios. Se conservan las veinte últimas por proyecto. Al restaurar se guarda primero una copia del estado actual. Si dos pestañas modifican el mismo libro, puedes guardar la segunda como proyecto independiente. Descarga periódicamente una copia <strong>.literactiva</strong> desde Exportar. Incluye la versión actual y sus imágenes. El historial permanece en la biblioteca local.',
       },
       {
         heading: 'Eliminar una escena',
@@ -163,7 +163,7 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Qué formatos puedo exportar?',
-        body: 'Pulsa el botón <strong>"Exportar"</strong> en la barra superior y elige:<br/>• <strong>HTML autónomo</strong> incluye el lector y todas las imágenes en un solo archivo. Puedes abrirlo sin conexión o alojarlo en tu web.<br/>• <strong>itch.io</strong> crea un ZIP con index.html y las imágenes por separado.<br/>• <strong>PDF</strong> genera un interior para tapa blanda de KDP o imprenta y su cubierta por separado. La opción digital añade enlaces para jugar en pantalla.<br/>• <strong>EPUB</strong> para Kobo y otros lectores, con opción EPUB 2 para modelos antiguos.<br/>• <strong>Amazon KDP</strong> crea un EPUB 3 ajustable para Kindle.<br/>• <strong>Proyecto (.literactiva)</strong> guarda una copia editable con portada e ilustraciones. Descárgala periódicamente. El guardado automático solo está disponible en este navegador.<br/>• <strong>JSON</strong> conserva el formato anterior y puede incluir referencias a imágenes locales.',
+        body: 'Pulsa el botón <strong>"Exportar"</strong> en la barra superior y elige:<br/>• <strong>HTML autónomo</strong> incluye el lector y todas las imágenes en un solo archivo. Puedes abrirlo sin conexión o alojarlo en tu web.<br/>• <strong>itch.io</strong> crea un ZIP con index.html y las imágenes por separado.<br/>• <strong>PDF</strong> genera un interior para tapa blanda de KDP o imprenta y su cubierta por separado. La opción digital añade enlaces para jugar en pantalla.<br/>• <strong>EPUB</strong> para Kobo y otros lectores, con opción EPUB 2 para modelos antiguos.<br/>• <strong>Amazon KDP</strong> crea un EPUB 3 ajustable para Kindle.<br/>• <strong>Word (.docx)</strong> crea un manuscrito editable con las imágenes y las decisiones enlazadas.<br/>• <strong>Proyecto (.literactiva)</strong> guarda una copia editable con portada e ilustraciones. Descárgala periódicamente. El guardado automático es local.<br/>• <strong>JSON</strong> conserva el formato anterior y puede incluir referencias a imágenes locales.',
       },
       {
         heading: '¿Cómo cambio el diseño del lector?',
@@ -209,7 +209,19 @@ const topics: HelpTopic[] = [
         body: 'En la pantalla de inicio, pulsa el botón <strong>"Importar"</strong> y selecciona un archivo <strong>.literactiva</strong> o <strong>.json</strong> que hayas exportado previamente.',
       },
       {
-        heading: 'Requisitos del archivo',
+        heading: '¿Puedo escribir en Word y volver?',
+        body: 'Sí. Usa <strong>Exportar → Word editable</strong> y abre el .docx en Word o LibreOffice. Cada título de escena tiene un marcador. Mantén los títulos, los estilos y los enlaces de decisión. Para volver, pulsa <strong>Importar</strong> en la biblioteca. Comprueba el resumen y abre Validación. El archivo .literactiva conserva el diseño, la posición de las escenas y las preferencias de exportación.',
+      },
+      {
+        heading: '¿Cómo importo un manuscrito de Word?',
+        body: 'Usa el estilo <strong>Título 1</strong> en el encabezado de cada escena. El texto anterior a la primera se incluye en créditos. Sin encabezados se crea una sola escena. Escribe una decisión en un párrafo propio con el formato «Abrir la puerta → Escena 2». El destino debe existir. Las tablas pasan a texto y no se incluyen notas, comentarios ni imágenes externas. Guarda los .doc antiguos como .docx.',
+      },
+      {
+        heading: '¿Dónde están los libros de la aplicación?',
+        body: 'El instalador usa una biblioteca local separada de la web. Para pasar un proyecto de una a otra usa <strong>Proyecto con imágenes (.literactiva)</strong> e <strong>Importar</strong>. En la aplicación, Guardar como… permite crear una copia en una carpeta elegida por ti. Guarda una copia nueva después de cada sesión importante.',
+      },
+      {
+        heading: 'Requisitos del archivo .literactiva',
         body: 'El archivo debe contener un proyecto de Literactiva. Se abrirá como una copia independiente. Si el archivo no tiene la estructura correcta, el programa te avisará.',
       },
     ],

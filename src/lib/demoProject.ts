@@ -12,7 +12,7 @@ export function createDemoProject(): Project {
   const pages: BookPage[] = [
     {
       id: ids[0], number: 1, title: 'El despertar',
-      content: '<h1>El despertar</h1><p>Abres los ojos en una <strong>cueva oscura</strong>. El aire huele a humedad y a musgo. No recuerdas cómo has llegado aquí. A tu izquierda hay un <em>pasadizo estrecho</em> y a tu derecha una <em>escalera de piedra</em> que sube.</p><p>Una antorcha crepita en la pared, a punto de apagarse.</p>',
+      content: '<p>Abres los ojos en una <strong>cueva oscura</strong>. El aire huele a humedad y a musgo. No recuerdas cómo has llegado aquí. A tu izquierda hay un <em>pasadizo estrecho</em> y a tu derecha una <em>escalera de piedra</em> que sube.</p><p>Una antorcha crepita en la pared, a punto de apagarse.</p>',
       image: { url: demoEscena1, alt: 'Una antorcha ilumina un pasadizo y una escalera de piedra dentro de la cueva.', position: 'after-title' },
       position: { x: 400, y: 50 },
       choices: [
@@ -23,7 +23,7 @@ export function createDemoProject(): Project {
     },
     {
       id: ids[1], number: 2, title: 'El pasadizo',
-      content: '<h2>El pasadizo</h2><p>Avanzas agachado por el pasadizo. Las paredes están cubiertas de <strong>símbolos grabados</strong> que no puedes descifrar. Tras un recodo, encuentras un esqueleto sentado contra la pared. Entre sus huesos descansa una <em>llave oxidada</em>.</p><p>Sin pensarlo dos veces, la recoges y sigues adelante.</p>',
+      content: '<p>Avanzas agachado por el pasadizo. Las paredes están cubiertas de <strong>símbolos grabados</strong> que no puedes descifrar. Tras un recodo, encuentras un esqueleto sentado contra la pared. Entre sus huesos descansa una <em>llave oxidada</em>.</p><p>Sin pensarlo dos veces, la recoges y sigues adelante.</p>',
       image: null,
       position: { x: 150, y: 250 },
       choices: [
@@ -34,7 +34,7 @@ export function createDemoProject(): Project {
     },
     {
       id: ids[2], number: 3, title: 'La sala del trono',
-      content: '<h2>La sala del trono</h2><p>La escalera te lleva a una amplia <strong>sala del trono</strong> abandonada. Telarañas cubren un trono de madera podrida. En una mesa hay una <em>espada corta</em> y unas <em>monedas de oro</em> esparcidas.</p><p>Un viejo mago aparece entre las sombras: "Bienvenido, viajero. Necesito tu ayuda."</p>',
+      content: '<p>La escalera te lleva a una amplia <strong>sala del trono</strong> abandonada. Telarañas cubren un trono de madera podrida. En una mesa hay una <em>espada corta</em> y unas <em>monedas de oro</em> esparcidas.</p><p>Un viejo mago aparece entre las sombras: "Bienvenido, viajero. Necesito tu ayuda."</p>',
       image: null,
       position: { x: 650, y: 250 },
       choices: [
@@ -45,7 +45,7 @@ export function createDemoProject(): Project {
     },
     {
       id: ids[3], number: 4, title: 'La puerta cerrada',
-      content: '<h2>La puerta cerrada</h2><p>El pasadizo desemboca en una <strong>puerta de hierro</strong> con una cerradura vieja. Si encontraste la llave, podrás abrirla. Si no, tendrás que buscar otro camino.</p>',
+      content: '<p>El pasadizo desemboca en una <strong>puerta de hierro</strong> con una cerradura vieja. Si encontraste la llave, podrás abrirla. Si no, tendrás que buscar otro camino.</p>',
       image: null,
       position: { x: 150, y: 500 },
       choices: [
@@ -56,7 +56,7 @@ export function createDemoProject(): Project {
     },
     {
       id: ids[4], number: 5, title: 'El corredor norte',
-      content: '<h2>El corredor norte</h2><p>Con la espada al cinto y las monedas tintineando, avanzas por un corredor decorado con <strong>tapices raídos</strong>. Una puerta se abre a una <em>biblioteca</em> y otra a un <em>jardín interior</em> lleno de enredaderas.</p>',
+      content: '<p>Con la espada al cinto y las monedas tintineando, avanzas por un corredor decorado con <strong>tapices raídos</strong>. Una puerta se abre a una <em>biblioteca</em> y otra a un <em>jardín interior</em> lleno de enredaderas.</p>',
       image: null,
       position: { x: 400, y: 500 },
       choices: [
@@ -67,7 +67,7 @@ export function createDemoProject(): Project {
     },
     {
       id: ids[5], number: 6, title: 'La biblioteca del mago',
-      content: '<h2>La biblioteca del mago</h2><p>Estanterías hasta el techo llenas de <strong>libros polvorientos</strong>. El mago te saluda con una sonrisa. "Toma, necesitarás esto", dice ofreciéndote un <em>amuleto antiguo</em> y una <em>poción</em>.</p><p>Con los nuevos objetos en tu poder, decides continuar la aventura.</p>',
+      content: '<p>Estanterías hasta el techo llenas de <strong>libros polvorientos</strong>. El mago te saluda con una sonrisa. "Toma, necesitarás esto", dice ofreciéndote un <em>amuleto antiguo</em> y una <em>poción</em>.</p><p>Con los nuevos objetos en tu poder, decides continuar la aventura.</p>',
       image: null,
       position: { x: 650, y: 500 },
       choices: [
@@ -78,7 +78,7 @@ export function createDemoProject(): Project {
     },
     {
       id: ids[6], number: 7, title: 'El tesoro oculto',
-      content: '<h2>El tesoro oculto</h2><p>La puerta se abre con un chirrido. Dentro encuentras un <strong>cofre repleto de oro</strong> y gemas. ¡Has encontrado el tesoro legendario!</p><p>Con tus riquezas, sales de la cueva hacia la luz del sol. La aventura ha terminado… por ahora.</p>',
+      content: '<p>La puerta se abre con un chirrido. Dentro encuentras un <strong>cofre repleto de oro</strong> y gemas. ¡Has encontrado el tesoro legendario!</p><p>Con tus riquezas, sales de la cueva hacia la luz del sol. La aventura ha terminado… por ahora.</p>',
       image: null,
       position: { x: 50, y: 750 },
       choices: [],
@@ -86,7 +86,7 @@ export function createDemoProject(): Project {
     },
     {
       id: ids[7], number: 8, title: 'El río subterráneo',
-      content: '<h2>El río subterráneo</h2><p>Desciendes hasta un <strong>río de aguas oscuras</strong>. La corriente es fuerte. Hay una balsa precaria atada a la orilla. Cruzar será peligroso, pero al otro lado ves una salida iluminada.</p>',
+      content: '<p>Desciendes hasta un <strong>río de aguas oscuras</strong>. La corriente es fuerte. Hay una balsa precaria atada a la orilla. Cruzar será peligroso, pero al otro lado ves una salida iluminada.</p>',
       image: null,
       position: { x: 350, y: 750 },
       choices: [
@@ -97,7 +97,7 @@ export function createDemoProject(): Project {
     },
     {
       id: ids[8], number: 9, title: 'La salida',
-      content: '<h2>La salida</h2><p>La luz del amanecer te ciega por un momento. Estás fuera. El <strong>bosque</strong> se extiende ante ti, lleno de promesas y nuevos peligros.</p><p>Has sobrevivido a la cueva. Tu aventura en el mundo exterior está a punto de comenzar.</p>',
+      content: '<p>La luz del amanecer te ciega por un momento. Estás fuera. El <strong>bosque</strong> se extiende ante ti, lleno de promesas y nuevos peligros.</p><p>Has sobrevivido a la cueva. Tu aventura en el mundo exterior está a punto de comenzar.</p>',
       image: null,
       position: { x: 650, y: 750 },
       choices: [],
@@ -105,7 +105,7 @@ export function createDemoProject(): Project {
     },
     {
       id: ids[9], number: 10, title: 'Las aguas te atrapan',
-      content: '<h2>Las aguas te atrapan</h2><p>La corriente es demasiado fuerte. Tus fuerzas se agotan y las <strong>aguas oscuras</strong> te arrastran hacia las profundidades. Tu aventura termina aquí.</p>',
+      content: '<p>La corriente es demasiado fuerte. Tus fuerzas se agotan y las <strong>aguas oscuras</strong> te arrastran hacia las profundidades. Tu aventura termina aquí.</p>',
       image: null,
       position: { x: 350, y: 950 },
       choices: [],

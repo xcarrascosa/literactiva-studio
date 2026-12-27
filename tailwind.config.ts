@@ -16,9 +16,9 @@ export default {
     extend: {
       fontFamily: {
         sans: ["Inter", "sans-serif"],
-        display: ["Playfair Display", "Georgia", "serif"],
-        narrative: ["Source Serif 4", "Georgia", "serif"],
-        body: ["Source Serif 4", "Georgia", "serif"],
+        display: ["var(--font-display)"],
+        narrative: ["var(--font-narrative)"],
+        body: ["var(--font-body)"],
       },
       colors: {
         border: "hsl(var(--border))",

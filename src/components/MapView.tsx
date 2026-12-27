@@ -72,7 +72,7 @@ function PageNode({ data, selected }: NodeProps) {
         )}
       </div>
 
-      {!page.isEnding && <Handle type="source" position={Position.Bottom} className="!bg-accent !w-3 !h-3" />}
+      {!page.isEnding && <Handle type="source" position={Position.Bottom} className="!bg-primary !w-3 !h-3" />}
     </div>
   );
 }
@@ -119,11 +119,11 @@ function SceneMap({ openEditor }: { openEditor: () => void }) {
             target: choice.targetPageId,
             label: page.id === selectedPageId ? choice.text.slice(0, 30) : '',
             type: 'smoothstep',
-            markerEnd: { type: MarkerType.ArrowClosed, color: 'hsl(258, 65%, 58%)' },
+            markerEnd: { type: MarkerType.ArrowClosed, color: 'hsl(var(--primary))' },
             zIndex: page.id === selectedPageId ? 2 : 0,
-            style: { stroke: 'hsl(258, 65%, 58%)', strokeWidth: page.id === selectedPageId ? 3 : 1.6 },
-            labelStyle: { fill: 'hsl(220, 20%, 70%)', fontSize: 10 },
-            labelBgStyle: { fill: 'hsl(230, 18%, 13%)', fillOpacity: 0.9 },
+            style: { stroke: 'hsl(var(--primary))', strokeWidth: page.id === selectedPageId ? 3 : 1.6 },
+            labelStyle: { fill: 'hsl(var(--foreground))', fontSize: 10 },
+            labelBgStyle: { fill: 'hsl(var(--card))', fillOpacity: 0.9 },
             labelBgPadding: [6, 3] as [number, number],
             labelBgBorderRadius: 4,
           });
@@ -208,12 +208,12 @@ function SceneMap({ openEditor }: { openEditor: () => void }) {
         maxZoom={2}
         proOptions={{ hideAttribution: true }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="hsl(230, 14%, 18%)" />
+        <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="hsl(var(--border))" />
         <Controls />
         <MiniMap
           className="hidden md:block" position="top-right"
-          nodeColor="hsl(258, 65%, 58%)"
-          maskColor="hsl(230, 20%, 10%, 0.8)"
+          nodeColor="hsl(var(--primary))"
+          maskColor="hsl(var(--surface) / 0.8)"
           style={{ width: 150, height: 100 }}
         />
       </ReactFlow>

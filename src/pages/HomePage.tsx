@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Upload, Settings, BookOpen, Trash2, Calendar, FileText, Sparkles } from 'lucide-react';
+import { PenLine, Upload, Trash2, ArrowRight, BookOpen } from 'lucide-react';
 import { useProjectStore } from '@/stores/ProjectProvider';
 import { NewProjectModal } from '@/components/NewProjectModal';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
@@ -8,6 +8,7 @@ import { HelpButton } from '@/components/HelpSystem';
 import { createDemoProject } from '@/lib/demoProject';
 import { Genre, libraryTitle } from '@/types/project';
 import { Button } from '@/components/ui/button';
+import { desktop } from '@/lib/localFiles';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -27,6 +28,8 @@ const genreColors: Record<Genre, string> = {
 export default function HomePage() {
   const { projects, openProject, deleteProject, importProject } = useProjectStore();
   const [showNewModal, setShowNewModal] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [word, setWord] = useState<Awaited<ReturnType<typeof import('@/lib/word/import').importWord>>>();
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -37,8 +40,19 @@ export default function HomePage() {
     if (!file) return;
 
     e.target.value = '';
+    if (/\.docx$/i.test(file.name)) {
+      setReading(true);
+      try {
+        if (file.size > 80 * 1024 * 1024) throw new Error('El límite es de 80 MB. Divide el documento en archivos más pequeños.');
+        const { importWord } = await import('@/lib/word/import');
+        setWord(await importWord(await file.arrayBuffer(), file.name));
+      } catch (error) {
+        toast({ title: 'No se pudo importar Word', description: (error as Error).message, variant: 'destructive' });
+      } finally { setReading(false); }
+      return;
+    }
     if (!/\.(json|literactiva)$/i.test(file.name)) {
-      toast({ title: 'Selecciona un archivo .literactiva o .json', variant: 'destructive' });
+      toast({ title: 'Selecciona un .docx, .literactiva o .json. Para documentos .doc, guarda primero como .docx.', variant: 'destructive' });
       return;
     }
     try {
@@ -52,122 +66,95 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
-      <header className="border-b border-border px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <BookOpen className="h-7 w-7 text-primary" />
-          <h1 className="text-2xl font-bold tracking-tight font-display">Literactiva Studio</h1>
-        </div>
+      <header className="border-b px-5 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[1.65rem] font-bold tracking-[-.055em] font-display">Literactiva <span className="font-normal italic">Studio</span></h1>
         <div className="flex gap-2 items-center">
           <HelpButton />
           <ThemeSwitcher />
-          <Button variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()}>
-            <Upload className="h-4 w-4 mr-2" /> Importar
+          <Button variant="ghost" size="sm" title="Importar Word o un proyecto" disabled={reading} onClick={() => fileInputRef.current?.click()}>
+            <Upload /> {reading ? 'Leyendo Word…' : 'Importar'}
           </Button>
-          <input ref={fileInputRef} type="file" accept=".literactiva,.json" className="hidden" onChange={handleImport} />
+          <input ref={fileInputRef} type="file" accept=".literactiva,.json,.docx" className="hidden" onChange={handleImport} />
         </div>
       </header>
-
-      {/* Content */}
-      <main className="flex-1 px-4 sm:px-8 py-8 max-w-6xl mx-auto w-full">
-        <div className="flex flex-wrap gap-4 items-center justify-between mb-8">
-          <div>
-            <h2 className="text-3xl font-bold font-display">Mis Proyectos</h2>
-            <p className="text-muted-foreground text-base mt-2">Los libros se guardan en este navegador. Descarga copias desde Exportar.</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" className="gap-2" onClick={() => {
-              const demo = createDemoProject();
-              const result = importProject(JSON.stringify(demo));
-              if (result) {
-                toast({ title: 'Plantilla cargada', description: '"La Cueva del Destino" — explora el proyecto para aprender.' });
-              }
-            }}>
-              <Sparkles className="h-4 w-4" /> Cargar plantilla de ejemplo
-            </Button>
-            <Button onClick={() => setShowNewModal(true)} className="gap-2">
-              <Plus className="h-4 w-4" /> Nuevo Proyecto
-            </Button>
-          </div>
-        </div>
-
-        {projects.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col items-center justify-center py-20 text-center"
-          >
-            <div className="h-20 w-20 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
-              <BookOpen className="h-10 w-10 text-primary" />
+      <main className="flex-1 px-5 sm:px-10 py-10 md:py-16 max-w-6xl mx-auto w-full">
+        <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_16rem] lg:gap-16">
+          <section>
+            <div className="flex items-center flex-wrap justify-between gap-4 pb-6 border-b">
+              <h2 className="text-4xl sm:text-[2.8rem] font-bold tracking-[-.045em]">Mi biblioteca</h2>
+              <Button onClick={() => setShowNewModal(true)} className="rounded-full px-5 gap-2">
+                <PenLine /> Nuevo Proyecto
+              </Button>
             </div>
-            <h3 className="text-lg font-medium mb-2">No tienes proyectos aún</h3>
-            <p className="text-muted-foreground text-sm max-w-sm mb-6">
-              Crea tu primer librojuego interactivo y comienza a escribir historias ramificadas.
-            </p>
-            <Button onClick={() => setShowNewModal(true)} className="gap-2">
-              <Plus className="h-4 w-4" /> Crear mi primer proyecto
-            </Button>
-          </motion.div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {projects.length === 0 && <div className="py-12">
+              <p className="text-sm text-muted-foreground mb-4">Todavía no tienes proyectos.</p>
+              <h3 className="font-display font-bold tracking-tight text-3xl leading-tight mb-4">¿Por dónde empieza tu historia?</h3>
+              <p className="font-narrative text-xl leading-relaxed max-w-lg text-foreground/80">
+                Escribe la primera escena y lleva a tus lectores por distintos caminos. Si ya tienes un manuscrito, impórtalo desde Word.
+              </p>
+              <Button variant="link" className="mt-4 px-0 text-base" onClick={() => setShowNewModal(true)}>Crear mi primer proyecto <ArrowRight /></Button>
+            </div>}
             <AnimatePresence>
-              {[...projects].sort((a,b) => b.metadata.modified.localeCompare(a.metadata.modified)).map((project, i) => (
-                <motion.div
-                  key={project.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ delay: Math.min(i, 6) * 0.05 }}
-                  onClick={() => openProject(project.id)}
-                  className="group cursor-pointer relative rounded-xl border border-border bg-card hover:border-primary/40 transition-all duration-200 overflow-hidden"
-                >
-                  <div className={`h-36 bg-gradient-to-br ${genreColors[project.genre]} flex items-end p-4 relative overflow-hidden`}>
-                    {project.cover?.backgroundImage && (
-                      <img
-                        src={project.cover.backgroundImage}
-                        alt=""
-                        className="absolute inset-0 w-full h-full object-cover"
-                      />
-                    )}
-                    <span className="relative z-10 text-xs px-2.5 py-1 rounded-full bg-background/70 backdrop-blur-sm text-foreground/90 font-medium">
-                      {project.genre}
-                    </span>
-                    {project.metadata.libraryCopy && <span className="absolute right-3 top-3 rounded-full bg-primary text-primary-foreground text-xs px-3 py-1">
-                      Copia {project.metadata.libraryCopy}
-                    </span>}
-                  </div>
-                  <div className="p-5">
-                    <h3 className="font-display font-semibold text-base mb-1.5 truncate group-hover:text-primary transition-colors">
-                      <button className="text-left after:absolute after:inset-0" aria-label={'Abrir ' + libraryTitle(project)}>{project.title || 'Sin título'}</button>
+              {[...projects].sort((a,b) => b.metadata.modified.localeCompare(a.metadata.modified)).map(project => (
+                <motion.article key={project.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                  className="relative group flex justify-between items-center py-7 border-b gap-5">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap gap-2 text-xs text-muted-foreground items-center">
+                      <span>{project.author || 'Sin autor'}</span>
+                      {project.metadata.libraryCopy && <span className="bg-muted px-2 py-1 rounded-full">Copia {project.metadata.libraryCopy}</span>}
+                    </div>
+                    <h3 className="font-display font-bold text-2xl sm:text-[1.8rem] leading-tight my-2 tracking-tight group-hover:text-primary">
+                      <button onClick={() => openProject(project.id)} className="text-left break-words max-w-full after:absolute after:inset-0" aria-label={'Abrir ' + libraryTitle(project)}>{project.title || 'Sin título'}</button>
                     </h3>
-                    <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{project.description || 'Sin descripción'}</p>
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1.5">
-                        <FileText className="h-3.5 w-3.5" /> {project.pages.length} escenas
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5" />
-                        {new Date(project.metadata.modified).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' })}
-                      </span>
+                    <p className="text-muted-foreground line-clamp-2 text-base">{project.description}</p>
+                    <div className="flex flex-wrap items-center gap-3 mt-4 text-xs text-muted-foreground">
+                      <span className="rounded-full bg-muted px-2.5 py-1">{project.genre}</span>
+                      <span>{project.pages.length} {project.pages.length === 1 ? 'escena' : 'escenas'}</span>
+                      <span>{new Date(project.metadata.modified).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' })}</span>
+                      <Button size="icon" variant="ghost" className="relative z-10 h-7 w-7 hover:text-destructive" title="Eliminar" aria-label={'Eliminar ' + libraryTitle(project)} onClick={() => setDeleteId(project.id)}><Trash2 /></Button>
                     </div>
                   </div>
-                  <div className="border-t border-border relative z-10 px-4 py-2 flex justify-end">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-destructive hover:text-destructive h-7 text-xs"
-                      onClick={(e) => { e.stopPropagation(); setDeleteId(project.id); }}
-                    >
-                      <Trash2 className="h-3 w-3 mr-1" /> Eliminar
-                    </Button>
+                  <div className={`w-[22%] max-w-28 shrink-0 aspect-[2/3] bg-gradient-to-br ${genreColors[project.genre]} grid place-items-center rounded overflow-hidden`}>
+                    {project.cover.backgroundImage ? <img src={project.cover.backgroundImage} className="w-full h-full object-cover" alt="" /> : <BookOpen className="text-muted-foreground" />}
                   </div>
-                </motion.div>
+                </motion.article>
               ))}
             </AnimatePresence>
-          </div>
-        )}
+          </section>
+          <aside className="md:border-l md:pl-8">
+            <h2 className="text-base font-sans font-semibold tracking-normal mb-5">Explora un librojuego</h2>
+            <img className="w-32 rounded shadow-md mb-6" src="/images/portada-demo.jpg" alt="Portada de La Cueva del Destino" />
+            <h3 className="text-xl font-display font-bold tracking-tight">La Cueva del Destino</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed mt-2">Recorre diez escenas conectadas y prueba varios finales. Puedes editar tu propia copia.</p>
+            <Button variant="link" className="px-0" onClick={() => importProject(JSON.stringify(createDemoProject()))}>Cargar plantilla de ejemplo</Button>
+            <p className="mt-6 border-t pt-5 text-xs leading-relaxed text-muted-foreground">{desktop ? 'Tus libros se guardan en la biblioteca local de esta aplicación.' : 'Tus libros se guardan en este navegador.'} Conserva una copia independiente en formato .literactiva.</p>
+          </aside>
+        </div>
       </main>
 
+      {word && <AlertDialog open onOpenChange={open => { if (!open) setWord(undefined); }}>
+        <AlertDialogContent className="max-h-[90dvh] overflow-y-auto">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Importar desde Word</AlertDialogTitle>
+            <AlertDialogDescription>Se creará un libro independiente. El documento original quedará intacto.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-3 text-sm">
+            <h3 className="font-display font-bold text-xl break-words">{word.project.title}</h3>
+            <p>{word.project.pages.length} {word.project.pages.length === 1 ? 'escena' : 'escenas'} · {word.decisions} {word.decisions === 1 ? 'decisión' : 'decisiones'} · {word.images} {word.images === 1 ? 'imagen' : 'imágenes'}</p>
+            <ol className="max-h-40 overflow-auto rounded-md border p-3 space-y-1">
+              {word.project.pages.map(p => <li className="truncate" key={p.id}>#{p.number} {p.title}</li>)}
+            </ol>
+            {word.warnings.map(value => <p className="text-warning" key={value}>{value}</p>)}
+            <p className="text-muted-foreground">Se usa «Título 1» para separar escenas. El formato se adapta al editor. Revisa imágenes, finales y enlaces en Validación.</p>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={() => {
+              if (!importProject(JSON.stringify(word.project))) toast({ title: 'No se pudo crear el proyecto', variant: 'destructive' });
+            }}>Importar como proyecto</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>}
       <NewProjectModal open={showNewModal} onClose={() => setShowNewModal(false)} />
 
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>

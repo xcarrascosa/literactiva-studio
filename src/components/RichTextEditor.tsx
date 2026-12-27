@@ -83,7 +83,7 @@ export function RichTextEditor({ content, onChange, placeholder }: Props) {
     editor.getText().trim().split(/\s+/).filter(Boolean).length;
 
   return (
-    <div className="rounded-lg border border-border bg-card">
+    <div className="writing-area rounded-lg border border-border bg-card">
       {/* Toolbar */}
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 px-2 py-1.5 rounded-t-lg border-b border-border bg-card">
         <ToolBtn active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} title="Negrita">

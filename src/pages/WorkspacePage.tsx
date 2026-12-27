@@ -19,7 +19,8 @@ import { CreditsEditor } from '@/components/CreditsEditor';
 import { ValidationPanel } from '@/components/ValidationPanel';
 import { VersionHistoryPanel } from '@/components/VersionHistoryPanel';
 import { toast } from 'sonner';
-import { makeProjectFile } from '@/lib/projectFile';
+import { desktop, safeName, saveBookFile } from '@/lib/localFiles';
+import { saveAs } from 'file-saver';
 import type { WebFormat } from '@/lib/exportHTML';
 import { cn } from '@/lib/utils';
 import {
@@ -55,24 +56,33 @@ export default function WorkspacePage() {
       else setTitleValue(title ?? '');
       setEditingTitle(false);
     }
-    if (await saveNow()) toast.success('Proyecto guardado en este navegador');
+    if (await saveNow()) toast.success(desktop ? 'Guardado en la biblioteca local' : 'Proyecto guardado en este navegador');
   }, [editingTitle, titleValue, title, updateProjectTitle, saveNow]);
 
   const [webFormat, setWebFormat] = useState<WebFormat | null>(null);
 
+  const [wordBusy, setWordBusy] = useState(false);
+  const localStatus = desktop ? 'Guardado en la biblioteca local' : 'Guardado en este navegador';
   const downloadProject = async () => {
-    if (!currentProject) return;
     try {
-      const file = await makeProjectFile(currentProject);
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(new Blob([file], { type: 'application/octet-stream' }));
-      link.download = libraryTitle(currentProject).replace(/\s+/g, '_') + '.literactiva';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    } catch {
-      toast.error('No se pudo crear la copia con imágenes. Descarga el JSON para conservar el texto y las referencias.');
+      if (await saveBookFile(currentProject)) toast.success('Copia guardada con imágenes');
+    } catch (error) {
+      if ((error as Error).name !== 'AbortError') toast.error('No se pudo guardar la copia. Revisa las imágenes y los permisos o descarga el JSON.');
     }
   };
+
+  async function downloadWord() {
+    setWordBusy(true);
+    try {
+      const { exportWord } = await import('@/lib/word/export');
+      const { blob, unfinished } = await exportWord(currentProject);
+      saveAs(blob, safeName(currentProject.title) + '.docx');
+      if (unfinished) toast.warning('Decisiones incompletas en el documento: ' + unfinished + '. Revisa Validación.');
+      else toast.success('Documento de Word preparado con las escenas enlazadas.');
+    } catch (error) {
+      toast.error('No se pudo preparar el documento. ' + (error as Error).message);
+    } finally { setWordBusy(false); }
+  }
 
   const handleExportJSON = useCallback(() => {
     if (!currentProject) return;
@@ -126,11 +136,11 @@ export default function WorkspacePage() {
         <WebExportDialog format={webFormat} close={() => setWebFormat(null)} />
       </Suspense>}
       {/* Top Bar */}
-      <header className="min-h-12 border-b border-border flex items-center px-1 sm:px-3 gap-0.5 sm:gap-2 shrink-0">
+      <header className="min-h-14 border-b border-border flex items-center px-1 sm:px-3 gap-0.5 sm:gap-2 shrink-0">
         <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Volver a la biblioteca" onClick={closeProject}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <BookOpen className="hidden lg:block h-4 w-4 text-primary" /><span className="text-sm font-display font-bold tracking-tight hidden lg:inline">Literactiva</span>
+        <BookOpen className="hidden lg:block h-4 w-4 text-primary" /><span className="text-xl font-display font-bold tracking-tighter hidden lg:inline mr-3">Literactiva</span>
         {editingTitle ? (
           <Input
             aria-label="Título del libro" className="h-7 min-w-0 w-52 text-sm"
@@ -157,7 +167,7 @@ export default function WorkspacePage() {
         <span className="hidden xl:inline text-xs text-muted-foreground ml-1">{currentProject.genre}</span>
         <div className="flex-1" />
         <span role="status" className="hidden lg:inline text-xs text-muted-foreground">
-          {saveStatus === 'saved' ? 'Guardado en este navegador' : saveStatus === 'saving' ? 'Guardando…' : 'Sin guardar'}
+          {saveStatus === 'saved' ? localStatus : saveStatus === 'saving' ? 'Guardando…' : 'Sin guardar'}
         </span>
         <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" disabled={!canUndo} onClick={undo}
           aria-label="Deshacer" title="Deshacer (Ctrl/⌘ Z)">
@@ -172,11 +182,12 @@ export default function WorkspacePage() {
         <Button variant="ghost" size="sm" aria-label="Guardar" title="Guardar (Ctrl/⌘ S)" className="h-8 px-2 text-xs gap-1 shrink-0" onClick={handleSave}>
           <Save className="h-4 w-4" /><span className="hidden sm:inline">Guardar</span>
         </Button>
+        {desktop && <Button variant="ghost" size="sm" className="hidden md:flex text-xs" onClick={downloadProject}>Guardar como…</Button>}
         <Separator orientation="vertical" className="h-5" />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" aria-label="Exportar" className="h-8 px-2 text-xs gap-1 shrink-0">
-              <Download className="h-4 w-4" /><span className="hidden sm:inline">Exportar</span>
+            <Button size="sm" aria-label="Exportar" disabled={wordBusy} className="h-8 rounded-full px-2 sm:px-4 text-sm gap-1 shrink-0">
+              <Download className="h-4 w-4" /><span className="hidden sm:inline">{wordBusy ? 'Preparando Word…' : 'Exportar'}</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -194,6 +205,9 @@ export default function WorkspacePage() {
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setEbook('kdp')} className="text-xs gap-2">
               <BookOpen className="h-3 w-3" /> Amazon KDP · Kindle
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={downloadWord} className="text-xs gap-2">
+              <FileText className="h-3 w-3" /> Word editable (.docx)
             </DropdownMenuItem>
             <DropdownMenuItem onClick={downloadProject} className="text-xs gap-2">
               <FileArchive className="h-3 w-3" /> Proyecto con imágenes (.literactiva)
@@ -216,17 +230,17 @@ export default function WorkspacePage() {
       )}
 
       {/* Tab Bar */}
-      <div className="h-10 border-b border-border flex items-center px-3 gap-1 shrink-0 overflow-x-auto">
+      <div className="h-12 border-b border-border flex items-center px-3 gap-1 shrink-0 overflow-x-auto">
         {tabs.map(tab => (
           <button
             key={tab.id}
             aria-pressed={activeTab === tab.id}
             onClick={() => { setActiveTab(tab.id); setShowList(false); }}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all whitespace-nowrap",
+              "flex items-center gap-1.5 px-3 h-full border-b-2 text-sm font-medium transition-all whitespace-nowrap",
               activeTab === tab.id
-                ? "bg-primary/10 text-primary"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                ? "border-foreground text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             )}
           >
             {tab.icon} {tab.label}
@@ -272,7 +286,7 @@ export default function WorkspacePage() {
             <div className={cn("border-r border-border overflow-y-auto flex-1 md:w-60 md:flex-none", !showList && selectedPageId && 'hidden', !focus || !selectedPageId ? 'md:block' : 'md:hidden')}>
               <PageList onPick={() => setShowList(false)} />
             </div>
-            <div key={selectedPageId} className={cn("flex-1 min-w-0 overflow-y-auto", (showList || !selectedPageId) && "hidden md:block")}>
+            <div key={selectedPageId} className={cn("manuscript flex-1 min-w-0 overflow-y-auto", (showList || !selectedPageId) && "hidden md:block")}>
               {selectedPageId ? <PageEditor onToggleList={() => setFocus(!focus)} focus={focus} /> : (
                 <div className="flex items-center justify-center h-full text-muted-foreground text-base">
                   Añade una escena para empezar
