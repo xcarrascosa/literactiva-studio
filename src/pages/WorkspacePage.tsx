@@ -1,7 +1,11 @@
+import {FolderSave} from '@/components/FolderSave';
+import {folders} from '@/lib/folders';
+import {edition,sceneLabel} from '@/lib/edition';
+import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import { libraryTitle } from '@/types/project';
 import { useProjectStore } from '@/stores/ProjectProvider';
 import { lazy, Suspense, useState, useCallback, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { ResizablePanelGroup,ResizablePanel,ResizableHandle } from '@/components/ui/resizable';
 import {
   Undo2, Redo2, Save, Eye, Download, ArrowLeft, Map, List, BookOpen,
   Image as ImageIcon, CheckCircle, Clock,
@@ -36,10 +40,17 @@ const WebExportDialog = lazy(() => import('@/components/WebExportDialog'));
 type Tab = 'map' | 'pages' | 'cover' | 'credits' | 'preview' | 'validation' | 'history';
 
 export default function WorkspacePage() {
-  const { currentProject, closeProject, updateProjectTitle, saveNow, saveStatus, saveConflictCopy, selectedPageId, undo, redo, canUndo, canRedo } = useProjectStore();
+  const { currentProject, updateCurrent, closeProject, updateProjectTitle, saveNow, saveStatus, saveConflictCopy, selectedPageId, undo, redo, canUndo, canRedo } = useProjectStore();
   const [activeTab, setActiveTab] = useState<Tab>('map');
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleValue, setTitleValue] = useState('');
+  const [split, setSplit] = useState(()=>window.innerWidth>=768);
+  useEffect(()=>{
+    const resize=()=>setSplit(window.innerWidth>=768);
+    window.addEventListener('resize',resize);
+    return ()=>window.removeEventListener('resize',resize);
+  },[]);
+  const [labels,setLabels]=useState(false);
   const [wideMap, setWideMap] = useState(false);
   const [showList, setShowList] = useState(false);
   const [focus, setFocus] = useState(false);
@@ -56,13 +67,14 @@ export default function WorkspacePage() {
       else setTitleValue(title ?? '');
       setEditingTitle(false);
     }
+    if(folders){document.getElementById('folder-save')?.click();return}
     if (await saveNow()) toast.success(desktop ? 'Guardado en la biblioteca local' : 'Proyecto guardado en este navegador');
   }, [editingTitle, titleValue, title, updateProjectTitle, saveNow]);
 
   const [webFormat, setWebFormat] = useState<WebFormat | null>(null);
 
   const [wordBusy, setWordBusy] = useState(false);
-  const localStatus = desktop ? 'Guardado en la biblioteca local' : 'Guardado en este navegador';
+  const localStatus = desktop ? 'Copia local guardada' : 'Guardado en este navegador';
   const downloadProject = async () => {
     try {
       if (await saveBookFile(currentProject)) toast.success('Copia guardada con imágenes');
@@ -75,7 +87,7 @@ export default function WorkspacePage() {
     setWordBusy(true);
     try {
       const { exportWord } = await import('@/lib/word/export');
-      const { blob, unfinished } = await exportWord(currentProject);
+      const { blob, unfinished } = await exportWord(edition(currentProject,'word'));
       saveAs(blob, safeName(currentProject.title) + '.docx');
       if (unfinished) toast.warning('Decisiones incompletas en el documento: ' + unfinished + '. Revisa Validación.');
       else toast.success('Documento de Word preparado con las escenas enlazadas.');
@@ -135,8 +147,15 @@ export default function WorkspacePage() {
       {webFormat && <Suspense fallback={<p role="status">Abriendo exportador…</p>}>
         <WebExportDialog format={webFormat} close={() => setWebFormat(null)} />
       </Suspense>}
-      {/* Top Bar */}
-      <header className="min-h-14 border-b border-border flex items-center px-1 sm:px-3 gap-0.5 sm:gap-2 shrink-0">
+      <Dialog open={labels} onOpenChange={setLabels}><DialogContent>
+        <DialogTitle>Numeración de escenas</DialogTitle>
+        <DialogDescription>Se aplica a todas las exportaciones del libro. Deja el campo vacío para mostrar solo el número. Los títulos escritos se conservan.</DialogDescription>
+        <Input aria-label="Prefijo de escena" placeholder="Solo números" maxLength={24} value={currentProject.settings.prefix??'Escena'}
+          onChange={e=>{const prefix=e.target.value;updateCurrent(p=>({...p,settings:{...p.settings,prefix}}),'prefix')}}/>
+        <p>Ejemplo · {sceneLabel(currentProject,12)}</p>
+        <Button onClick={()=>setLabels(false)}>Hecho</Button>
+      </DialogContent></Dialog>
+      <header className="min-h-14 overflow-x-auto border-b border-border flex items-center px-1 sm:px-3 gap-0.5 sm:gap-2 shrink-0">
         <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Volver a la biblioteca" onClick={closeProject}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
@@ -179,10 +198,10 @@ export default function WorkspacePage() {
         </Button>
         <HelpButton />
         <ThemeSwitcher />
-        <Button variant="ghost" size="sm" aria-label="Guardar" title="Guardar (Ctrl/⌘ S)" className="h-8 px-2 text-xs gap-1 shrink-0" onClick={handleSave}>
+        {folders?<FolderSave key={currentProject.id}/>:<><Button variant="ghost" size="sm" aria-label="Guardar" title="Guardar (Ctrl/⌘ S)" className="h-8 px-2 text-xs gap-1 shrink-0" onClick={handleSave}>
           <Save className="h-4 w-4" /><span className="hidden sm:inline">Guardar</span>
         </Button>
-        {desktop && <Button variant="ghost" size="sm" className="hidden md:flex text-xs" onClick={downloadProject}>Guardar como…</Button>}
+        {desktop && <Button variant="ghost" size="sm" className="hidden md:flex text-xs" onClick={downloadProject}>Guardar como…</Button>}</>}
         <Separator orientation="vertical" className="h-5" />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -191,6 +210,7 @@ export default function WorkspacePage() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={()=>setLabels(true)}>Numeración de escenas…</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setWebFormat('html')} className="text-xs gap-2">
               <FileText className="h-3 w-3" /> HTML autónomo (.html)
             </DropdownMenuItem>
@@ -255,27 +275,23 @@ export default function WorkspacePage() {
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
         {activeTab === 'map' && (
-          <>
-            <div className="flex-1 min-w-0 relative">
+          <ResizablePanelGroup direction="horizontal" autoSaveId="literactiva-map">
+            <ResizablePanel order={1} id="map" minSize={40} className="relative">
               <MapView openEditor={openEditor} />
               {selectedPageId && <div className="absolute right-4 bottom-24 z-10 flex flex-col gap-2">
-                <Button size="sm" variant="secondary" className="hidden lg:flex shadow" onClick={() => setWideMap(!wideMap)}>
+                <Button size="sm" variant="secondary" className="hidden md:flex shadow" onClick={() => setWideMap(!wideMap)}>
                   {wideMap ? 'Ver editor' : 'Ampliar mapa'}
                 </Button>
-                <Button size="sm" className="lg:hidden shadow" onClick={openEditor}>Editar escena #{currentProject.pages.find(p => p.id === selectedPageId)?.number}</Button>
+                <Button size="sm" className="md:hidden shadow" onClick={openEditor}>Editar escena #{currentProject.pages.find(p => p.id === selectedPageId)?.number}</Button>
               </div>}
-            </div>
-            {selectedPageId && !wideMap && (
-              <motion.div
-                key={selectedPageId}
-                initial={{ x: 10, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                className="hidden lg:block w-[420px] xl:w-[460px] shrink-0 border-l border-border overflow-y-auto"
-              >
-                <PageEditor onExpand={openEditor} />
-              </motion.div>
-            )}
-          </>
+            </ResizablePanel>
+            {selectedPageId && split && !wideMap && <>
+              <ResizableHandle withHandle title="Arrastra para ajustar el editor" className="w-1.5 hover:bg-primary z-20"/>
+              <ResizablePanel order={2} id="editor" defaultSize={42} minSize={Math.min(49, 34000/window.innerWidth)} maxSize={60}>
+                <div key={selectedPageId} className="overflow-y-auto h-full"><PageEditor onExpand={openEditor} /></div>
+              </ResizablePanel>
+            </>}
+          </ResizablePanelGroup>
         )}
         {activeTab === 'pages' && (
           <div className="flex flex-col md:flex-row w-full min-h-0">

@@ -104,7 +104,9 @@ export async function importWord(buffer: ArrayBuffer, fileName: string) {
   let images = 0;
   let credits = false;
   function start(title: string, marker = '') {
-    const match = /^escena\s+#?(\d+)\s*(?:[—–:-]\s*(.*))?$/i.exec(title);
+    const own = marker && /^(.*?)#?(\d+)\s*(?:[—–:-]\s*(.*))?$/.exec(title);
+    if(own && project.settings.prefix===undefined) project.settings.prefix=own[1].trim();
+    const match = own ? [title,own[2],own[3]] : /^(?:(?:escena|opción)\s+)?#?(\d+)\s*(?:[—–:-]\s*(.*))?$/i.exec(title);
     let num = match ? Number(match[1]) : project.pages.length + 1;
     if (numbers.has(num) || !Number.isSafeInteger(num)) {
       warnings.add('Se han renumerado escenas con números repetidos o no válidos.');
@@ -143,7 +145,8 @@ export async function importWord(buffer: ArrayBuffer, fileName: string) {
       if (['credits','creditos'].includes(style)) { credits = true; continue; }
     }
     const anchor = attr(first(p, 'hyperlink'), 'anchor');
-    const choice = /^(.*?)\s*→\s*(?:Escena\s+(\d+)|\[Sin destino\])$/i.exec(title);
+    const choice = /^(.*?)\s*→\s*(?:(?:(?:Escena|Opción)\s+)?(\d+)|\[Sin destino\])$/i.exec(title)
+      || (style==='decision' && /^(.*?)\s*→\s*.*?(\d+)$/.exec(title));
     if (current && ['restart','reiniciar'].includes(style)) continue;
     if (current && ['ending','desenlace'].includes(style)) {
       current.isEnding = true;

@@ -147,7 +147,7 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
 
       {!page.image && !showImageForm && (
         <Button variant="outline" size="sm" className="h-8 text-sm gap-1.5" onClick={() => setShowImageForm(true)}>
-          <ImageIcon className="h-3.5 w-3.5" /> Añadir imagen
+          <ImageIcon className="h-3.5 w-3.5" /> Ilustración de escena
         </Button>
       )}
 
@@ -184,7 +184,7 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
           <Select
             value={page.category}
             onValueChange={v => updatePage(page.id, { category: v as PageCategory,
-              isEnding: v === 'death' || v === 'ending' || (v === 'checkpoint' && page.isEnding) })}
+              isEnding: v === 'death' || v === 'ending' })}
           >
             <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -208,6 +208,7 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
 
       <Separator />
 
+      {page.category === 'checkpoint' && <p className="text-sm text-muted-foreground">Checkpoint destaca esta escena en el mapa. No guarda la partida. Activa Fin solo si aquí termina la ruta.</p>}
       {/* Choices */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">

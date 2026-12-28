@@ -48,7 +48,9 @@ export function ValidationPanel({ openEditor }: { openEditor: () => void }) {
             <StatCard icon={<FileText className="h-4 w-4" />} label="Escenas" value={stats.totalPages} />
             <StatCard icon={<BookOpen className="h-4 w-4" />} label="Palabras" value={stats.totalWords.toLocaleString()} />
             <StatCard icon={<GitBranch className="h-4 w-4" />} label="Decisiones" value={stats.totalChoices} />
-            <StatCard icon={<Swords className="h-4 w-4" />} label="Finales" value={stats.endings} />
+            <StatCard icon={<Swords className="h-4 w-4" />} label="Desenlaces" value={stats.endings} />
+            <StatCard icon={<BookOpen className="h-4 w-4" />} label="Finales sin muerte" value={stats.endings-stats.deaths} />
+            <StatCard icon={<Swords className="h-4 w-4" />} label="Muertes" value={stats.deaths} />
             <StatCard icon={<ImageIcon className="h-4 w-4" />} label="Con imágenes" value={stats.pagesWithImages} />
             <StatCard icon={<GitBranch className="h-4 w-4" />} label="Accesibles desde el inicio" value={stats.reachable} />
             <StatCard icon={<FileText className="h-4 w-4" />} label="Media opciones/esc." value={stats.avgChoicesPerPage} />

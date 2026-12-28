@@ -1,9 +1,10 @@
+import { Gallery } from './Gallery';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import TextAlign from '@tiptap/extension-text-align';
 import Image from '@tiptap/extension-image';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough,
@@ -19,7 +20,23 @@ interface Props {
   placeholder?: string;
 }
 
+  const ToolBtn = ({ active, onClick, children, title }: {
+    active?: boolean; onClick: () => void; children: React.ReactNode; title?: string;
+  }) => (
+    <Button
+      variant="ghost"
+      size="icon"
+      className={cn("h-7 w-7", active && "bg-primary/20 text-primary")}
+      onMouseDown={e=>e.preventDefault()} onClick={onClick}
+      title={title} aria-label={title} aria-pressed={active}
+      type="button"
+    >
+      {children}
+    </Button>
+  );
+
 export function RichTextEditor({ content, onChange, placeholder }: Props) {
+  const [gallery,showGallery]=useState(false);
   const isUpdatingRef = useRef(false);
 
   const editor = useEditor({
@@ -57,34 +74,12 @@ export function RichTextEditor({ content, onChange, placeholder }: Props) {
 
   if (!editor) return null;
 
-  const insertImage = () => {
-    const url = prompt('URL de la imagen:');
-    if (url) {
-      editor.chain().focus().setImage({ src: url }).run();
-    }
-  };
-
-  const ToolBtn = ({ active, onClick, children, title }: {
-    active?: boolean; onClick: () => void; children: React.ReactNode; title?: string;
-  }) => (
-    <Button
-      variant="ghost"
-      size="icon"
-      className={cn("h-7 w-7", active && "bg-primary/20 text-primary")}
-      onClick={onClick}
-      title={title} aria-label={title} aria-pressed={active}
-      type="button"
-    >
-      {children}
-    </Button>
-  );
-
   const wordCount = editor.storage.characterCount?.words?.() ??
     editor.getText().trim().split(/\s+/).filter(Boolean).length;
 
   return (
     <div className="writing-area rounded-lg border border-border bg-card">
-      {/* Toolbar */}
+      {gallery && <Gallery close={()=>showGallery(false)} insert={(src,alt)=>editor.chain().focus().setImage({src,alt}).run()}/>}
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 px-2 py-1.5 rounded-t-lg border-b border-border bg-card">
         <ToolBtn active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} title="Negrita">
           <Bold className="h-3.5 w-3.5" />
@@ -140,7 +135,7 @@ export function RichTextEditor({ content, onChange, placeholder }: Props) {
         <ToolBtn onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Divisor">
           <Minus className="h-3.5 w-3.5" />
         </ToolBtn>
-        <ToolBtn onClick={insertImage} title="Insertar imagen">
+        <ToolBtn onClick={()=>showGallery(true)} title="Insertar imagen">
           <ImageIcon className="h-3.5 w-3.5" />
         </ToolBtn>
 

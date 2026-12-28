@@ -122,7 +122,7 @@ const topics: HelpTopic[] = [
     sections: [
       {
         heading: '¿Cómo funciona la portada?',
-        body: 'Ve a la pestaña <strong>"Portada"</strong>. Sube una imagen de fondo (o pega su URL). La imagen será la portada de tu libro al exportar.',
+        body: 'Ve a la pestaña <strong>"Portada"</strong>. Sube una imagen de fondo (o pega su URL). La portada general se usa en todas las ediciones hasta que personalices un formato. Ajusta el encuadre antes de exportar. En Exportar → Numeración de escenas puedes cambiar o dejar vacío el prefijo.',
       },
       {
         heading: 'Texto sobre la portada',
@@ -218,7 +218,7 @@ const topics: HelpTopic[] = [
       },
       {
         heading: '¿Dónde están los libros de la aplicación?',
-        body: 'El instalador usa una biblioteca local separada de la web. Para pasar un proyecto de una a otra usa <strong>Proyecto con imágenes (.literactiva)</strong> e <strong>Importar</strong>. En la aplicación, Guardar como… permite crear una copia en una carpeta elegida por ti. Guarda una copia nueva después de cada sesión importante.',
+        body: 'El instalador usa una biblioteca local separada de la web. Para pasar un proyecto de una a otra usa <strong>Proyecto con imágenes (.literactiva)</strong> e <strong>Importar</strong>. En el escritorio, Guardar crea la carpeta del proyecto y mantiene actualizado el archivo .literactiva mientras tengas permiso. Guardar como… cambia la carpeta activa y conserva la anterior. El icono de carpeta permite consultar los archivos en el selector de Windows. El archivo .literactiva incorpora sus imágenes. Los cambios externos en las ilustraciones sueltas no se importan automáticamente.',
       },
       {
         heading: 'Requisitos del archivo .literactiva',

@@ -78,3 +78,16 @@ it('rejects invalid archives and macro-enabled manuscripts', async () => {
   zip.file('word/document.xml','<doc/>');
   await expect(importWord(await zip.generateAsync({type:'arraybuffer'}),'archivo.docx')).rejects.toThrow('macros');
 });
+
+it.each(['','Opción','Sección especial'])('keeps numbering and decisions with prefix "%s"',async prefix=>{
+  const book=createDefaultProject('Viaje','','','Otro');
+  book.settings.prefix=prefix;
+  const end=createDefaultPage(77,0,0);
+  book.pages.push(end);
+  book.pages[0].choices.push({id:'c',text:'Cruzar',targetPageId:end.id});
+  const result=await exportWord(book);
+  const {project}=await importWord(await arrayBuffer(result.blob),'Viaje.docx');
+  expect(project.settings.prefix).toBe(prefix);
+  expect(project.pages[1].number).toBe(77);
+  expect(project.pages[0].choices[0]).toMatchObject({text:'Cruzar',targetPageId:project.pages[1].id});
+});

@@ -1,3 +1,4 @@
+import {edition} from '@/lib/edition';
 import { useEffect, useRef, useState } from 'react';
 import { saveAs } from 'file-saver';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
@@ -51,7 +52,7 @@ export default function PrintDialog({ close }: { close: () => void }) {
   };
   useEffect(() => {
     let stale = false;
-    prepareManuscript(project).then(value => { if (!stale) setBook(value); })
+    prepareManuscript(edition(project,'pdf')).then(value => { if (!stale) setBook(value); })
       .catch(e => { if (!stale) setError(e.message); });
     return () => { stale = true; };
   }, [project]);

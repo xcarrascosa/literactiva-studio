@@ -7,6 +7,7 @@ import {
 import { EditHistory } from '@/lib/editHistory';
 import { toast } from 'sonner';
 import { openLibrary, legacyData, RevisionConflict, type Snapshot } from '@/lib/projectStorage';
+import {folders,mirror} from '@/lib/folders';
 import { readProjectFile } from '@/lib/projectFile';
 
 type SaveStatus = 'saving' | 'saved' | 'error' | 'conflict';
@@ -36,11 +37,12 @@ interface ProjectStore {
   updatePage: (pageId: string, updates: Partial<BookPage>) => void;
   deletePage: (pageId: string) => void;
 
-  addChoice: (pageId: string, target?: BookPage) => void;
+  addChoice: (pageId: string, target?: BookPage, sides?: Pick<Choice, "fromSide" | "toSide">) => void;
   updateChoice: (pageId: string, choiceId: string, updates: Partial<Choice>) => void;
   deleteChoice: (pageId: string, choiceId: string) => void;
 
   updatePagePosition: (pageId: string, x: number, y: number) => void;
+  saveFolder: (target?:Parameters<typeof mirror>[1])=>Promise<void>;
   saveNow: () => Promise<boolean>;
   saveConflictCopy: () => Promise<void>;
   snapshots: Snapshot[];
@@ -106,6 +108,10 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
         while (dirty.current && active.current) {
           const snapshot = active.current;
           await library.current!.write(snapshot.id, snapshot);
+          if(folders && active.current===snapshot) {
+            try { await mirror(snapshot); }
+            catch(err) {toast.error('Solo se guardó en la biblioteca local. '+err.message,{id:'folder-error',duration:9000});}
+          }
           dirty.current = active.current !== snapshot;
         }
         setSaveStatus('saved');
@@ -135,6 +141,12 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       document.removeEventListener('visibilitychange', flush);
     };
   }, [saveNow]);
+
+  async function saveFolder(target?:Parameters<typeof mirror>[1]){
+    const id=active.current?.id;
+    if(!await saveNow() || !active.current || active.current.id!==id)throw Error('Comprueba el estado de la biblioteca antes de guardar.');
+    if(!await mirror(active.current,target))throw Error('Elige Guardar como…');
+  }
 
   const edit = useCallback((project: Project) => {
     active.current = project;
@@ -358,8 +370,9 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
-  const addChoice: ProjectStore['addChoice'] = (pageId, target) => {
+  const addChoice: ProjectStore['addChoice'] = (pageId, target, sides) => {
     const newChoice: Choice = {
+      ...sides,
       id: crypto.randomUUID?.() || String(Date.now()),
       text: target ? target.title || 'Escena ' + target.number : '', targetPageId: target?.id ?? null,
     };
@@ -426,7 +439,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       undo: () => navigateHistory('undo'), redo: () => navigateHistory('redo'),
       selectPage, addPage, duplicatePage, updatePage, deletePage,
       addChoice, updateChoice, deleteChoice,
-      updatePagePosition, saveNow, saveConflictCopy, snapshots, createSnapshot, restoreSnapshot, deleteSnapshot,
+      updatePagePosition, saveFolder, saveNow, saveConflictCopy, snapshots, createSnapshot, restoreSnapshot, deleteSnapshot,
     }}>
       {children}
     </ProjectContext.Provider>

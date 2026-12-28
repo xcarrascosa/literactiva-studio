@@ -1,0 +1,27 @@
+# Literactiva Studio 0.8 · Guía de prueba para Windows
+
+## Actualizar desde la versión 0.7.1
+
+1. Abre tu libro actual y usa **Exportar → Proyecto con imágenes (.literactiva)**. Conserva esa copia fuera de la carpeta de instalación.
+2. Cierra Literactiva, espera unos segundos e instala la versión 0.8.0 sobre la anterior en la misma cuenta de Windows. El instalador de prueba aún no tiene firma digital.
+3. En **Mi biblioteca**, abre tu libro por el título. Se mantienen el perfil, la biblioteca y el historial de la versión 0.7.1.
+
+## ¿Dónde se guarda el libro?
+
+- **Guardar** o **Ctrl+S**. La primera vez escribe el nombre de la carpeta y elige su ubicación. Por ejemplo, si eliges Documentos y escribes «El faro», se creará Documentos → El faro. Elige un nombre que todavía no exista.
+- El archivo **El faro.literactiva** contiene el proyecto con imágenes integradas. Las carpetas **Imágenes** y **Portadas** aparecen cuando hay material para ellas. Los nombres de las imágenes se generan a partir de su contenido para reutilizar las repetidas. Puedes copiar estas imágenes para otros usos. Editarlas fuera del programa no cambia las que ya están dentro del libro. Las imágenes antiguas se conservan en disco.
+- Con permiso de escritura, el autoguardado actualiza el archivo de la carpeta. Espera la marca de verificación junto a **Guardar** antes de cerrar. La copia local y el historial permanecen en la biblioteca de ese ordenador. Los documentos Word, HTML, EPUB y PDF se generan aparte mediante **Exportar**.
+- Si aparece **Pendiente**, pulsa **Guardar** y revisa el permiso de Windows. Si el archivo cambió externamente, usa **Guardar como…** con otro nombre y compara ambas versiones. Si alguna imagen remota impide el guardado, incorpórala desde un archivo local.
+- **Guardar como…** crea otra carpeta y dirige allí los siguientes cambios. La anterior queda intacta. Para descargar una copia puntual sin cambiar la carpeta activa, usa **Exportar → Proyecto con imágenes**.
+- El botón con forma de carpeta abre el selector de archivos en la ubicación del proyecto. Puedes consultar su contenido y cerrar con Cancelar.
+- **Abrir carpeta…** en la biblioteca permite elegir la carpeta que contiene un único .literactiva. Si está vinculada, retoma la entrada existente. **Importar** crea un libro independiente, también al importar un Word editado.
+- El trabajo por carpetas requiere el selector de directorios de Edge o Chrome en la aplicación de escritorio. En el navegador web, la biblioteca y la descarga de copias siguen disponibles.
+
+## Escribir y revisar
+
+- En ventanas desde 768 píxeles de ancho, arrastra el separador del mapa. El editor puede ocupar hasta el 60 %. En ventanas menores, pulsa **Editar escena**. Usa la barra inferior para desplazarte, la rueda para acercar o alejar y el botón de encuadre para ver el conjunto.
+- Arrastra desde un punto relleno a uno hueco. Los cuatro lados permiten conectar escenas. Las escenas finales solo tienen entradas. El azul señala un final, el rojo una muerte y el ámbar un checkpoint. El checkpoint destaca la escena y permite continuar. Activar **Fin** corta la ruta.
+- Si en **Validación** aparece un bucle con salida, el lector puede repetir una parte y también avanzar hacia un desenlace. Por ejemplo, puede volver al vestíbulo para explorar otras salas y después salir. Revisa los bucles sin salida.
+- El icono de imagen en la barra del texto abre la galería. Coloca el cursor, elige una imagen y pulsa **Insertar en el texto**. Repite en los puntos que quieras. Los números de la galería indican en qué escenas se usa cada ilustración. La ilustración de escena mantiene sus tres posiciones especiales.
+- En **Portada**, elige una edición antes de cambiar la imagen, el texto o el encuadre. Las demás seguirán usando la general. Para PDF guarda primero el tamaño del papel en el maquetador. El tamaño indicado corresponde al frontal a 300 ppp. Comprueba el lomo y el sangrado en la cubierta completa.
+- En **Exportar → Numeración de escenas**, prueba «Opción» o deja el campo vacío. El cambio afecta a los rótulos automáticos de las exportaciones. Revisa por separado los títulos y las decisiones que contengan literalmente la palabra «Escena».

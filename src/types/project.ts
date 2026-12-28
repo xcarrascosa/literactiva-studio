@@ -11,6 +11,8 @@ export type PageCategory = 'normal' | 'ending' | 'death' | 'checkpoint';
 export interface Choice {
   id: string;
   text: string;
+  fromSide?: Side;
+  toSide?: Side;
   targetPageId: string | null;
 }
 
@@ -41,7 +43,12 @@ export interface CoverConfig {
   textPosition: { x: number; y: number };
 }
 
+export type Side = 'top'|'bottom'|'left'|'right';
+export type Edition = 'html'|'itch'|'epub'|'kdp'|'pdf'|'word';
 export interface ProjectSettings {
+  prefix?: string;
+  covers?: Partial<Record<Edition, CoverConfig>>;
+  gallery?: {name:string; url:string}[];
   webTheme?: WebTheme;
   ebookTheme?: EbookTheme;
   print?: PrintSettings;

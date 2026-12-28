@@ -1,3 +1,4 @@
+import {sceneLabel} from '@/lib/edition';
 import JSZip from 'jszip';
 import type { Project } from '@/types/project';
 import { renderText, WebAssets } from '../web/assets';
@@ -154,7 +155,7 @@ export async function exportWord(book: Project) {
   if (credits) body += para('Credits', run('Créditos'), page) + credits;
 
   for (const [i, scene] of book.pages.entries()) {
-    const label = 'Escena ' + scene.number;
+    const label = sceneLabel(book,scene.number);
     const image = scene.image && await picture(await assets.add(scene.image.url, label), scene.image.alt || '');
     const before = scene.image?.position === 'before-title';
     if (before) body += para('SceneArt', image, '<w:keepNext/>' + page);
@@ -170,7 +171,7 @@ export async function exportWord(book: Project) {
       const dest = scenes.get(choice.targetPageId);
       if (!dest || !choice.text.trim()) unfinished++;
       const text = choice.text || '[Sin texto]';
-      body += para('Decision', dest ? jump(choice.targetPageId, text + ' → Escena ' + dest.number) : run(text + ' → [Sin destino]'));
+      body += para('Decision', dest ? jump(choice.targetPageId, text + ' → ' + sceneLabel(book,dest.number)) : run(text + ' → [Sin destino]'));
     }
   }
 

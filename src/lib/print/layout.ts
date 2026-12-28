@@ -1,3 +1,4 @@
+import {sceneLabel} from '@/lib/edition';
 import { kdpLimits, margins, mm, trim, type PrintSettings } from './settings';
 import { blocks, wrap, type Block, type Face, type Measure, type Row } from './text';
 import type { Manuscript } from '../epub/content';
@@ -217,11 +218,11 @@ export function layout(book: Manuscript, s: PrintSettings, measure: Measure, ima
     if (!digital && sheets.length % 2) page('Verso de cortesía', false);
 
     for (const { page: scene, body: story, imagePath } of scenes) {
-      running = 'Escena ' + scene.number + (scene.title ? ' · ' + scene.title : '');
+      running = sceneLabel(project,scene.number) + (scene.title ? ' · ' + scene.title : '');
       page(running);
       destinations.set(scene.id, sheets.length);
       if (scene.image?.position === 'before-title') picture(imagePath, true);
-      const label = 'ESCENA  /  ' + String(scene.number).padStart(2, '0');
+      const label = project.settings.prefix===undefined ? 'ESCENA  /  ' + String(scene.number).padStart(2, '0') : sceneLabel(project,scene.number);
       if (classic) center(label, y + 9, 9, 'sans');
       else text(label, left, y + 9, 9, 'sans');
       y += 17;
@@ -245,7 +246,7 @@ export function layout(book: Manuscript, s: PrintSettings, measure: Measure, ima
         page('Cuaderno · ' + running);
         title('Diario de ruta', 19);
         y += 8;
-        center('ESCENA  /  ' + scene.number, y + 10, 9, 'sans');
+        center(sceneLabel(project,scene.number), y + 10, 9, 'sans');
         y += 32;
         for (const field of ['Pistas y personajes', 'Objetos y recursos', 'Mi decisión y la página de destino']) {
           text(field, left, y + 10, 10, 'bold');
@@ -262,7 +263,7 @@ export function layout(book: Manuscript, s: PrintSettings, measure: Measure, ima
       title(running, 20);
       y += 16;
       for (const { page: scene } of scenes) {
-        reference('Escena ' + scene.number + (theme.index === 'titles' && scene.title ? '   ·   ' + scene.title : ''), scene.id, true);
+        reference(sceneLabel(project,scene.number) + (theme.index === 'titles' && scene.title ? '   ·   ' + scene.title : ''), scene.id, true);
       }
     }
     if (!digital && sheets.length % 2) page('Verso de cortesía', false);

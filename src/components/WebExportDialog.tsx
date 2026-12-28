@@ -1,3 +1,4 @@
+import {edition} from '@/lib/edition';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Download, Monitor, Smartphone, Tablet, Upload } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -70,7 +71,7 @@ export default function WebExportDialog({ format, close }: { format: WebFormat; 
 
   useEffect(() => {
     let cancelled = false;
-    prepareWebBook(project).then(result => {
+    prepareWebBook(edition(project,format)).then(result => {
       if (!cancelled) setBook(result);
     }).catch(e => { if (!cancelled) setError(e.message); });
     return () => { cancelled = true; };

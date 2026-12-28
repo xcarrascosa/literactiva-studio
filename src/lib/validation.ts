@@ -72,7 +72,7 @@ export function validateProject(project: Project): ValidationIssue[] {
     if (page.isEnding) continue;
     if (!page.choices.length) issue('error', 'deadend', 'Añade una decisión o marca esta escena como final.');
     if (cycles.has(page.id)) {
-      if (canFinish.has(page.id)) issue('info', 'loop', 'Hay un bucle con salida hacia un final.');
+      if (canFinish.has(page.id)) issue('info', 'loop', 'Puedes volver a esta escena y también salir del recorrido para llegar a un final. Si esa repetición es intencionada, no hace falta corregirla.');
       else issue('warning', 'loop', 'Desde este bucle no se puede alcanzar ningún final.');
     }
     page.choices.forEach((choice, i) => {
@@ -100,7 +100,7 @@ export function getProjectStats({ pages }: Project) {
     totalWords: texts.reduce((sum, t) => sum + (t.match(/\S+/g)?.length ?? 0), 0),
     totalChars: texts.reduce((sum, t) => sum + t.length, 0),
     endings: pages.filter(p => p.isEnding).length,
-    deaths: pages.filter(p => p.category === 'death').length,
+    deaths: pages.filter(p => p.isEnding && p.category === 'death').length,
     checkpoints: pages.filter(p => p.category === 'checkpoint').length,
     totalChoices,
     avgChoicesPerPage: pages.length ? (totalChoices / pages.length).toFixed(1) : '0',

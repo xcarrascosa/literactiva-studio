@@ -1,3 +1,4 @@
+import {sceneLabel} from '@/lib/edition';
 import type { BookPage, Project } from '@/types/project';
 import { renderText, WebAssets, type Illustration } from '../web/assets';
 import { compatibleImage, makeCover, type Cover } from './images';
@@ -108,7 +109,7 @@ export function chapters(book: Manuscript, theme: EbookTheme, profile: Profile) 
   const divider = theme.ornament === 'none' ? '' : theme.ornament === 'stars'
     ? '<p class="divider">* &#160; * &#160; *</p>' : '<div class="divider rule"></div>';
   const entries: Chapter[] = scenes.map(({ page, content, image }, i) => {
-    const number = 'Escena ' + page.number;
+    const number = sceneLabel(project,page.number);
     const label = theme.index === 'titles' && page.title ? number + ' · ' + page.title : number;
     const position = (pos: string) => page.image?.position === pos ? image : '';
     const ending = page.category === 'death' ? 'Has muerto' : page.category === 'checkpoint' ? 'Continuará' : 'Fin';
@@ -117,7 +118,7 @@ export function chapters(book: Manuscript, theme: EbookTheme, profile: Profile) 
     const end = `<p class="finish">${page.isEnding ? ending : 'Sin decisiones'}</p><p class="center"><a href="scene-1.xhtml">Volver a empezar</a></p>`;
     return {
       id: 'scene-' + (i + 1), label,
-      body: `${position('before-title')}${page.title ? '<p class="label">' + number + '</p>' : ''}
+      body: `${position('before-title')}${page.title ? '<p class="label">' + xml(number) + '</p>' : ''}
 <h1>${xml(page.title || number)}</h1>${position('after-title')}
 ${content}${position('end-of-text')}${divider}
 <div class="actions">${page.isEnding || !choices ? end : choices}</div>`,

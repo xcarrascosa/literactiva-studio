@@ -73,7 +73,7 @@ export function PreviewPanel({ openEditor }: { openEditor: () => void }) {
             </div>
           )}
           <div
-            className="font-narrative leading-relaxed text-foreground/90 mb-10 prose prose-invert prose-lg max-w-none"
+            className="font-narrative leading-relaxed text-foreground/90 mb-10 tiptap prose prose-invert prose-lg max-w-none"
             dangerouslySetInnerHTML={{ __html: previewText(activePage.content, activePage.title) || '<p class="text-muted-foreground italic">(sin contenido)</p>' }}
           />
           {activePage.image?.position === 'end-of-text' && (

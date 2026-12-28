@@ -7,8 +7,15 @@ export async function imageToBase64(url: string): Promise<string> {
 
   return new Promise((resolve, reject) => {
     const img = new Image();
+    const timeout=window.setTimeout(()=>{
+      img.onload=null;
+      img.onerror=null;
+      img.src='';
+      reject(new Error('La imagen tarda demasiado en responder. Incorpórala como archivo local.'));
+    },20000);
     img.crossOrigin = 'anonymous';
     img.onload = () => {
+      clearTimeout(timeout);
       try {
         const canvas = document.createElement('canvas');
         canvas.width = img.naturalWidth;
@@ -22,7 +29,7 @@ export async function imageToBase64(url: string): Promise<string> {
         resolve(canvas.toDataURL(mimeType, 0.92));
       } catch (error) { reject(error); }
     };
-    img.onerror = () => reject(new Error(`Failed to load image: ${url}`));
+    img.onerror = () => {clearTimeout(timeout);reject(new Error('No se pudo leer una imagen. Comprueba su dirección o sube un archivo local.'));};
     img.src = url;
   });
 }

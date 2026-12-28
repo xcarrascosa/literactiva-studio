@@ -1,3 +1,4 @@
+import {edition} from '@/lib/edition';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import { saveAs } from 'file-saver';
@@ -75,7 +76,7 @@ export default function EbookDialog({ kindle, close }: { kindle: boolean; close:
 
   useEffect(() => {
     let cancelled = false;
-    prepareManuscript(project).then(result => {
+    prepareManuscript(edition(project,kindle?'kdp':'epub')).then(result => {
       if (!cancelled) setBook(result);
     }).catch(e => {
       if (!cancelled) setFailure(e instanceof DOMException ? 'No se pudo leer una imagen. Comprueba los archivos.' : e.message);

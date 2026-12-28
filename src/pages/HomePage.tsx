@@ -8,6 +8,7 @@ import { HelpButton } from '@/components/HelpSystem';
 import { createDemoProject } from '@/lib/demoProject';
 import { Genre, libraryTitle } from '@/types/project';
 import { Button } from '@/components/ui/button';
+import { folders,openFolder } from '@/lib/folders';
 import { desktop } from '@/lib/localFiles';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -71,6 +72,9 @@ export default function HomePage() {
         <div className="flex gap-2 items-center">
           <HelpButton />
           <ThemeSwitcher />
+          {folders && <Button variant="outline" size="sm" title="Elige la carpeta de tu libro" onClick={()=>openFolder(projects,openProject,importProject).catch(e=>{
+            if(e.name!=='AbortError')toast({title:'No se pudo abrir la carpeta',description:e.message,variant:'destructive'});
+          })}>Abrir carpeta…</Button>}
           <Button variant="ghost" size="sm" title="Importar Word o un proyecto" disabled={reading} onClick={() => fileInputRef.current?.click()}>
             <Upload /> {reading ? 'Leyendo Word…' : 'Importar'}
           </Button>
@@ -127,7 +131,7 @@ export default function HomePage() {
             <h3 className="text-xl font-display font-bold tracking-tight">La Cueva del Destino</h3>
             <p className="text-sm text-muted-foreground leading-relaxed mt-2">Recorre diez escenas conectadas y prueba varios finales. Puedes editar tu propia copia.</p>
             <Button variant="link" className="px-0" onClick={() => importProject(JSON.stringify(createDemoProject()))}>Cargar plantilla de ejemplo</Button>
-            <p className="mt-6 border-t pt-5 text-xs leading-relaxed text-muted-foreground">{desktop ? 'Tus libros se guardan en la biblioteca local de esta aplicación.' : 'Tus libros se guardan en este navegador.'} Conserva una copia independiente en formato .literactiva.</p>
+            <p className="mt-6 border-t pt-5 text-xs leading-relaxed text-muted-foreground">{desktop ? 'Guardar crea una carpeta para el libro. Abrir carpeta retoma un proyecto. Importar crea una copia independiente. La biblioteca local conserva el historial.' : 'Tus libros se guardan en este navegador.'} Conserva una copia independiente en formato .literactiva.</p>
           </aside>
         </div>
       </main>

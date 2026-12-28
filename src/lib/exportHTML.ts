@@ -1,3 +1,4 @@
+import {sceneLabel} from '@/lib/edition';
 import type { Project } from '@/types/project';
 import { WebAssets, renderText, type Illustration } from './web/assets';
 import { checkTheme, themeCSS, themes, type WebTheme } from './web/theme';
@@ -79,7 +80,7 @@ export async function prepareWebBook(project: Project): Promise<WebBook> {
     }).join('');
     const ending = page.category === 'death' ? 'Has muerto' : page.category === 'checkpoint' ? 'Continuará' : 'Fin';
     sections.push(`<section class="sheet" id="scene-${index}" data-scene="${escape(page.id)}" tabindex="-1" hidden>
-      <p class="label">Escena ${Number(page.number)}</p>
+      <p class="label">${escape(sceneLabel(project,page.number))}</p>
       ${at('before-title')}${page.title ? `<h2>${escape(page.title)}</h2>` : ''}${at('after-title')}
       <div class="prose">${prose}</div>${at('end-of-text')}
       <div class="divider"></div>

@@ -8,7 +8,10 @@ import { Switch } from '@/components/ui/switch';
 import { ImageIcon, Upload, Trash2, GripVertical, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
-const MAX_FILE_SIZE_MB = 5;
+import type {Edition,CoverConfig} from '@/types/project';
+import {defaults,trim} from '@/lib/print/settings';
+import {Crop} from './Crop';
+const MAX_FILE_SIZE_MB = 15;
 const MAX_FILE_SIZE = MAX_FILE_SIZE_MB * 1024 * 1024;
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_DIMENSION = 4000;
@@ -48,6 +51,16 @@ export function CoverEditor() {
   const { currentProject, updateCurrent } = useProjectStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const [format,select]=useState<Edition|''>('');
+  const updateCover=useCallback((updates:Partial<CoverConfig>)=>{
+    const field=Object.keys(updates)[0];
+    updateCurrent(p=>{
+      if(!format)return {...p,cover:{...p.cover,...updates}};
+      const covers={...p.settings.covers};
+      covers[format]={...(covers[format]??p.cover),...updates};
+      return {...p,settings:{...p.settings,covers}};
+    },field==='backgroundImage'?undefined:'cover:'+format+field);
+  },[updateCurrent,format]);
   const [dragging, setDragging] = useState(false);
   const { toast } = useToast();
 
@@ -62,8 +75,8 @@ export function CoverEditor() {
     const rect = previewRef.current.getBoundingClientRect();
     const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-    updateCurrent(p => ({ ...p, cover: { ...p.cover, textPosition: { x, y } } }), 'cover:position');
-  }, [dragging, updateCurrent]);
+    updateCover({textPosition:{x,y}});
+  }, [dragging, updateCover]);
 
   const handlePointerUp = useCallback(() => {
     setDragging(false);
@@ -71,14 +84,13 @@ export function CoverEditor() {
 
   if (!currentProject) return null;
 
-  const cover = currentProject.cover;
+  const custom=format && currentProject.settings.covers?.[format];
+  const cover=custom || currentProject.cover;
+  const size=trim(currentProject.settings.print??defaults);
+  const [w,h]=format==='pdf'?[Math.round(size.width*300/72),Math.round(size.height*300/72)]:
+    format==='epub'||format==='kdp'?[1600,2560]:[1200,1800];
   const showText = cover.showTextOverlay ?? true;
   const pos = cover.textPosition ?? { x: 50, y: 50 };
-
-  const updateCover = (updates: Partial<typeof cover>) => {
-    updateCurrent(p => ({ ...p, cover: { ...p.cover, ...updates } }),
-      Object.keys(updates)[0].endsWith('Text') ? 'cover:' + Object.keys(updates)[0] : undefined);
-  };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -115,19 +127,19 @@ export function CoverEditor() {
   const hasAnyText = cover.titleText || cover.subtitleText || cover.authorText;
 
   return (
-    <div className="flex gap-6 p-6 h-full overflow-auto">
+    <div className="flex flex-col md:flex-row gap-6 p-6 h-full overflow-auto">
       {/* Preview */}
-      <div className="flex-1 flex items-start justify-center">
+      <div className="md:flex-1 flex items-start justify-center">
         <div
           ref={previewRef}
-          className="w-[360px] aspect-[2/3] rounded-xl overflow-hidden shadow-2xl border border-border relative bg-muted"
+          className="w-[360px] max-w-full rounded-xl overflow-hidden shadow-2xl border border-border relative bg-muted"
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          style={cover.backgroundImage ? {
+          style={{aspectRatio:w/h,...(cover.backgroundImage ? {
             backgroundImage: `url(${cover.backgroundImage})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
-          } : undefined}
+          } : {})}}
         >
           {!cover.backgroundImage && (
             <div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-sm">
@@ -171,10 +183,19 @@ export function CoverEditor() {
       </div>
 
       {/* Controls */}
-      <div className="w-[320px] space-y-5 shrink-0">
+      <div className="w-full md:w-[320px] space-y-5 shrink-0">
         <div>
           <h3 className="text-sm font-semibold mb-1">Editor de Portada</h3>
-          <p className="text-xs text-muted-foreground">Sube una imagen y opcionalmente añade texto</p>
+          <select aria-label="Portada por formato" className="w-full rounded border p-2 text-sm bg-card" value={format} onChange={e=>select(e.target.value as Edition)}>
+            <option value="">General</option>{Object.entries({html:'HTML',itch:'itch.io',epub:'EPUB',kdp:'Kindle',pdf:'PDF',word:'Word'}).map(([k,label])=><option key={k} value={k}>{label}{currentProject.settings.covers?.[k]?' · personalizada':''}</option>)}
+          </select>
+          <p className="text-xs my-2">Tamaño orientativo · {w} × {h} px {format==='pdf'?'para el frontal a 300 ppp según el formato guardado, sin sangrado ni lomo.':''}</p>
+          {format && !custom && <p className="text-xs">Usa la general. Cualquier cambio aquí crea una portada exclusiva para esta edición.</p>}
+          {custom && <button className="text-xs underline" onClick={()=>updateCurrent(p=>{
+            const covers={...p.settings.covers};delete covers[format];
+            return {...p,settings:{...p.settings,covers}};
+          })}>Volver a la portada general</button>}
+          {cover.backgroundImage && <Crop key={format+cover.backgroundImage.slice(-40)} src={cover.backgroundImage} w={w} h={h} apply={backgroundImage=>updateCover({backgroundImage})}/>}
         </div>
 
         <Separator />
