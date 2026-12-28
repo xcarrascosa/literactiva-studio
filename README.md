@@ -1,73 +1,74 @@
-# Welcome to your Lovable project
+# Literactiva Studio
 
-## Project info
+**Escribe un librojuego y deja que cada lector elija su camino.** Literactiva Studio reúne el manuscrito y el mapa de decisiones en una misma ventana. Puedes escribir una escena, conectarla con otras y recorrer la historia como lector sin salir del editor.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+[Descargar la beta 0.8.0](https://github.com/xcarrascosa/literactiva-studio/releases/tag/v0.8.0) · [Guía de uso](docs/beta-0.8.md) · [Comunicar un problema](https://github.com/xcarrascosa/literactiva-studio/issues)
 
-## How can I edit this code?
+## Instalar
 
-There are several ways of editing your application.
+| Sistema | Descarga | Requisitos |
+| --- | --- | --- |
+| Windows de 64 bits | [Instalador .exe](https://github.com/xcarrascosa/literactiva-studio/releases/download/v0.8.0/Literactiva-Studio-0.8.0-Windows-x64.exe) | Microsoft Edge o Google Chrome |
+| Linux de 64 bits, Debian y compatibles | [Paquete .deb](https://github.com/xcarrascosa/literactiva-studio/releases/download/v0.8.0/Literactiva-Studio-0.8.0-Linux-amd64.deb) | Chromium, Chrome o Edge instalado de forma nativa |
 
-**Use Lovable**
+En **Windows**, ejecuta el instalador y abre Literactiva Studio desde el escritorio o el menú Inicio. En **Linux**, abre el paquete con el instalador de software de tu distribución. El programa utiliza el navegador del equipo para mostrar su propia ventana. Puedes trabajar sin conexión con las imágenes incorporadas al proyecto.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+> Esta versión está en pruebas. El instalador de Windows aún no tiene firma digital. Descarga los archivos desde la [página de la versión](https://github.com/xcarrascosa/literactiva-studio/releases/tag/v0.8.0) y, si lo deseas, comprueba sus [sumas SHA-256](https://github.com/xcarrascosa/literactiva-studio/releases/download/v0.8.0/SHA256SUMS.txt). El botón **Code → Download ZIP** descarga el código fuente.
 
-Changes made via Lovable will be committed automatically to this repo.
+Si ya usabas la versión 0.7.1, exporta primero una copia con **Exportar → Proyecto con imágenes**, cierra la aplicación e instala la actualización en la misma cuenta.
 
-**Use your preferred IDE**
+## Tu primera aventura
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+En **Mi biblioteca**, pulsa **Cargar plantilla de ejemplo**. Tendrás tu propia copia de *La Cueva del Destino*, un librojuego de diez escenas con varios finales.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+![Mapa de La Cueva del Destino con la escena El despertar abierta en el editor](docs/mapa.png)
 
-Follow these steps:
+1. **Explora el mapa.** Selecciona una escena y arrastra el separador para darle más espacio al texto. Los puntos rellenos son salidas y los huecos, entradas.
+2. **Cambia la historia.** Añade una escena y conecta una salida con su entrada. Escribe la decisión que verá el lector e inserta una ilustración desde la galería.
+3. **Juega tu recorrido.** En **Vista previa**, sigue la nueva ruta. Abre **Validación** para localizar decisiones sin destino, escenas inaccesibles y bucles sin salida.
+4. **Guarda el libro.** Pulsa **Guardar** y elige dónde crear la carpeta del proyecto. Para empezar otro libro, vuelve a la biblioteca y pulsa **Nuevo Proyecto**.
+
+## Dónde están tus libros
+
+Cada proyecto tiene su propio archivo **.literactiva** con el texto, las decisiones, el mapa, las imágenes y los ajustes de edición. La carpeta incluye también las ilustraciones y portadas por separado. Mientras tenga permiso de escritura, Literactiva mantendrá al día el archivo al editar.
+
+| Quiero… | Acción |
+| --- | --- |
+| Retomar un libro | Ábrelo por su título en la biblioteca o usa **Abrir carpeta…**. |
+| Seguir trabajando en otra ubicación | **Guardar como…** cambia la carpeta activa y conserva la anterior. |
+| Hacer una copia o cambiar de ordenador | **Exportar → Proyecto con imágenes** y después **Importar** en el equipo de destino. |
+| Recuperar una versión anterior | Abre **Historial** en el equipo donde escribiste. |
+| Partir de un manuscrito de Word | **Importar** crea un libro independiente. Usa el estilo **Título 1** para separar las escenas. |
+
+La biblioteca y el historial se guardan en el dispositivo. Conserva copias fuera del equipo. Las bibliotecas de la aplicación de escritorio y de la versión web son independientes.
+
+## Publicar una misma historia en varios formatos
+
+| Destino | Qué obtienes |
+| --- | --- |
+| [Web e itch.io](docs/exportacion-web.md) | Un HTML autónomo o un ZIP listo para subir a itch.io. |
+| [EPUB y Kindle](docs/exportacion-epub.md) | Un libro electrónico con decisiones enlazadas y perfiles para distintos lectores y Amazon KDP. |
+| [PDF de lectura o impresión](docs/exportacion-pdf.md) | Maquetación, índice y referencias de página para lectura, imprenta o KDP. |
+| [Word](docs/word-y-escritorio.md) | Un .docx editable con estilos, ilustraciones y enlaces entre escenas. |
+
+En **Portada** puedes personalizar la cubierta de cada edición. En **Exportar → Numeración de escenas**, prueba «Opción» o deja el campo vacío para mostrar solo el número.
+
+## Desarrollo
+
+El código integrado vive en la rama `main`. La etiqueta `v0.8.0` identifica esta beta. Para ejecutar el editor web desde la raíz del repositorio usa Node.js 22.13 o posterior y npm.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm ci
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Abre la dirección que indique Vite en la terminal. Para verificar los cambios y generar la compilación web ejecuta lo siguiente.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```sh
+npm test
+npm run lint
+npx tsc -p tsconfig.app.json --noEmit
+npm run build
+```
 
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+La [guía de escritorio](desktop/README.md) explica cómo compilar los instaladores de Windows y Linux. Si detectas un problema, incluye la versión, el sistema operativo, los pasos para reproducirlo y lo que esperabas ver. Evita adjuntar manuscritos privados.

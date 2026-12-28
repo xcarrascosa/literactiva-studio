@@ -1,4 +1,4 @@
-# Literactiva Studio 0.7
+# Literactiva Studio 0.8
 
 ## Instalar y empezar
 
@@ -14,7 +14,7 @@ Puedes usar el editor de escritorio sin conexión. Las imágenes enlazadas a sit
 
 1. Si ya escribías en la versión web, abre tu libro en ella. Elige **Exportar → Proyecto con imágenes (.literactiva)**.
 2. En la biblioteca de la aplicación pulsa **Importar** y selecciona esa copia. Comprueba el mapa, el texto y las imágenes. Conserva el archivo original.
-3. **Guardar** y el autoguardado actualizan la biblioteca local. **Guardar como…** permite elegir dónde guardar una copia independiente. Si tu navegador no ofrece el selector se realiza una descarga. Las ediciones posteriores permanecen en la biblioteca hasta que generes otra copia.
+3. La primera vez que pulses **Guardar**, elige una ubicación y un nombre de carpeta. Con permiso de escritura, el autoguardado mantendrá al día el archivo .literactiva de esa carpeta. **Guardar como…** cambia la carpeta activa. Para retomar el libro usa **Abrir carpeta…** o selecciona su título en la biblioteca. Consulta la [guía de proyectos](beta-0.8.md).
 4. Guarda copias periódicas fuera del dispositivo. El historial y los cambios sin exportar no se sincronizan entre equipos. La desinstalación conserva el perfil de la aplicación. Si eliminas ese perfil, también eliminas los proyectos locales.
 
 ## Continuar en Word
