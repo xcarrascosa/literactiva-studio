@@ -2,9 +2,13 @@
 
 **Escribe un librojuego y deja que cada lector elija su camino.** Literactiva Studio reúne el manuscrito y el mapa de decisiones en una misma ventana. Puedes escribir una escena, conectarla con otras y recorrer la historia como lector sin salir del editor.
 
-[Descargar la beta 0.8.0](https://github.com/xcarrascosa/literactiva-studio/releases/tag/v0.8.0) · [Guía de uso](docs/beta-0.8.md) · [Comunicar un problema](https://github.com/xcarrascosa/literactiva-studio/issues)
+[Web oficial](https://xcarrascosa.github.io/literactiva-studio/) · [Probar el editor](https://xcarrascosa.github.io/literactiva-studio/editor/) · [Descargar la beta 0.8.0](https://github.com/xcarrascosa/literactiva-studio/releases/tag/v0.8.0) · [Manual](https://xcarrascosa.github.io/literactiva-studio/manual/) · [Comunicar un problema](https://github.com/xcarrascosa/literactiva-studio/issues)
+
+Puedes [jugar a La Cueva del Destino](https://xcarrascosa.github.io/literactiva-studio/ejemplo/) y [descargar el proyecto editable](https://xcarrascosa.github.io/literactiva-studio/ejemplo/La-Cueva-del-Destino.literactiva) para explorar cómo se conectan sus diez escenas. El editor online guarda tus libros en el navegador. Exporta una copia con imágenes para conservarla en tu equipo.
 
 ## Instalar
+
+Consulta la [guía de uso de la beta](docs/beta-0.8.md) para empezar con la aplicación de escritorio.
 
 | Sistema | Descarga | Requisitos |
 | --- | --- | --- |
