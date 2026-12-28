@@ -72,3 +72,11 @@ npm run build
 ```
 
 La [guía de escritorio](desktop/README.md) explica cómo compilar los instaladores de Windows y Linux. Si detectas un problema, incluye la versión, el sistema operativo, los pasos para reproducirlo y lo que esperabas ver. Evita adjuntar manuscritos privados.
+
+## Comunidad y licencia
+
+Puedes proponer mejoras en [Issues](https://github.com/xcarrascosa/literactiva-studio/issues) o enviar una solicitud de cambios. Describe qué problema resuelve tu propuesta y cómo podemos probarla. Para cambios de interfaz, una captura con un proyecto de ejemplo resulta especialmente útil.
+
+El código propio y la documentación de Literactiva Studio se distribuyen bajo la [licencia MIT](LICENSE). Puedes utilizarlos, modificarlos y redistribuirlos, incluso comercialmente, conservando el aviso de autoría y la licencia en las copias o partes sustanciales.
+
+Las dependencias, las [fuentes](public/fonts/print/LICENSE.txt) y los recursos de terceros conservan sus respectivas licencias. La licencia del editor no obliga a publicar bajo MIT los textos ni las ilustraciones que crees con él.

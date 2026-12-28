@@ -9,7 +9,7 @@ cd desktop
 mkdir -p release
 # Refresh embedded assets without mixing hashed bundles from older builds.
 node -e 'const fs=require("node:fs");fs.rmSync("dist",{recursive:true,force:true});fs.cpSync("../dist","dist",{recursive:true})'
-cat ../public/fonts/print/LICENSE.txt "$(go env GOROOT)/LICENSE" >release/Avisos.txt
+cat ../LICENSE ../public/fonts/print/LICENSE.txt "$(go env GOROOT)/LICENSE" >release/Avisos.txt
 export CGO_ENABLED=0
 go test ./...
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -H=windowsgui" -o release/Literactiva.exe .
