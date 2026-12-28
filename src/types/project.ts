@@ -26,6 +26,7 @@ export interface BookPage {
   id: string;
   number: number;
   title: string;
+  titleEdited?: boolean;
   content: string;
   image: PageImage | null;
   position: { x: number; y: number };

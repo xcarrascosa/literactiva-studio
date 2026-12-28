@@ -91,3 +91,16 @@ it.each(['','Opción','Sección especial'])('keeps numbering and decisions with 
   expect(project.pages[1].number).toBe(77);
   expect(project.pages[0].choices[0]).toMatchObject({text:'Cruzar',targetPageId:project.pages[1].id});
 });
+
+it('warns if the visible scene number disagrees with the Word hyperlink', async () => {
+  const book = createDefaultProject('Viaje', 'Ana', '', 'Aventura');
+  book.pages.push(createDefaultPage(2, 0, 0), createDefaultPage(3, 0, 0));
+  book.pages[0].choices = [{id:'a', text:'Adelante', targetPageId:book.pages[1].id}];
+  const pkg = await JSZip.loadAsync(await arrayBuffer((await exportWord(book)).blob));
+  const path = 'word/document.xml';
+  const doc = await pkg.file(path).async('string');
+  pkg.file(path, doc.replace('Adelante → Escena 2', 'Adelante → Escena 3'));
+  const { project, warnings } = await importWord(await pkg.generateAsync({type:'arraybuffer'}), 'obra.docx');
+  expect(project.pages[0].choices[0].targetPageId).toBe(project.pages[1].id);
+  expect(warnings.join(' ')).toContain('indica #3, pero el enlace lleva a #2');
+});

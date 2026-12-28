@@ -1,3 +1,4 @@
+import { provisionalTitle } from '@/lib/edition';
 import { useProjectStore } from '@/stores/ProjectProvider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,6 +29,11 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
   if (!page) return null;
 
   const otherPages = currentProject.pages.filter(p => p.id !== page.id);
+
+  const duplicateNumber = otherPages.some(p => p.number === page.number);
+  const numbers = new Set(currentProject.pages.map(p => p.number));
+  let freeNumber = 1;
+  if (duplicateNumber) while (numbers.has(freeNumber)) freeNumber++;
 
   const incoming = otherPages.reduce((n, p) => n + p.choices.filter(c => c.targetPageId === page.id).length, 0);
   const move = (from: number, to: number) => {
@@ -105,6 +111,14 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
         </AlertDialog>
       </div>
 
+      {duplicateNumber && <div className="rounded border border-destructive p-3 text-sm space-y-2">
+        <p>Otra escena también tiene el número {page.number}. Puedes cambiar el de esta escena sin perder sus enlaces.</p>
+        <Button size="sm" variant="outline" onClick={() => updatePage(page.id, {
+          number: freeNumber,
+          ...(provisionalTitle(page) ? { title: 'Escena ' + freeNumber, titleEdited: false } : {}),
+        })}>Asignar el número {freeNumber}</Button>
+      </div>}
+
       {/* Title */}
       <div className="space-y-3">
         <Label htmlFor="scene-title" className="text-base font-display">Título</Label>
@@ -114,6 +128,9 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
           className="h-12 text-xl font-display"
           placeholder="Título de la escena"
         />
+        {provisionalTitle(page) && <p className="text-xs text-muted-foreground">
+          Título provisional. Al exportar se usará la numeración elegida. Escribe un título para añadirlo al número.
+        </p>}
       </div>
 
       {/* Page Image */}

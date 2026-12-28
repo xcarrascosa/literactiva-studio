@@ -6,8 +6,7 @@ import { makeExample } from './example.mjs';
 
 const out = 'dist-site';
 const repo = 'https://github.com/xcarrascosa/literactiva-studio';
-// Keep the published release independent of development versions of the app.
-const release = '0.8.0';
+const {version: release} = JSON.parse(await readFile('package.json', 'utf8'));
 const source = path => readFile('website/' + path, 'utf8');
 const layout = await source('layout.html');
 async function page(path, body, title, description) {

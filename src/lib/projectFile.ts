@@ -20,16 +20,16 @@ const schema = z.object({
   id, title: z.string(), author: z.string().default(''), description: z.string().default(''),
   genre: z.enum(['Fantasía', 'Ciencia Ficción', 'Terror', 'Aventura', 'Misterio', 'Infantil', 'Otro']).default('Otro'),
   credits: z.string().default(''),
-  cover: coverSchema.default({}),
+  cover: coverSchema.prefault({}),
   settings: z.object({
     prefix: z.string().max(24).optional(),
     gallery: z.array(z.object({name:z.string(),url:id})).optional(),
-    covers: z.record(z.enum(['html','itch','epub','kdp','pdf','word']),coverSchema).optional(),
+    covers: z.partialRecord(z.enum(['html','itch','epub','kdp','pdf','word']),coverSchema).optional(),
     print: printSettings.optional(), ebookTheme: ebookTheme.optional(), webTheme: themeSchema.optional(), defaultFont: z.string(), pageSize: z.string() }).default({ defaultFont: 'Lora', pageSize: 'A5' }),
   metadata: z.object({ libraryCopy: z.number().int().positive().optional(), created: z.string(), modified: z.string(), version: z.string().default('1.0') })
-    .default(() => ({ created: new Date().toISOString(), modified: new Date().toISOString() })),
+    .prefault(() => ({ created: new Date().toISOString(), modified: new Date().toISOString() })),
   pages: z.array(z.object({
-    id, number: z.number().int(), title: z.string(), content: z.string(), position: point,
+    id, number: z.number().int(), title: z.string(), titleEdited: z.boolean().optional(), content: z.string(), position: point,
     image: z.object({ url: id, alt: z.string().optional(), position: imagePosition }).nullable().default(null),
     isEnding: z.boolean().default(false),
     category: z.enum(['normal', 'ending', 'death', 'checkpoint']).default('normal'),

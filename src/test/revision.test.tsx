@@ -1,3 +1,4 @@
+import { updateBookDetails } from '@/lib/edition';
 import 'fake-indexeddb/auto';
 import { deleteDB, openDB } from 'idb';
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -154,4 +155,29 @@ it('distinguishes imported copies without renaming the book or cover', async () 
   }
   expect(result.current.projects).toHaveLength(3);
   unmount();
+});
+
+it('detects repeated scene numbers even if the linked IDs are valid', () => {
+  const project = book();
+  const end = createDefaultPage(1, 200, 300);
+  end.isEnding = true;
+  end.category = 'ending';
+  project.pages.push(end);
+  for (const p of project.pages) p.content = '<p>Texto</p>';
+  project.pages[0].choices = [{id:'a', text:'Seguir', targetPageId:end.id}];
+  expect(validateProject(project)).toMatchObject([{type:'error',category:'structure',pageId:end.id}]);
+});
+
+it('syncs inherited cover text without replacing editorial overrides', () => {
+  const project = book();
+  project.settings.covers = {
+    kdp: {...project.cover, titleText: 'Edición especial'},
+    epub: {...project.cover, authorText: 'Otra firma'},
+  };
+  const updated = updateBookDetails(project, {title:'La isla', author:'Inés'});
+  expect(updated.cover).toMatchObject({titleText:'La isla',authorText:'Inés'});
+  expect(updated.settings.covers.kdp).toMatchObject({titleText:'Edición especial',authorText:'Inés'});
+  expect(updated.settings.covers.epub).toMatchObject({titleText:'La isla',authorText:'Otra firma'});
+  expect(project.cover.titleText).toBe('Viaje');
+  expect(project.settings.covers.kdp.authorText).toBe('Ana');
 });

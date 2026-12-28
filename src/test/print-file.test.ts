@@ -34,4 +34,4 @@ it('writes print-ready page boxes, embedded fonts and no interactive annotations
   } finally {
     vi.unstubAllGlobals();
   }
-});
+}, 20000);

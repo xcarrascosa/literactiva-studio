@@ -2,9 +2,16 @@
 
 **Escribe un librojuego y deja que cada lector elija su camino.** Literactiva Studio reúne el manuscrito y el mapa de decisiones en una misma ventana. Puedes escribir una escena, conectarla con otras y recorrer la historia como lector sin salir del editor.
 
-[Web oficial](https://xcarrascosa.github.io/literactiva-studio/) · [Probar el editor](https://xcarrascosa.github.io/literactiva-studio/editor/) · [Descargar la beta 0.8.0](https://github.com/xcarrascosa/literactiva-studio/releases/tag/v0.8.0) · [Manual](https://xcarrascosa.github.io/literactiva-studio/manual/) · [Comunicar un problema](https://github.com/xcarrascosa/literactiva-studio/issues)
+[Web oficial](https://xcarrascosa.github.io/literactiva-studio/) · [Probar el editor](https://xcarrascosa.github.io/literactiva-studio/editor/) · [Descargar la beta 0.8.1](https://github.com/xcarrascosa/literactiva-studio/releases/tag/v0.8.1) · [Manual](https://xcarrascosa.github.io/literactiva-studio/manual/) · [Comunicar un problema](https://github.com/xcarrascosa/literactiva-studio/issues)
 
 Puedes [jugar a La Cueva del Destino](https://xcarrascosa.github.io/literactiva-studio/ejemplo/) y [descargar el proyecto editable](https://xcarrascosa.github.io/literactiva-studio/ejemplo/La-Cueva-del-Destino.literactiva) para explorar cómo se conectan sus diez escenas. El editor online guarda tus libros en el navegador. Exporta una copia con imágenes para conservarla en tu equipo.
+
+## Novedades de la beta 0.8.1
+
+- Las imágenes que terminan de cargarse después de cambiar de libro ya no se aplican al nuevo proyecto.
+- En **Portada → Autor del libro** puedes revisar la firma que se incluirá en las exportaciones. Las portadas personalizadas conservan sus propios textos.
+- El editor avisa si un enlace en Word apunta a una escena distinta de la indicada en el texto. En **Validación** puedes localizar números repetidos y corregirlos sin alterar las conexiones.
+- Los títulos provisionales respetan el prefijo elegido, incluida la opción de mostrar solo el número.
 
 ## Instalar
 
@@ -12,14 +19,14 @@ Consulta la [guía de uso de la beta](docs/beta-0.8.md) para empezar con la apli
 
 | Sistema | Descarga | Requisitos |
 | --- | --- | --- |
-| Windows de 64 bits | [Instalador .exe](https://github.com/xcarrascosa/literactiva-studio/releases/download/v0.8.0/Literactiva-Studio-0.8.0-Windows-x64.exe) | Microsoft Edge o Google Chrome |
-| Linux de 64 bits, Debian y compatibles | [Paquete .deb](https://github.com/xcarrascosa/literactiva-studio/releases/download/v0.8.0/Literactiva-Studio-0.8.0-Linux-amd64.deb) | Chromium, Chrome o Edge instalado de forma nativa |
+| Windows de 64 bits | [Instalador .exe](https://github.com/xcarrascosa/literactiva-studio/releases/download/v0.8.1/Literactiva-Studio-0.8.1-Windows-x64.exe) | Microsoft Edge o Google Chrome |
+| Linux de 64 bits, Debian y compatibles | [Paquete .deb](https://github.com/xcarrascosa/literactiva-studio/releases/download/v0.8.1/Literactiva-Studio-0.8.1-Linux-amd64.deb) | Chromium, Chrome o Edge instalado de forma nativa |
 
 En **Windows**, ejecuta el instalador y abre Literactiva Studio desde el escritorio o el menú Inicio. En **Linux**, abre el paquete con el instalador de software de tu distribución. El programa utiliza el navegador del equipo para mostrar su propia ventana. Puedes trabajar sin conexión con las imágenes incorporadas al proyecto.
 
-> Esta versión está en pruebas. El instalador de Windows aún no tiene firma digital. Descarga los archivos desde la [página de la versión](https://github.com/xcarrascosa/literactiva-studio/releases/tag/v0.8.0) y, si lo deseas, comprueba sus [sumas SHA-256](https://github.com/xcarrascosa/literactiva-studio/releases/download/v0.8.0/SHA256SUMS.txt). El botón **Code → Download ZIP** descarga el código fuente.
+> Esta versión está en pruebas. El instalador de Windows aún no tiene firma digital. Descarga los archivos desde la [página de la versión](https://github.com/xcarrascosa/literactiva-studio/releases/tag/v0.8.1) y, si lo deseas, comprueba sus [sumas SHA-256](https://github.com/xcarrascosa/literactiva-studio/releases/download/v0.8.1/SHA256SUMS.txt). El botón **Code → Download ZIP** descarga el código fuente.
 
-Si ya usabas la versión 0.7.1, exporta primero una copia con **Exportar → Proyecto con imágenes**, cierra la aplicación e instala la actualización en la misma cuenta.
+Si ya usabas la versión 0.7.1 o la 0.8.0, exporta primero una copia con **Exportar → Proyecto con imágenes**, cierra la aplicación e instala la actualización en la misma cuenta.
 
 ## Tu primera aventura
 
@@ -59,7 +66,7 @@ En **Portada** puedes personalizar la cubierta de cada edición. En **Exportar �
 
 ## Desarrollo
 
-El código integrado vive en la rama `main`. La etiqueta `v0.8.0` identifica esta beta. Para ejecutar el editor web desde la raíz del repositorio usa Node.js 22.13 o posterior y npm.
+El código integrado vive en la rama `main`. La etiqueta `v0.8.1` identifica esta beta. Para ejecutar el editor web desde la raíz del repositorio usa Node.js 24 LTS (24.15 o posterior) y npm.
 
 ```sh
 npm ci
@@ -82,6 +89,8 @@ La [guía de escritorio](desktop/README.md) explica cómo compilar los instalado
 Puedes proponer mejoras en [Issues](https://github.com/xcarrascosa/literactiva-studio/issues) o enviar una solicitud de cambios. Describe qué problema resuelve tu propuesta y cómo podemos probarla. Para cambios de interfaz, una captura con un proyecto de ejemplo resulta especialmente útil.
 
 El código propio y la documentación de Literactiva Studio se distribuyen bajo la [licencia MIT](LICENSE). Puedes utilizarlos, modificarlos y redistribuirlos, incluso comercialmente, conservando el aviso de autoría y la licencia en las copias o partes sustanciales.
+
+La portada y la ilustración de *La Cueva del Destino* se distribuyen con autorización como parte de la aventura de ejemplo.
 
 Las dependencias, las [fuentes](public/fonts/print/LICENSE.txt) y los recursos de terceros conservan sus respectivas licencias. La licencia del editor no obliga a publicar bajo MIT los textos ni las ilustraciones que crees con él.
 

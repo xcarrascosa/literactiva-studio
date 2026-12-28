@@ -116,6 +116,7 @@ export async function importWord(buffer: ArrayBuffer, fileName: string) {
     current = createDefaultPage(num, 0, 0);
     current.id = project.id + '-scene-' + project.pages.length;
     current.title = match ? match[2] || '' : title || current.title;
+    if (current.title) current.titleEdited = true;
     const category = marker.split('_')[2]?.toLowerCase();
     if (['ending','death','checkpoint'].includes(category)) current.category = category as PageCategory;
     if (priorImage) { current.image = priorImage; priorImage = undefined; }
@@ -220,8 +221,13 @@ export async function importWord(buffer: ArrayBuffer, fileName: string) {
     else project.credits = prior + value;
   }
   if (!project.pages.length) throw new Error('No se encontró texto ni escenas para importar.');
+  const byId = new Map(project.pages.map(page => [page.id, page.number]));
   for (const { page, anchor, label, number } of pending) {
-    const targetPageId = targets.get(anchor) || numbers.get(number) || null;
+    const linked = targets.get(anchor);
+    if (linked && number !== undefined && byId.get(linked) !== number) {
+      warnings.add(`En la escena #${page.number}, «${label}» indica #${number}, pero el enlace lleva a #${byId.get(linked)}. Se conserva el enlace. Revisa la decisión en el editor.`);
+    }
+    const targetPageId = linked || numbers.get(number) || null;
     if (!targetPageId) warnings.add('Hay decisiones sin destino. Revísalas en Validación.');
     page.choices.push({ id: 'decision-' + (++decisions), text: label, targetPageId });
   }

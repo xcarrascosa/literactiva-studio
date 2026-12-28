@@ -1,3 +1,4 @@
+import { provisionalTitle, sceneLabel } from '@/lib/edition';
 import type { Choice } from '@/types/project';
 import { previewText } from '@/lib/web/assets';
 import { useState, useRef, useEffect } from 'react';
@@ -65,7 +66,7 @@ export function PreviewPanel({ openEditor }: { openEditor: () => void }) {
             </div>
           )}
           {activePage.title && (
-            <h2 className="text-2xl font-bold font-display mb-6">{activePage.title}</h2>
+            <h2 className="text-2xl font-bold font-display mb-6">{provisionalTitle(activePage) ? sceneLabel(currentProject,activePage.number) : activePage.title}</h2>
           )}
           {activePage.image?.position === 'after-title' && (
             <div className="mb-8">

@@ -82,7 +82,7 @@ export default function EbookDialog({ kindle, close }: { kindle: boolean; close:
       if (!cancelled) setFailure(e instanceof DOMException ? 'No se pudo leer una imagen. Comprueba los archivos.' : e.message);
     });
     return () => { cancelled = true; };
-  }, [project]);
+  }, [project, kindle]);
 
   function choose(value: EbookTheme) {
     setTheme(value);

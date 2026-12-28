@@ -4,7 +4,7 @@ La portada, el manual y los ejemplos se generan como páginas estáticas. El edi
 
 ## Preparar y probar
 
-Con Node 22.13 o posterior, desde la raíz del repositorio ejecuta
+Con Node 24 LTS (24.15 o posterior), desde la raíz del repositorio ejecuta
 
 ```sh
 npm ci
@@ -14,7 +14,7 @@ npm run preview:site
 
 Abre la dirección indicada por Vite. Hay que servir la carpeta dist-site por HTTP para usar los módulos JavaScript del editor. La compilación incluye fuentes locales Newsreader y DM Sans con sus licencias OFL. La ilustración de portada se generó para este sitio y las capturas proceden de la versión web del editor.
 
-Cada ruta funciona tanto en la raíz de un dominio como bajo /literactiva-studio/. La versión de los instaladores enlazados se define en website/build.mjs. Actualízala solo cuando existan ambos paquetes y SHA256SUMS.txt en la publicación de GitHub.
+Cada ruta funciona tanto en la raíz de un dominio como bajo /literactiva-studio/. La versión del sitio y sus enlaces de descarga proceden de package.json. Antes de desplegar, el flujo comprueba que la publicación de GitHub ofrece ambos paquetes y SHA256SUMS.txt.
 
 - La portada incluye las descargas, el recorrido del editor y los enlaces a la comunidad.
 - En /manual/ se puede descargar el tutorial El último faro como proyecto.

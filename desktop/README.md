@@ -1,6 +1,6 @@
 # Compilar los instaladores
 
-Ejecuta `npm ci` y `./desktop/package.sh` desde la raíz en Linux con Node 22.13 o posterior, Go 1.22 o posterior, NSIS 3 con las traducciones españolas y dpkg-deb. La carpeta generada desktop/release contiene los paquetes. La compilación ejecuta las pruebas del servidor estático. Para el resto del proyecto ejecuta `npm test`, `npm run lint` y `npx tsc -p tsconfig.app.json --noEmit`.
+Ejecuta `npm ci` y `./desktop/package.sh` desde la raíz en Linux con Node 24 LTS (24.15 o posterior), Go 1.22 o posterior, NSIS 3 con las traducciones españolas y dpkg-deb. La carpeta generada desktop/release contiene los paquetes. La compilación ejecuta las pruebas del servidor estático. Para el resto del proyecto ejecuta `npm test`, `npm run lint` y `npx tsc -p tsconfig.app.json --noEmit`.
 
 El lanzador incrusta la compilación de Vite en el ejecutable y solo sirve archivos estáticos desde 127.0.0.1 en el puerto fijo 46971. Se rechazan peticiones con otro Host o métodos de escritura. No hay un servidor de proyectos ni acceso HTTP al disco del escritor. El puerto y el perfil dedicado mantienen el origen de IndexedDB entre versiones. Cambiarlos sin migración haría que la biblioteca anterior dejara de ser visible. Solo se inicia una instancia a la vez.
 

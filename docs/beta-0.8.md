@@ -1,10 +1,10 @@
-# Literactiva Studio 0.8 · Guía de prueba para Windows
+# Literactiva Studio 0.8.1 Beta · Guía para Windows y Linux
 
-## Actualizar desde la versión 0.7.1
+## Actualizar desde la versión 0.7.1 o 0.8.0
 
 1. Abre tu libro actual y usa **Exportar → Proyecto con imágenes (.literactiva)**. Conserva esa copia fuera de la carpeta de instalación.
-2. Cierra Literactiva, espera unos segundos e instala la versión 0.8.0 sobre la anterior en la misma cuenta de Windows. El instalador de prueba aún no tiene firma digital.
-3. En **Mi biblioteca**, abre tu libro por el título. Se mantienen el perfil, la biblioteca y el historial de la versión 0.7.1.
+2. Cierra Literactiva, espera unos segundos e instala la versión 0.8.1 sobre la anterior con la misma cuenta del sistema. El instalador de prueba aún no tiene firma digital.
+3. En **Mi biblioteca**, abre tu libro por el título. Se mantienen el perfil, la biblioteca y el historial. Si trabajas con seudónimo, comprueba el campo **Autor del libro** en **Portada** antes de publicar.
 
 ## ¿Dónde se guarda el libro?
 
@@ -24,4 +24,11 @@
 - Si en **Validación** aparece un bucle con salida, el lector puede repetir una parte y también avanzar hacia un desenlace. Por ejemplo, puede volver al vestíbulo para explorar otras salas y después salir. Revisa los bucles sin salida.
 - El icono de imagen en la barra del texto abre la galería. Coloca el cursor, elige una imagen y pulsa **Insertar en el texto**. Repite en los puntos que quieras. Los números de la galería indican en qué escenas se usa cada ilustración. La ilustración de escena mantiene sus tres posiciones especiales.
 - En **Portada**, elige una edición antes de cambiar la imagen, el texto o el encuadre. Las demás seguirán usando la general. Para PDF guarda primero el tamaño del papel en el maquetador. El tamaño indicado corresponde al frontal a 300 ppp. Comprueba el lomo y el sangrado en la cubierta completa.
-- En **Exportar → Numeración de escenas**, prueba «Opción» o deja el campo vacío. El cambio afecta a los rótulos automáticos de las exportaciones. Revisa por separado los títulos y las decisiones que contengan literalmente la palabra «Escena».
+- En **Exportar → Numeración de escenas**, prueba «Opción» o deja el campo vacío. El cambio afecta a los rótulos automáticos de las exportaciones. Los títulos provisionales como «Escena 2» se omiten en la exportación. Si quieres conservar literalmente «Escena 2» en un libro antiguo, vuelve a escribir ese título. El texto de las decisiones se conserva.
+
+## Antes de publicar
+
+- Comprueba **Autor del libro** y **Autor en esta portada**. El primero se usa en los datos del libro y puede aparecer aunque la portada tenga el texto oculto. Cambiar el título o la firma del libro actualiza las portadas que aún usaban el texto anterior. Revisa las portadas que hayas personalizado.
+- Espera a que se vea la nueva portada antes de cerrar el libro. Si cambias de proyecto durante la carga, vuelve a seleccionarla en el libro original.
+- Al importar desde Word, revisa los avisos antes de aceptar. Cuando el número escrito y el hipervínculo no coinciden, se conserva el destino del enlace. Corrige el texto o el enlace en Word, o edita la decisión después de importar.
+- En **Validación**, abre una escena con número repetido y pulsa **Asignar el número…** para cambiarla. Se conservan las conexiones. Revisa las referencias que escribiste a mano.

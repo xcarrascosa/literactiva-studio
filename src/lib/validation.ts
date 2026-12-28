@@ -64,9 +64,12 @@ export function validateProject(project: Project): ValidationIssue[] {
   if (!canFinish.has(pages[0].id)) {
     issues.push({ type: 'warning', category: 'structure', message: 'Desde el inicio no se puede llegar a ningún final.' });
   }
+  const seenNumbers = new Set<number>();
   for (const page of pages) {
     const issue = (type: ValidationIssue['type'], category: ValidationIssue['category'], message: string) =>
       issues.push({ type, category, pageId: page.id, pageNumber: page.number, message: '#' + page.number + ' · ' + page.title + ' — ' + message });
+    if (seenNumbers.has(page.number)) issue('error', 'structure', 'Número de escena repetido. Abre esta escena para asignarle un número libre.');
+    seenNumbers.add(page.number);
     if (!reachable.has(page.id)) issue('warning', 'orphan', 'No se puede llegar desde el inicio.');
     if (!plainText(page.content) && !page.image && !/<img\b/i.test(page.content)) issue('warning', 'incomplete', 'Falta el contenido.');
     if (page.isEnding) continue;

@@ -12,16 +12,28 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm test
       - run: npm run build:site
+      - name: Comprobar las descargas de la versión
+        if: github.ref == 'refs/heads/main' && !github.event.repository.private
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          gh release view "v$version" --json isDraft,assets > "$RUNNER_TEMP/release.json"
+          jq -e --arg v "$version" '
+            (.isDraft == false) and
+            ([.assets[] | select(.size > 0) | .name] |
+              contains(["SHA256SUMS.txt", "Literactiva-Studio-\($v)-Windows-x64.exe", "Literactiva-Studio-\($v)-Linux-amd64.deb"]))
+          ' "$RUNNER_TEMP/release.json"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-site

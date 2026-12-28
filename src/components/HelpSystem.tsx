@@ -1,3 +1,4 @@
+import { version } from '../../package.json';
 import { useState } from 'react';
 import { HelpCircle, BookOpen, MapPin, Link2, Image, Download, Upload, Eye, ScrollText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -210,7 +211,7 @@ const topics: HelpTopic[] = [
       },
       {
         heading: '¿Puedo escribir en Word y volver?',
-        body: 'Sí. Usa <strong>Exportar → Word editable</strong> y abre el .docx en Word o LibreOffice. Cada título de escena tiene un marcador. Mantén los títulos, los estilos y los enlaces de decisión. Para volver, pulsa <strong>Importar</strong> en la biblioteca. Comprueba el resumen y abre Validación. El archivo .literactiva conserva el diseño, la posición de las escenas y las preferencias de exportación.',
+        body: 'Sí. Usa <strong>Exportar → Word editable</strong> y abre el .docx en Word o LibreOffice. Cada título de escena tiene un marcador. Mantén los títulos, los estilos y los enlaces de decisión. Si el número de destino y el enlace no coinciden, se conserva el enlace y se muestra un aviso. Para volver, pulsa <strong>Importar</strong> en la biblioteca. Comprueba el resumen y abre Validación. El archivo .literactiva conserva el diseño, la posición de las escenas y las preferencias de exportación.',
       },
       {
         heading: '¿Cómo importo un manuscrito de Word?',
@@ -254,7 +255,7 @@ export function HelpButton() {
               Centro de ayuda
             </DialogTitle>
             <DialogDescription className="text-sm">
-              Aprende a usar Literactiva Studio paso a paso
+              Literactiva Studio · Beta {version}
             </DialogDescription>
           </DialogHeader>
 

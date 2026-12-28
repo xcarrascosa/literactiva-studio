@@ -75,7 +75,7 @@ export default function WebExportDialog({ format, close }: { format: WebFormat; 
       if (!cancelled) setBook(result);
     }).catch(e => { if (!cancelled) setError(e.message); });
     return () => { cancelled = true; };
-  }, [project]);
+  }, [project, format]);
 
   const preview = useMemo(() => {
     try {

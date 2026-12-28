@@ -210,6 +210,9 @@ export default function WorkspacePage() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            <p className="max-w-60 px-2 py-1 text-xs text-muted-foreground break-words">
+              Autor del libro · {currentProject.author.trim() || 'Sin autor'}
+            </p>
             <DropdownMenuItem onSelect={()=>setLabels(true)}>Numeración de escenas…</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setWebFormat('html')} className="text-xs gap-2">
               <FileText className="h-3 w-3" /> HTML autónomo (.html)

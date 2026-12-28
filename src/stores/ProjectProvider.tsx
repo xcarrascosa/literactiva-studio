@@ -1,3 +1,4 @@
+import { updateBookDetails } from '@/lib/edition';
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import {
   Project, BookPage, Choice,
@@ -314,7 +315,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     } catch { return null; }
   };
 
-  const updateProjectTitle: ProjectStore['updateProjectTitle'] = (title) => updateCurrent(p => title === p.title ? p : { ...p, title });
+  const updateProjectTitle: ProjectStore['updateProjectTitle'] = (title) => updateCurrent(p => title === p.title ? p : updateBookDetails(p, {title}));
   const selectPage: ProjectStore['selectPage'] = (id) => setSelectedPageId(id);
 
   const newScene = (x: number, y?: number) => {
@@ -352,9 +353,11 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updatePage: ProjectStore['updatePage'] = (pageId, updates) => {
+    if ('title' in updates && updates.titleEdited === undefined) updates = { ...updates, titleEdited: true };
     const key = 'content' in updates ? 'content' : 'title' in updates ? 'title'
       : updates.image && 'alt' in updates.image && updates.image.alt !== active.current?.pages.find(p => p.id === pageId)?.image?.alt ? 'alt' : null;
-    updateCurrent(p => ({ ...p, pages: p.pages.map(pg => pg.id === pageId ? { ...pg, ...updates } : pg) }),
+    const bookId = currentProject?.id;
+    updateCurrent(p => p.id !== bookId ? p : ({ ...p, pages: p.pages.map(pg => pg.id === pageId ? { ...pg, ...updates } : pg) }),
       key ? key + ':' + pageId : undefined);
   };
 

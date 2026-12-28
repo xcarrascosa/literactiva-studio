@@ -1,3 +1,4 @@
+import { updateBookDetails } from '@/lib/edition';
 import { useState, useRef, useCallback } from 'react';
 import { useProjectStore } from '@/stores/ProjectProvider';
 import { Button } from '@/components/ui/button';
@@ -52,15 +53,18 @@ export function CoverEditor() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const [format,select]=useState<Edition|''>('');
+  const projectId = currentProject?.id;
   const updateCover=useCallback((updates:Partial<CoverConfig>)=>{
     const field=Object.keys(updates)[0];
     updateCurrent(p=>{
+      // FileReader and image decoding may finish after a switch of books.
+      if (p.id !== projectId) return p;
       if(!format)return {...p,cover:{...p.cover,...updates}};
       const covers={...p.settings.covers};
       covers[format]={...(covers[format]??p.cover),...updates};
       return {...p,settings:{...p.settings,covers}};
     },field==='backgroundImage'?undefined:'cover:'+format+field);
-  },[updateCurrent,format]);
+  },[updateCurrent,format,projectId]);
   const [dragging, setDragging] = useState(false);
   const { toast } = useToast();
 
@@ -226,6 +230,15 @@ export function CoverEditor() {
 
         <Separator />
 
+        <div className="space-y-1">
+          <Label htmlFor="book-author">Autor del libro</Label>
+          <Input id="book-author" value={currentProject.author} onChange={event => {
+            const author = event.target.value;
+            updateCurrent(p => updateBookDetails(p, {author}), 'book-author');
+          }} />
+          <p className="text-xs text-muted-foreground">Este nombre se incluye en los datos de las exportaciones, incluso si ocultas el texto de portada.</p>
+        </div>
+
         {/* Text overlay toggle */}
         <div className="flex items-center justify-between">
           <Label className="text-xs">Mostrar texto sobre la imagen</Label>
@@ -259,15 +272,18 @@ export function CoverEditor() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Autor</Label>
+              <Label className="text-xs">Autor en esta portada</Label>
               <Input
                 value={cover.authorText}
                 onChange={e => updateCover({ authorText: e.target.value })}
                 className="h-8 text-sm"
-                placeholder="Tu nombre"
+                placeholder="Nombre en la portada"
                 maxLength={100}
               />
             </div>
+            {cover.authorText !== currentProject.author && (
+              <p role="status" className="text-sm">El nombre de portada difiere del autor del libro. Revisa ambos antes de publicar.</p>
+            )}
             <p className="text-[10px] text-muted-foreground">
               Arrastra el cuadro negro en la vista previa para reposicionar el texto.
             </p>

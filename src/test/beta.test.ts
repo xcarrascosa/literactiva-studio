@@ -25,3 +25,21 @@ it('retains the gallery, edition overrides and map connections in portable books
   expect([...items[0].uses]).toEqual(['Portada kdp','#1','#2']);
   expect(items[1].uses.size).toBe(0);
 });
+
+it('hides only generated titles in numbered editions and keeps the manuscript intact', async () => {
+  const book = createDefaultProject('Isla', '', '', 'Otro');
+  book.settings.prefix = '';
+  book.pages.push(createDefaultPage(2, 0, 100), {...createDefaultPage(3, 0, 200), titleEdited: true});
+  const copy = readProjectFile(await makeProjectFile(book));
+  expect(edition(copy, 'html').pages.map(page => page.title)).toEqual(['Inicio', '', 'Escena 3']);
+  expect(copy.pages[1].title).toBe('Escena 2');
+  expect(sceneLabel(copy, 2)).toBe('2');
+});
+
+it('applies nested defaults when loading a legacy book without a cover or metadata', () => {
+  const copy = readProjectFile(JSON.stringify({id: 'isla', title: 'Isla', pages: [createDefaultPage(1, 0, 0)]}));
+  expect(copy.cover.textPosition).toEqual({ x: 50, y: 50 });
+  expect(copy.cover.backgroundImage).toBeNull();
+  expect(copy.metadata.version).toBe('1.0');
+  expect(copy.settings.pageSize).toBe('A5');
+});
