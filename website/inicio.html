@@ -1,0 +1,93 @@
+<section class="hero wrap" aria-labelledby="titular">
+  <div class="intro">
+    <p class="eyebrow">Editor de librojuegos</p>
+    <h1 id="titular">Una historia.<br><em>Infinitos caminos.</em></h1>
+    <p class="lead">Escribe, conecta y publica tus propios librojuegos. Una herramienta gratuita y de código abierto para crear historias donde el lector decide.</p>
+    <div class="actions">
+      <a class="button" href="#descargar">{{icon:Download}} Descargar gratis</a>
+      <a class="button outline" href="./editor/">Probar online {{icon:ArrowUpRight}}</a>
+    </div>
+    <p class="fine">Windows y Linux <span>·</span> Versión {{version}} beta</p>
+  </div>
+  <img class="engraving" src="./assets/caminos.webp" fetchpriority="high" width="1536" height="1024" alt="De un libro abierto surgen dos senderos hacia un castillo y un bosque. Un viajero debe elegir.">
+</section>
+
+<section id="funciones" class="features" aria-label="Funciones del editor">
+  <div class="wrap feature-grid">
+    <article>{{icon:Feather}}<h2>Escritura sin distracciones</h2><p>Da forma a cada escena con texto, imágenes y estilos.</p></article>
+    <article>{{icon:Workflow}}<h2>Mapa interactivo</h2><p>Conecta decisiones y sigue cada ruta de tu historia de un vistazo.</p></article>
+    <article>{{icon:BookOpenCheck}}<h2>Vista previa</h2><p>Juega como un lector y descubre caminos sin salida antes de publicar.</p></article>
+    <article>{{icon:Files}}<h2>Exportación flexible</h2><p>Lleva tu libro a la web, itch.io, EPUB, PDF o Word.</p></article>
+  </div>
+</section>
+<section class="wrap tour space" aria-labelledby="tour-title">
+  <div class="tour-copy">
+    <p class="eyebrow">Dentro del editor</p>
+    <h2 id="tour-title">Del borrador<br> al <em>librojuego.</em></h2>
+    <div class="steps" aria-label="Vistas del editor">
+      <button aria-pressed="true" data-view="mapa" data-alt="Mapa de decisiones junto al texto de la primera escena"><span>01</span>Traza los caminos</button>
+      <p>Arrastra una conexión de una escena a otra. Abre el texto a la derecha y ajusta el espacio para escribir sin perder el mapa.</p>
+      <button aria-pressed="false" data-view="escribir" data-alt="Editor de El pasadizo con la lista de escenas"><span>02</span>Escribe a tu ritmo</button>
+      <p>Busca una escena por título, número o contenido. Añade ilustraciones desde la galería y vuelve a una versión anterior desde el historial.</p>
+      <button aria-pressed="false" data-view="probar" data-alt="Lectura de una escena y sus opciones"><span>03</span>Prueba cada decisión</button>
+      <p>Empieza en la escena que estás revisando. Sigue las decisiones y comprueba en Validación si algún final es inaccesible.</p>
+      <button aria-pressed="false" data-view="publicar" data-alt="Opciones de exportación y vista previa del libro electrónico"><span>04</span>Prepara tu edición</button>
+      <p>Elige una portada por formato. Adapta la tipografía, la numeración y el índice antes de generar la edición de lectura o de imprenta.</p>
+    </div>
+    <a class="textlink" href="./manual/">Leer el manual {{icon:ArrowRight}}</a>
+  </div>
+  <button class="screen" aria-label="Ampliar captura del editor" aria-haspopup="dialog">
+    <img id="shot" loading="lazy" src="./assets/mapa.webp" alt="Mapa de decisiones junto al texto de la primera escena" width="1366" height="845">
+    <span>{{icon:Maximize2}}</span>
+  </button>
+  <dialog aria-label="Captura ampliada"><button aria-label="Cerrar captura">{{icon:X}}</button><img alt=""></dialog>
+</section>
+<section class="story" id="ejemplo">
+  <div class="wrap">
+    <div class="cover"><img loading="lazy" src="./assets/cueva.webp" alt="Portada del librojuego La Cueva del Destino"></div>
+    <div>
+      <p class="eyebrow">Librojuego de ejemplo</p>
+      <h2>La Cueva del Destino</h2>
+      <p class="lead">La antorcha se apaga. A tu izquierda se abre un pasadizo y a tu derecha una escalera asciende entre las sombras. ¿Por dónde sigues?</p>
+      <p class="details">10 escenas <span>·</span> 14 decisiones <span>·</span> 3 finales</p>
+      <div class="actions">
+        <a class="button" href="./ejemplo/">{{icon:Play}} Jugar ahora</a>
+        <a class="textlink" href="./ejemplo/La-Cueva-del-Destino.literactiva" download>{{icon:Download}} Descargar proyecto</a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="wrap space downloads" id="descargar">
+  <p class="eyebrow">Versión {{version}} beta</p>
+  <h2>Descarga <em>Literactiva Studio.</em></h2>
+  <p class="lead">Escribe sin conexión y guarda tus proyectos en tu ordenador.</p>
+  <div class="platforms">
+    <article>
+      <h3>{{icon:Monitor}} Windows</h3>
+      <p>Para equipos de 64 bits con Edge o Chrome. El instalador de esta beta aún no lleva firma digital.</p>
+      <a class="button" href="{{repo}}/releases/download/v{{version}}/Literactiva-Studio-{{version}}-Windows-x64.exe">{{icon:Download}} Descargar .exe</a>
+    </article>
+    <article>
+      <h3>{{icon:Laptop}} Linux</h3>
+      <p>Para Debian y distribuciones compatibles de 64 bits con Chromium, Chrome o Edge instalado de forma nativa.</p>
+      <a class="button" href="{{repo}}/releases/download/v{{version}}/Literactiva-Studio-{{version}}-Linux-amd64.deb">{{icon:Download}} Descargar .deb</a>
+    </article>
+    <article>
+      <h3>{{icon:Globe}} Navegador</h3>
+      <p>Sin instalación ni registro. Los proyectos se guardan en este navegador. Exporta una copia para llevarla contigo.</p>
+      <a class="button outline" href="./editor/">Abrir editor {{icon:ArrowUpRight}}</a>
+    </article>
+  </div>
+  <p class="fine"><a href="{{repo}}/releases/tag/v{{version}}">Notas de la versión</a> <span>·</span> <a href="{{repo}}/releases/download/v{{version}}/SHA256SUMS.txt">Verificar descargas</a></p>
+</section>
+<section id="comunidad" class="community">
+  <div class="wrap space">
+    <p class="eyebrow">Comunidad</p>
+    <h2>Un proyecto <em>abierto.</em></h2>
+    <p class="lead">Literactiva Studio se distribuye bajo licencia MIT. Puedes mejorar el código, proponer una función o contarnos qué te ha faltado al escribir tu aventura.</p>
+    <div class="actions">
+      <a class="button" href="{{repo}}">{{icon:Github}} Ver en GitHub</a>
+      <a class="textlink" href="{{repo}}/issues/new">Enviar una sugerencia {{icon:ArrowUpRight}}</a>
+    </div>
+  </div>
+</section>

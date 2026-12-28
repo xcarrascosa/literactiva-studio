@@ -1,0 +1,71 @@
+<div class="wrap handbook">
+  <aside>
+    <a class="textlink" href="../">{{icon:ArrowLeft}} Inicio</a>
+    <p>En esta guía</p>
+    <ol>
+      <li><a href="#primer-libro">Tu primer librojuego</a></li>
+      <li><a href="#mapa">Mapa y decisiones</a></li>
+      <li><a href="#guardar">Guardar y recuperar</a></li>
+      <li><a href="#imagenes">Imágenes y portadas</a></li>
+      <li><a href="#pruebas">Probar los caminos</a></li>
+      <li><a href="#exportar">Publicar y editar en Word</a></li>
+    </ol>
+    <a class="button" href="../editor/">Abrir editor {{icon:ArrowUpRight}}</a>
+  </aside>
+  <article class="guide">
+    <p class="eyebrow">Literactiva Studio · {{version}}</p>
+    <h1>Manual del <em>editor.</em></h1>
+    <p class="lead">Vamos a escribir una pequeña aventura con una decisión y dos finales. Puedes seguir los pasos en el navegador o en la aplicación de escritorio.</p>
+    <section id="primer-libro">
+      <h2>Tu primer librojuego</h2>
+      <p>Un librojuego se compone de escenas. Al terminar una, el lector elige qué hacer y pasa a la escena que corresponde a su decisión. El conjunto de todas esas rutas forma el mapa.</p>
+      <p>Abre <strong>Mi biblioteca → Nuevo Proyecto</strong>. Escribe <em>El último faro</em> como título del libro y pulsa <strong>Crear Proyecto</strong>. En la escena inicial, cambia el título a <em>La señal</em> y escribe este párrafo en <strong>Contenido</strong>.</p>
+      <blockquote>Hace diez años que nadie vive en el faro. Esta noche, desde tu barca, ves tres destellos. En el bolsillo llevas la llave de la torre y una caja de cerillas.</blockquote>
+      <ol>
+        <li>En <strong>Decisiones</strong>, pulsa <strong>Añadir</strong>. Escribe «Remar hasta la torre» y pulsa el signo + junto a «Sin destino». Se creará la segunda escena y quedará enlazada.</li>
+        <li>En la primera escena, añade «Responder con tres destellos» y pulsa su signo + para crear la tercera escena.</li>
+        <li>Abre la segunda escena. Titúlala <em>La torre</em>, escribe «La puerta se abre. Tu hermana deja la lámpara en el suelo y corre a abrazarte» y elige la categoría <strong>Final</strong>.</li>
+        <li>En la tercera escena, escribe otro desenlace. ¿Y si tus cerillas guían a un barco perdido hasta la costa? Marca también esta escena como <strong>Final</strong>.</li>
+      </ol>
+      <p>Ya puedes leer tu aventura. Abre <strong>Vista previa</strong> y recorre las dos rutas desde el principio.</p>
+      <a class="textlink" download href="./El-ultimo-faro.literactiva">{{icon:Download}} Descargar El último faro para comparar</a>
+    </section>
+    <section id="mapa">
+      <h2>Mapa y decisiones</h2>
+      <p>Selecciona una tarjeta para editarla. También puedes crear una decisión arrastrando el ratón desde un punto relleno de la escena de origen hasta un punto hueco de la escena de destino. Revisa el texto que verá el lector.</p>
+      <figure><img loading="lazy" src="../assets/mapa.webp" width="1366" height="845" alt="La primera escena del mapa se bifurca hacia El pasadizo y La sala del trono"><figcaption>Mapa de <a href="../ejemplo/">La Cueva del Destino</a>. Una escena puede recibir varios caminos.</figcaption></figure>
+      <p>Arrastra el fondo para desplazarte y usa la rueda para acercar o alejar el mapa. El separador permite ajustar el ancho del editor. En pantallas pequeñas pulsa <strong>Editar escena</strong>. Desde <strong>Escenas</strong> puedes buscar por número, título o texto.</p>
+      <p><strong>Final</strong> y <strong>Muerte</strong> terminan una ruta. <strong>Checkpoint</strong> destaca una escena importante en el mapa. El lector puede continuar y el marcador por sí solo no guarda la partida.</p>
+    </section>
+    <section id="guardar">
+      <h2>Guardar y recuperar</h2>
+      <h3>En el navegador</h3>
+      <p>El editor guarda los cambios en el navegador y el dispositivo que estás usando. Si borras los datos del sitio o cierras una sesión privada, puedes perder esa biblioteca. Antes de cambiar de equipo, de navegador o de dirección web, usa <strong>Exportar → Proyecto con imágenes</strong>. En la nueva biblioteca pulsa <strong>Importar</strong> y elige el archivo <code>.literactiva</code>.</p>
+      <h3>En Windows y Linux</h3>
+      <p>En la aplicación, pulsa <strong>Guardar</strong>, escribe el nombre de la carpeta del proyecto y elige dónde crearla. Con permiso de escritura, los cambios se guardan automáticamente. Si ves «Pendiente», vuelve a pulsar Guardar. Usa <strong>Abrir carpeta…</strong> para retomar un proyecto o <strong>Guardar como…</strong> para cambiar de ubicación conservando la carpeta anterior.</p>
+      <p>El archivo de proyecto incorpora las imágenes. Editar las copias sueltas de la carpeta no cambia las ilustraciones del libro. Si tu navegador no admite el selector de carpetas, descarga una copia desde Exportar.</p>
+      <h3>Antes de reescribir una ruta</h3>
+      <p>En <strong>Historial</strong> crea una versión para poder volver a ella. Las versiones anteriores permanecen en la biblioteca local. Guarda también una copia del proyecto fuera de tu equipo.</p>
+    </section>
+    <section id="imagenes">
+      <h2>Imágenes y portadas</h2>
+      <p>Coloca el cursor entre dos párrafos y pulsa el icono de imagen. Sube una ilustración a la galería, selecciónala, añade una descripción para quienes utilizan lectores de pantalla y pulsa <strong>Insertar en el texto</strong>. Puedes repetirlo tantas veces como quieras. Para trabajar sin conexión usa archivos del dispositivo.</p>
+      <p>En <strong>Portada</strong>, prepara una cubierta general y selecciona otra edición para personalizarla. Si ya incluye el título y el autor, desactiva el texto superpuesto. Usa <strong>Ajustar encuadre</strong> para recortar. Para impresión, elige primero el tamaño del papel y comprueba la cubierta completa con el lomo y el sangrado.</p>
+    </section>
+    <section id="pruebas">
+      <h2>Probar los caminos</h2>
+      <p>Prueba cada decisión desde <strong>Vista previa</strong>. Si corriges una escena avanzada, selecciona esa escena antes de abrir la vista previa y pulsa <strong>Probar desde la escena seleccionada</strong>.</p>
+      <p>En <strong>Validación</strong>, pulsa una incidencia para localizar la escena correspondiente. Corrige las decisiones sin destino y las escenas que el lector nunca podrá alcanzar. Si el lector puede regresar al puerto y desde allí embarcarse hacia el final, el bucle tiene salida y puede ser intencionado.</p>
+      <a class="textlink" href="../ejemplo/" >Jugar a La Cueva del Destino {{icon:ArrowRight}}</a>
+    </section>
+    <section id="exportar">
+      <h2>Publicar y editar en Word</h2>
+      <p>Abre <strong>Exportar → Numeración de escenas</strong>. Elige un prefijo como «Opción» o deja el campo vacío para mostrar solo el número. Selecciona después el formato que necesites.</p>
+      <details open><summary>Web e itch.io</summary><p>El HTML autónomo contiene todo el libro y se puede abrir en el navegador. Para itch.io descarga el ZIP y súbelo sin descomprimir como proyecto HTML. Activa la ejecución en el navegador y prueba el borrador en móvil.</p></details>
+      <details><summary>EPUB y Amazon Kindle</summary><p>Para lectores recientes elige EPUB 3. Para dispositivos antiguos prueba EPUB 2. La opción de Amazon KDP genera un EPUB ajustable para Kindle. Comprueba los enlaces y los saltos con Kindle Previewer antes de publicar.</p></details>
+      <details><summary>PDF de lectura e impresión</summary><p>Elige lectura digital si quieres decisiones enlazadas. Para KDP de tapa blanda o una imprenta, comprueba el tamaño, el papel y la tinta. Revisa la paginación del interior y entrega la cubierta por separado cuando corresponda. Pide una prueba impresa.</p></details>
+      <details><summary>Word editable</summary><p>Exporta un .docx para seguir escribiendo. Conserva los marcadores y los hipervínculos de las decisiones. Para crear una escena en Word usa el estilo <strong>Título 1</strong> y un encabezado como «Escena 4 — El puerto». Puedes escribir «Seguir la luz → Escena 4» en un párrafo independiente. Importar crea un libro nuevo. Revisa su mapa y conserva el original .literactiva.</p></details>
+      <a class="button" href="../editor/">Empezar a escribir {{icon:ArrowUpRight}}</a>
+    </section>
+  </article>
+</div>

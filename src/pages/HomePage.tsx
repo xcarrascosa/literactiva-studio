@@ -67,6 +67,12 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      {import.meta.env.MODE === 'website' && (
+        <nav className="flex items-center justify-between bg-muted px-5 sm:px-10 py-2 text-sm" aria-label="Web de Literactiva">
+          <a className="hover:underline" href="../">← Inicio</a>
+          <a className="hover:underline" href="../manual/">Manual del editor</a>
+        </nav>
+      )}
       <header className="border-b px-5 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[1.65rem] font-bold tracking-[-.055em] font-display">Literactiva <span className="font-normal italic">Studio</span></h1>
         <div className="flex gap-2 items-center">
@@ -127,7 +133,7 @@ export default function HomePage() {
           </section>
           <aside className="md:border-l md:pl-8">
             <h2 className="text-base font-sans font-semibold tracking-normal mb-5">Explora un librojuego</h2>
-            <img className="w-32 rounded shadow-md mb-6" src="/images/portada-demo.jpg" alt="Portada de La Cueva del Destino" />
+            <img className="w-32 rounded shadow-md mb-6" src={import.meta.env.BASE_URL+'images/portada-demo.jpg'} alt="Portada de La Cueva del Destino" />
             <h3 className="text-xl font-display font-bold tracking-tight">La Cueva del Destino</h3>
             <p className="text-sm text-muted-foreground leading-relaxed mt-2">Recorre diez escenas conectadas y prueba varios finales. Puedes editar tu propia copia.</p>
             <Button variant="link" className="px-0" onClick={() => importProject(JSON.stringify(createDemoProject()))}>Cargar plantilla de ejemplo</Button>

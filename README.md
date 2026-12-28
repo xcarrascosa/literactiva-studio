@@ -80,3 +80,7 @@ Puedes proponer mejoras en [Issues](https://github.com/xcarrascosa/literactiva-s
 El código propio y la documentación de Literactiva Studio se distribuyen bajo la [licencia MIT](LICENSE). Puedes utilizarlos, modificarlos y redistribuirlos, incluso comercialmente, conservando el aviso de autoría y la licencia en las copias o partes sustanciales.
 
 Las dependencias, las [fuentes](public/fonts/print/LICENSE.txt) y los recursos de terceros conservan sus respectivas licencias. La licencia del editor no obliga a publicar bajo MIT los textos ni las ilustraciones que crees con él.
+
+## Web oficial
+
+La portada, el manual, las aventuras de ejemplo y el editor online se preparan con `npm run build:site`. Consulta la [guía de la web y de GitHub Pages](website/README.md).
