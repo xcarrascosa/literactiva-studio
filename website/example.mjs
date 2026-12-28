@@ -6,6 +6,7 @@ import { createServer } from 'vite';
 // Use the editor's actual demo and HTML exporter. Give the same scenes
 // stable identifiers so a saved game survives a rebuild of the website.
 export async function makeExample(out) {
+  await mkdir(out, { recursive: true });
   const vite = await createServer({
     configFile: false,
     resolve: { alias: { '@': process.cwd() + '/src' } },
@@ -53,7 +54,6 @@ export async function makeExample(out) {
       'data:image/' + type + ';base64,' + (await readFile(path)).toString('base64');
     book.cover.backgroundImage = await embed('public/images/portada-demo.jpg', 'jpeg');
     book.pages[0].image.url = await embed('src/assets/demo-escena1.png', 'png');
-    await mkdir(out, { recursive: true });
     const html = await exportToHTML(book);
     const back = '<a href="../#ejemplo" style="display:inline-block;color:inherit;padding:1rem 5%;font:1rem system-ui">← Literactiva Studio</a>';
     await writeFile(out + '/index.html', html.replace('<nav id="tools"', back + '<nav id="tools"'));
