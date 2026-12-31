@@ -41,6 +41,9 @@ export async function makeCover(book: Project, source?: string): Promise<Cover> 
   const image = source ? await decode(source) : null;
   const width = image?.naturalWidth ?? 1600;
   const height = image?.naturalHeight ?? 2560;
+  if (image && !book.cover.showTextOverlay && /^data:image\/jpeg;base64,\/9j\//i.test(source)) {
+    return { data: source, width, height };
+  }
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;

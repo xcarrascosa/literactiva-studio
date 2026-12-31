@@ -93,6 +93,10 @@ async function jacket(book: Manuscript, width: number, height: number, spine: nu
 export async function exportToPDF(book: Manuscript, options: PrintSettings, icc?: File, signal?: AbortSignal) {
   const s = settings.parse(options);
   const doc = await PDFDocument.create({ updateMetadata: false });
+  doc.setTitle(book.project.title);
+  doc.setAuthor(book.project.author);
+  doc.setCreator('Literactiva Studio');
+  doc.setLanguage('es');
   const { fonts, measure } = await documentFonts(doc);
   const assets = new Map<string, HTMLImageElement>();
   for (const item of book.images) {

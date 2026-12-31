@@ -57,6 +57,8 @@ a { text-decoration: underline; }
 .actions { margin: 1.4em 0 1em; }
 .action { text-indent: 0; text-align: left; page-break-inside: avoid; ${links[t.choices]} }
 .action a { display: block; }
+.choice-icon { width: 2em; vertical-align: middle; margin-right: .4em; }
+.story img { display: block; margin: 1em auto; page-break-inside: avoid; }
 .ordinal { font-family: ${t.heading}; font-weight: bold; margin-right: 0.5em; }
 .center { text-align: center; text-indent: 0; }
 .finish { text-align: center; font-style: italic; font-size: 1.3em; page-break-after: avoid; }

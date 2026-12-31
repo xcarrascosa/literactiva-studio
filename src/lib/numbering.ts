@@ -50,10 +50,11 @@ export function setOpening(slots: Slot[], id: string) {
 }
 
 export function renumber(book: Project, slots: Slot[]) {
+  const numbered = book.pages.filter(page => !page.unnumbered);
   const plan = new Map(slots.map(s => [s.id, s]));
-  if (numberingError(slots) || slots.length !== book.pages.length || book.pages.some(p => !plan.has(p.id)))
+  if (numberingError(slots) || slots.length !== numbered.length || numbered.some(p => !plan.has(p.id)))
     throw new Error('Revisa la numeración de las escenas.');
-  const pages = book.pages.map(page => {
+  const pages = numbered.map(page => {
     const { number, pinned } = plan.get(page.id);
     return {
       ...page, number,
@@ -65,5 +66,15 @@ export function renumber(book: Project, slots: Slot[]) {
       title: provisionalTitle(page) ? 'Escena ' + number : page.title,
     };
   }).sort((a, b) => a.number - b.number);
-  return { ...book, pages: refreshReferences(pages) };
+  // Keep the front matter and interludes in place, outside the shuffle.
+  const used = new Set(slots.map(s => s.number));
+  let i = 0, spare = 1;
+  const ordered = book.pages.map(page => {
+    if (!page.unnumbered) return pages[i++];
+    if (!used.has(page.number)) { used.add(page.number); return page; }
+    while (used.has(spare)) spare++;
+    used.add(spare);
+    return { ...page, number: spare++ };
+  });
+  return { ...book, pages: refreshReferences(ordered) };
 }

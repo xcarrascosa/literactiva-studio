@@ -87,3 +87,17 @@ describe('EPUB and KDP', () => {
     expect(() => ebookTheme.parse({ ...custom, heading: 'url(foo)' })).toThrow();
   });
 });
+
+it('links optional hints to their exact source and keeps the intro out of numbering', () => {
+  const book = fixture();
+  const { page } = book.scenes[0];
+  Object.assign(page, { unnumbered:true, title:'Reglas', hint:{ label:'Pista', text:'A & B' } });
+  const { spine } = chapters(book, editions[0], 'epub3');
+  const first = spine.find(c => c.id === 'scene-1');
+  expect(first.label).toBe('Reglas');
+  expect(first.body).not.toContain('Escena 1');
+  expect(first.body).toContain('epub:type="noteref" href="hints.xhtml#hint-1"');
+  const hints = spine.find(c => c.id === 'hints');
+  expect(hints.body).toContain('A &amp; B');
+  expect(hints.body).toContain('href="scene-1.xhtml#call"');
+});

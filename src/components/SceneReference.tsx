@@ -29,7 +29,7 @@ export function ReferencePicker({ done }: { done: (scene?: BookPage) => void }) 
   const { currentProject } = useProjectStore();
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
-  const matches = searchScenes(currentProject.pages, query);
+  const matches = searchScenes(currentProject.pages, query).filter(page => !page.unnumbered);
   return <Dialog open onOpenChange={open => { if (!open) done(); }}>
     <DialogContent onCloseAutoFocus={e => e.preventDefault()}>
       <DialogTitle>Enlazar a una escena</DialogTitle>

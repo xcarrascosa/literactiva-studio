@@ -9,7 +9,8 @@ import { Input } from './ui/input';
 
 export function NumberingDialog({ close }: { close: () => void }) {
   const { currentProject: book, updateCurrent } = useProjectStore();
-  const [slots, setSlots] = useState<Slot[]>(() => book.pages.map(({ id, number, pinned }, i) =>
+  const numbered = book.pages.filter(p => !p.unnumbered);
+  const [slots, setSlots] = useState<Slot[]>(() => numbered.map(({ id, number, pinned }, i) =>
     ({ id, number, pinned: i > 0 && pinned })));
   const [prefix, setPrefix] = useState(book.settings.prefix ?? 'Escena');
   const { suggestions } = useMemo(() => writtenReferences(book.pages), [book.pages]);
@@ -18,7 +19,7 @@ export function NumberingDialog({ close }: { close: () => void }) {
   const [expanded, setExpanded] = useState(false);
   const pages = new Map(book.pages.map(p => [p.id, p]));
   const changed = slots.filter(s => s.number !== pages.get(s.id).number).length;
-  const applyPlan = changed > 0 || slots.some(s => !!s.pinned !== !!pages.get(s.id).pinned) || slots[0]?.id !== book.pages[0]?.id;
+  const applyPlan = changed > 0 || slots.some(s => !!s.pinned !== !!pages.get(s.id).pinned) || slots[0]?.id !== numbered[0]?.id;
   const error = applyPlan ? numberingError(slots) : '';
   const count = slots.slice(1).filter(s => !s.pinned).length;
   const distributeNumbers = (shuffle: boolean) => {
@@ -46,6 +47,7 @@ export function NumberingDialog({ close }: { close: () => void }) {
           value={prefix} onChange={e => setPrefix(e.target.value)} />
         <span className="max-w-[35%] truncate">{prefix.trim()} 12</span>
       </div>
+      {numbered.length < book.pages.length && <p className="text-sm text-muted-foreground">Las páginas sin número conservan su posición. El inicio de la parte numerada ocupa el 1.</p>}
       {slots.length > 0 && <>
         <label className="text-sm space-y-1">Escena inicial
           <select className="block h-10 w-full rounded-md border bg-background px-2" value={slots[0].id}

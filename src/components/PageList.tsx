@@ -54,7 +54,7 @@ const ListContent = memo(function ListContent({ pages, selectedPageId, actions: 
         >
           {page === pages[0] && <Home className="h-3.5 w-3.5 text-primary shrink-0" />}
           {categoryIcons[page.category]}
-          <span className="font-mono text-xs text-muted-foreground shrink-0">#{page.number}</span>
+          <span className="font-mono text-xs text-muted-foreground shrink-0">{page.unnumbered ? '§' : '#' + page.number}</span>
           <span className="truncate">{page.title}{page.reviewed && <span className="text-primary" title="Revisada"> ✓</span>}</span>
           <span className="ml-auto text-xs text-muted-foreground">{page.isEnding ? 'Fin' : page.choices.length + '→'}</span>
         </button>

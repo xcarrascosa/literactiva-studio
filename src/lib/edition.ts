@@ -5,10 +5,18 @@ export function provisionalTitle(page: BookPage) {
   return !page.titleEdited && page.title === 'Escena ' + page.number;
 }
 
+export function choiceLabel(text: string, target?: BookPage) {
+  return text.replace(/\{n\}/g, () => target ? (target.unnumbered ? target.title : String(target.number)) : '?');
+}
+
 export function edition(book: Project, format: Edition): Project {
+  const targets = new Map(book.pages.map(page => [page.id, page]));
   const pages = book.pages.map(page => {
     const copy = { ...page };
-    if (provisionalTitle(page)) copy.title = '';
+    copy.choices = page.choices.map(choice => ({
+      ...choice, text: choiceLabel(choice.text, targets.get(choice.targetPageId)),
+    }));
+    if (provisionalTitle(page) && !page.unnumbered) copy.title = '';
     delete copy.notes;
     delete copy.reviewed;
     delete copy.zone;

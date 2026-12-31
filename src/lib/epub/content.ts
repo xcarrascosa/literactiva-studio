@@ -11,7 +11,7 @@ export type Manuscript = {
   cover: Cover;
   images: Illustration[];
   credits: string;
-  scenes: { page: BookPage; content: string; image: string; imagePath?: string }[];
+  scenes: { page: BookPage; content: string; image: string; iconPath?: string; imagePath?: string }[];
 };
 
 function characters(text: string) {
@@ -39,7 +39,8 @@ export function checkStory(project: Project) {
 export function xhtmlFragment(html: string, images: Illustration[]) {
   const root = document.createElement('template');
   root.innerHTML = html;
-  const body = document.createElement('div');
+  // Keep relative paths inert until the reader opens the packaged book.
+  const body = root.content.ownerDocument.createElement('div');
   body.className = 'story';
   body.append(root.content);
   for (const element of body.querySelectorAll('img[data-asset]')) {
@@ -51,7 +52,7 @@ export function xhtmlFragment(html: string, images: Illustration[]) {
     a.removeAttribute('rel');
   }
   for (const el of body.querySelectorAll('s,del,u,mark')) {
-    const span = document.createElement('span');
+    const span = body.ownerDocument.createElement('span');
     span.className = el.matches('s,del') ? 'strike' : 'underline';
     span.append(...el.childNodes);
     el.replaceWith(span);
@@ -65,7 +66,7 @@ export function xhtmlFragment(html: string, images: Illustration[]) {
         line = undefined;
       } else if (node.textContent.trim() || node.nodeType === Node.ELEMENT_NODE || line) {
         if (!line) {
-          line = document.createElement('p');
+          line = body.ownerDocument.createElement('p');
           container.insertBefore(line, node);
         }
         line.append(node);
@@ -85,20 +86,22 @@ export async function prepareManuscript(project: Project): Promise<Manuscript> {
   const media = new WebAssets();
   const credits = await renderText(project.credits, media, 'los créditos');
   const destinationsById = sceneIndex(project.pages);
-  const raw: { page: BookPage; content: string; image: number | null }[] = [];
+  const raw: { page: BookPage; content: string; icon: number | null; image: number | null }[] = [];
   for (const page of project.pages) {
     const where = 'la escena ' + page.number;
     const content = await renderText(page.content, media, where, page.title, { scenes: destinationsById, format: 'ebook' });
     const image = page.image ? await media.add(page.image.url, where) : null;
-    raw.push({ page, content, image });
+    const icon = page.choiceIcon ? await media.add(page.choiceIcon, where) : null;
+    raw.push({ page, content, image, icon });
   }
   const images: Illustration[] = [];
   for (const source of media.images) images.push(await compatibleImage(source));
   return {
     project, cover, images,
     credits: credits.replace(/<\/?p>|<br>/g, '').trim() ? xhtmlFragment(credits, images) : '',
-    scenes: raw.map(({ page, content, image }) => ({
+    scenes: raw.map(({ page, content, image, icon }) => ({
       page, content: xhtmlFragment(content, images),
+      iconPath: icon === null ? undefined : images[icon].path,
       imagePath: image === null ? undefined : images[image].path,
       image: image === null ? '' : `<p class="picture"><img alt="${xml(page.image.alt || '')}" src="${images[image].path}" /></p>`,
     })),
@@ -110,20 +113,31 @@ export function chapters(book: Manuscript, theme: EbookTheme, profile: Profile) 
   const destinations = new Map(scenes.map(({ page }, i) => [page.id, 'scene-' + (i + 1) + '.xhtml']));
   const divider = theme.ornament === 'none' ? '' : theme.ornament === 'stars'
     ? '<p class="divider">* &#160; * &#160; *</p>' : '<div class="divider rule"></div>';
-  const entries: Chapter[] = scenes.map(({ page, content, image }, i) => {
+  const hints: string[] = [];
+  const entries: Chapter[] = scenes.map(({ page, content, image, iconPath }, i) => {
     const number = sceneLabel(project,page.number);
-    const label = theme.index === 'titles' && page.title ? number + ' · ' + page.title : number;
+    const label = page.unnumbered ? page.title || 'Introducción' : theme.index === 'titles' && page.title ? number + ' · ' + page.title : number;
     const position = (pos: string) => page.image?.position === pos ? image : '';
     const ending = page.category === 'death' ? 'Has muerto' : page.category === 'checkpoint' ? 'Continuará' : 'Fin';
+    let hint = '';
+    if (page.hint?.text.trim()) {
+      const title = xml(page.hint.label || 'Pista');
+      const note = 'hint-' + (i + 1);
+      const noteType = profile === 'epub3' ? ' epub:type="footnote"' : '';
+      const linkType = profile === 'epub3' ? ' epub:type="noteref"' : '';
+      hint = `<p class="center" id="call"><a${linkType} href="hints.xhtml#${note}">${title}</a></p>`;
+      hints.push(`<div id="${note}"${noteType}><h2>${title}</h2><p>${xml(page.hint.text)}</p><p class="center"><a href="${destinations.get(page.id)}#call">Volver a ${xml(label)}</a></p></div>`);
+    }
+    const marker = (n: number) => iconPath ? `<img class="choice-icon" src="${iconPath}" alt="" /> ` : `<span class="ordinal">${n + 1}.</span> `;
     const choices = page.choices.map((choice, n) =>
-      `<p class="action"><a href="${destinations.get(choice.targetPageId)}"><span class="ordinal">${n + 1}.</span> ${xml(choice.text)}</a></p>`).join('\n');
+      `<p class="action"><a href="${destinations.get(choice.targetPageId)}">${marker(n)}${xml(choice.text)}</a></p>`).join('\n');
     const end = `<p class="finish">${page.isEnding ? ending : 'Sin decisiones'}</p><p class="center"><a href="scene-1.xhtml">Volver a empezar</a></p>`;
     return {
       id: 'scene-' + (i + 1), label,
-      body: `${position('before-title')}${page.title ? '<p class="label">' + xml(number) + '</p>' : ''}
+      body: `${position('before-title')}${page.title && !page.unnumbered ? '<p class="label">' + xml(number) + '</p>' : ''}
 <h1>${xml(page.title || number)}</h1>${position('after-title')}
 ${content}${position('end-of-text')}${divider}
-<div class="actions">${page.isEnding || (!choices && !content.includes('href="scene-')) ? end : choices}</div>`,
+<div class="actions">${page.isEnding || (!choices && !content.includes('href="scene-')) ? end : choices}</div>${hint}`,
     };
   });
   const start = '<p class="center"><a href="scene-1.xhtml">Empezar la aventura</a></p>';
@@ -136,10 +150,12 @@ ${content}${position('end-of-text')}${divider}
     id: 'title', label: 'Portadilla',
     body: `<div class="title"><p class="label">${xml(project.genre)}</p><h1>${xml(project.title)}</h1>
       ${project.author ? '<p class="author">' + xml(project.author) + '</p>' : ''}${divider}
+      ${project.description ? '<p>' + xml(project.description) + '</p>' : ''}
       <p class="center">Elige una opción al final de cada escena para seguir tu camino.</p>
       ${start}<p class="center"><a href="contents.xhtml">Índice</a></p></div>`,
   });
   if (credits) front.push({ id: 'credits', label: 'Créditos', body: '<h1>Créditos</h1>' + credits });
+  if (hints.length) entries.push({ id: 'hints', label: 'Pistas', body: '<h1>Pistas</h1>' + hints.join('') });
   const list = [...front.filter(c => c.id !== 'cover'), ...entries];
   const toc = list.map(c => `<li><a href="${c.id}.xhtml">${xml(c.label)}</a></li>`).join('\n');
   const index = { id: 'contents', label: 'Índice', body: `<h1>Índice</h1><ol class="contents">${toc}</ol>` };

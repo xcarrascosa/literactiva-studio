@@ -45,7 +45,10 @@
 
   function show(next) {
     if (!next) return;
-    if (active) active.hidden = true;
+    if (active) {
+      active.hidden = true;
+      active.querySelectorAll('details.hint').forEach(el => { el.open = false; });
+    }
     active = next;
     for (const img of active.querySelectorAll('img[data-asset]')) {
       if (!img.hasAttribute('src')) img.src = images[img.dataset.asset];

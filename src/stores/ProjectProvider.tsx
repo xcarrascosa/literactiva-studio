@@ -355,7 +355,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
 
   const updatePage: ProjectStore['updatePage'] = (pageId, updates) => {
     if ('title' in updates && updates.titleEdited === undefined) updates = { ...updates, titleEdited: true };
-    const key = 'notes' in updates ? 'notes' : 'zone' in updates ? 'zone' : 'content' in updates ? 'content' : 'title' in updates ? 'title'
+    const key = 'hint' in updates ? 'hint' : 'notes' in updates ? 'notes' : 'zone' in updates ? 'zone' : 'content' in updates ? 'content' : 'title' in updates ? 'title'
       : updates.image && 'alt' in updates.image && updates.image.alt !== active.current?.pages.find(p => p.id === pageId)?.image?.alt ? 'alt' : null;
     const bookId = currentProject?.id;
     updateCurrent(p => p.id !== bookId ? p : ({ ...p, pages: p.pages.map(pg => pg.id === pageId ? { ...pg, ...updates } : pg) }),

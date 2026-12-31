@@ -7,7 +7,7 @@ export interface Suggestion { key: string; source: number; context: string; targ
 
 export function writtenReferences(pages: BookPage[], selected = new Set<string>()) {
   const targets = new Map<number, BookPage | null>();
-  for (const page of pages) targets.set(page.number, targets.has(page.number) ? null : page);
+  for (const page of pages) if (!page.unnumbered) targets.set(page.number, targets.has(page.number) ? null : page);
   const suggestions: Suggestion[] = [];
   const updated = pages.map((page, i) => {
     if (!page.content.match(phrase)) return page;

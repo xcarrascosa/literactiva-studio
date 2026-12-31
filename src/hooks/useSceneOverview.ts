@@ -7,7 +7,7 @@ import type { BookPage } from '@/types/project';
 function sameStructure(a: BookPage[], b: BookPage[]) {
   return a.length === b.length && a.every((p, i) => {
     const q = b[i];
-    return p === q || (p.id === q.id && p.number === q.number && p.category === q.category
+    return p === q || (p.id === q.id && p.number === q.number && p.unnumbered === q.unnumbered && p.category === q.category
       && p.isEnding === q.isEnding && p.position === q.position && p.title === q.title
       && p.choices === q.choices && p.zone === q.zone && p.reviewed === q.reviewed);
   });

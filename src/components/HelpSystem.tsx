@@ -30,6 +30,14 @@ const topics: HelpTopic[] = [
         body: 'No. Todo se hace de forma visual: escribes el texto, creas las opciones que verá el lector y las conectas a otras escenas arrastrando o seleccionando de una lista. No hace falta ningún conocimiento técnico.',
       },
       {
+        heading: '¿Cómo preparo el prólogo y las pistas?',
+        body: 'En <strong>Pistas y presentación</strong>, marca las páginas que deban conservar su lugar al barajar, como el prólogo o las reglas. Se publicarán con su título y sin número. Puedes añadir una pista desplegable en la web o enlazada en EPUB y PDF, con vuelta a la decisión. También puedes elegir un icono para las opciones de la escena.',
+      },
+      {
+        heading: '¿Cómo escribo el destino en una decisión?',
+        body: 'Escribe <strong>Pasa a la sección {n}</strong> y elige el destino. En la vista previa y al exportar, {n} se sustituye por el número actual o el título de la página sin número.',
+      },
+      {
         heading: '¿Qué es una escena?',
         body: 'Cada <strong>escena</strong> es un fragmento de tu historia. El lector lee la escena y luego elige una opción que le lleva a otra escena. Una escena podría ocupar <strong>varias páginas reales</strong> al exportar a PDF o ePub.',
       },
@@ -44,6 +52,14 @@ const topics: HelpTopic[] = [
     icon: <MapPin className="h-4 w-4" />,
     title: 'Crear y editar escenas',
     sections: [
+      {
+        heading: '¿Cómo preparo el prólogo y las pistas?',
+        body: 'En <strong>Pistas y presentación</strong>, marca las páginas que deban conservar su lugar al barajar, como el prólogo o las reglas. Se publicarán con su título y sin número. Puedes añadir una pista desplegable en la web o enlazada en EPUB y PDF, con vuelta a la decisión. También puedes elegir un icono para las opciones de la escena.',
+      },
+      {
+        heading: '¿Cómo escribo el destino en una decisión?',
+        body: 'Escribe <strong>Pasa a la sección {n}</strong> y elige el destino. En la vista previa y al exportar, {n} se sustituye por el número actual o el título de la página sin número.',
+      },
       {
         heading: '¿Qué es una escena?',
         body: 'Cada escena es un fragmento de tu historia. El lector lee el texto y luego elige una opción (decisión) que le lleva a otra escena.',

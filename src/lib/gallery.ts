@@ -19,6 +19,7 @@ export function inventory(book: Project) {
   body(book.credits,'Créditos');
   for (const p of book.pages) {
     const label='#'+p.number;
+    if (p.choiceIcon) add(p.choiceIcon, 'Icono de decisión', label);
     if (p.image) add(p.image.url,p.image.alt,label);
     body(p.content,label);
   }

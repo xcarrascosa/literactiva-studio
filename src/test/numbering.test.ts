@@ -105,3 +105,23 @@ it('only converts individually approved prose references and skips unrelated num
   book.pages[2].number = 2;
   expect(writtenReferences(book.pages).suggestions.map(s => s.target.number)).toEqual([9]);
 });
+
+it('preserves unnumbered introductions and resolves choice numbers only in the reader', async () => {
+  const book = adventure();
+  const intro = createDefaultPage(4, 0, 0);
+  intro.title = 'Preámbulo';
+  intro.unnumbered = true;
+  intro.hint = { label: 'Ayuda', text: 'Mira <aquí>' };
+  intro.choiceIcon = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+  intro.choices = [{id:'go', text:'Ir a {n}', targetPageId:book.pages[1].id}];
+  const slots = distribute(book.pages, true, () => 0);
+  book.pages.unshift(intro);
+  const updated = renumber(readProjectFile(await makeProjectFile(book)), slots);
+  expect(updated.pages[0]).toMatchObject(intro);
+  const reader = edition(updated, 'html');
+  expect(reader.pages[0].choices[0].text).toBe('Ir a 3');
+  expect(updated.pages[0].choices[0].text).toBe('Ir a {n}');
+  const {markup} = await prepareWebBook(reader);
+  expect(markup).toContain('<details class="hint"><summary>Ayuda</summary><p>Mira &lt;aquí&gt;</p>');
+  expect(markup).not.toContain('Escena 4');
+});

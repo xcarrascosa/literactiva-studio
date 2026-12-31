@@ -106,3 +106,7 @@ dialog::backdrop { background: #0009 }
   main > section { animation: reveal .26s ease-out }
   @keyframes reveal { from { opacity: .25; transform: translateY(5px) } }
 }
+.sheet .choice img { flex: none; width: 2.3em; height: auto; margin: 0; border-radius: 0 }
+.hint { margin: 1.5em 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 1em }
+.hint summary { cursor: pointer; color: var(--accent); font-weight: bold }
+.hint p { margin: 1em 0 0; line-height: 1.65; white-space: pre-line }

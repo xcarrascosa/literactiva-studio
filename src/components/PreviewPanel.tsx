@@ -1,5 +1,5 @@
 import { sceneIndex, references } from '@/lib/sceneReferences';
-import { provisionalTitle, sceneLabel } from '@/lib/edition';
+import { choiceLabel, provisionalTitle, sceneLabel } from '@/lib/edition';
 import type { Choice } from '@/types/project';
 import { previewText } from '@/lib/web/assets';
 import { useState, useRef, useEffect } from 'react';
@@ -66,6 +66,7 @@ export function PreviewPanel({ openEditor }: { openEditor: () => void }) {
               <img src={activePage.image.url} alt={activePage.image.alt || ''} className="w-full rounded-lg border border-border" style={{ objectFit: 'cover', maxHeight: '300px' }} />
             </div>
           )}
+          {!activePage.unnumbered && !activePage.title && <h2 className="text-2xl font-display mb-6">{sceneLabel(currentProject,activePage.number)}</h2>}
           {activePage.title && (
             <h2 className="text-2xl font-bold font-display mb-6">{provisionalTitle(activePage) ? sceneLabel(currentProject,activePage.number) : activePage.title}</h2>
           )}
@@ -91,6 +92,10 @@ export function PreviewPanel({ openEditor }: { openEditor: () => void }) {
             </div>
           )}
 
+          {activePage.hint?.text.trim() && <details key={activePage.id} className="mb-5 text-primary">
+            <summary className="cursor-pointer">{activePage.hint.label || 'Pista'}</summary>
+            <p className="whitespace-pre-line text-foreground mt-3">{activePage.hint.text}</p>
+          </details>}
           {activePage.isEnding ? (
             <div className="text-center py-6">
               <p className="text-primary font-narrative italic text-lg mb-4">— FIN —</p>
@@ -115,8 +120,8 @@ export function PreviewPanel({ openEditor }: { openEditor: () => void }) {
                       : "border-border/50 text-muted-foreground cursor-not-allowed opacity-50"
                   )}
                 >
-                  <ArrowRight className="h-4 w-4 shrink-0 text-primary" />
-                  <span className="text-base font-narrative">{choice.text || '(opción vacía)'}{!currentProject.pages.some(p => p.id === choice.targetPageId) && ' · Sin destino'}</span>
+                  {activePage.choiceIcon ? <img src={activePage.choiceIcon} alt="" className="h-8 w-8 object-contain" /> : <ArrowRight className="h-4 w-4 shrink-0 text-primary" />}
+                  <span className="text-base font-narrative">{choiceLabel(choice.text, currentProject.pages.find(p => p.id === choice.targetPageId)) || '(opción vacía)'}{!currentProject.pages.some(p => p.id === choice.targetPageId) && ' · Sin destino'}</span>
                 </button>
               ))}
               {activePage.choices.length === 0 && !references(activePage.content).length && (

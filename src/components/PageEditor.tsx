@@ -91,7 +91,7 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
     <div className={onExpand ? 'p-3 space-y-3' : 'p-4 sm:p-6 space-y-5 animate-fade-in max-w-3xl mx-auto'}>
       {/* Header */}
       <div className="flex flex-wrap items-center gap-1">
-        <span className="font-mono text-xs text-muted-foreground mr-auto">Escena #{page.number}</span>
+        <span className="font-mono text-xs text-muted-foreground mr-auto">{page.unnumbered ? 'Sin número' : 'Escena #' + page.number}</span>
         {onExpand && <Button variant="outline" size="sm" onClick={onExpand}>Escribir</Button>}
         {onToggleList && <Button variant="outline" size="sm" className="hidden md:flex" onClick={onToggleList}>{focus ? 'Mostrar lista' : 'Ocultar lista'}</Button>}
         <Button variant="ghost" size="sm" className="px-2" onClick={() => duplicatePage(page)}>
@@ -138,7 +138,7 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
           className="h-12 text-xl font-display"
           placeholder="Título de la escena"
         />
-        {provisionalTitle(page) && <p className="text-xs text-muted-foreground">
+        {!page.unnumbered && provisionalTitle(page) && <p className="text-xs text-muted-foreground">
           Título provisional. Al exportar se usará la numeración elegida. Escribe un título para añadirlo al número.
         </p>}
       </div>
@@ -243,6 +243,37 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
       </details>
       <Separator />
 
+      <details className="text-sm space-y-3" key={'extras-' + page.id}>
+        <summary className="cursor-pointer font-medium">Pistas y presentación{page.hint?.text ? ' · Con pista' : ''}</summary>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" className="accent-primary" checked={!!page.unnumbered}
+            onChange={e => updatePage(page.id, { unnumbered: e.target.checked, pinned: undefined })} />
+          Página sin número (prólogo, reglas o interludio)
+        </label>
+        <p className="text-muted-foreground">Al barajar, estas páginas mantienen su posición. Usa un título para identificarlas.</p>
+        <Label className="block" htmlFor="hint-label">Título de la pista</Label>
+        <Input id="hint-label" placeholder="Pista" value={page.hint?.label ?? ''}
+          onChange={e => updatePage(page.id, { hint: { label: e.target.value, text: page.hint?.text ?? '' } })} />
+        <Label className="block" htmlFor="hint-text">Pista opcional para el lector</Label>
+        <textarea id="hint-text" className="w-full bg-background rounded-md border p-3" rows={3}
+          value={page.hint?.text ?? ''} placeholder="Déjala vacía si no hay pista."
+          onChange={e => updatePage(page.id, { hint: { label: page.hint?.label ?? '', text: e.target.value } })} />
+        <p className="text-muted-foreground">En la web el lector puede desplegarla. En EPUB y PDF tendrá enlaces de ida y vuelta.</p>
+        <label className="block">Icono de las decisiones
+          <input type="file" className="block w-full mt-2" accept="image/gif,image/png,image/jpeg,image/webp" onChange={e => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            if (file.size > 1024 * 1024 || !/^image\/(gif|png|jpeg|webp)$/.test(file.type)) return alert('Elige una imagen de hasta 1 MB.');
+            const reader = new FileReader();
+            reader.onload = () => updatePage(page.id, { choiceIcon: String(reader.result) });
+            reader.readAsDataURL(file);
+            e.target.value = '';
+          }} />
+        </label>
+        {page.choiceIcon && <Button variant="outline" size="sm" onClick={() => updatePage(page.id, { choiceIcon: undefined })}>
+          <img alt="" className="w-6 h-6 mr-2 object-contain" src={page.choiceIcon} /> Quitar icono
+        </Button>}
+      </details>
       {/* Choices */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
@@ -260,6 +291,9 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
           <p className="text-sm text-muted-foreground italic">{page.choices.length ? 'Las decisiones quedan desactivadas en los finales. Cambia a Normal o Checkpoint para recuperarlas.' : 'La aventura termina en esta escena.'}</p>
         )}
 
+        {!page.isEnding && !!page.choices.length && <p className="text-xs text-muted-foreground">
+          Escribe <code>{'{n}'}</code> para incluir el número del destino en el texto de una decisión. Se actualizará al barajar.
+        </p>}
         {!page.isEnding && page.choices.map((choice, i) => (
           <div key={choice.id} className="rounded-lg border border-border bg-surface p-3 space-y-2">
             <div className="flex items-start gap-2">

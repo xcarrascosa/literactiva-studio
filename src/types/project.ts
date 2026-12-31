@@ -29,6 +29,9 @@ export interface BookPage {
   title: string;
   titleEdited?: boolean;
   pinned?: boolean;
+  unnumbered?: boolean;
+  hint?: { label: string; text: string };
+  choiceIcon?: string;
   notes?: string;
   reviewed?: boolean;
   zone?: string;

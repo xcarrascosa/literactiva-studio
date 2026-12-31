@@ -13,7 +13,7 @@ export type Dimensions = Map<string, { width: number; height: number }>;
 
 export function layout(book: Manuscript, s: PrintSettings, measure: Measure, images: Dimensions) {
   const { project } = book;
-  const scenes = book.scenes.map(({ page, content, imagePath }) => ({ page, body: blocks(content), imagePath }));
+  const scenes = book.scenes.map(({ page, content, imagePath, iconPath }) => ({ page, body: blocks(content), imagePath, iconPath }));
   let count = 0;
   for (;;) {
     const result = compose(count);
@@ -38,6 +38,14 @@ export function layout(book: Manuscript, s: PrintSettings, measure: Measure, ima
     const sheets: Sheet[] = [];
     const destinations = new Map<string, number>();
     const warnings = new Set<string>();
+    const hints: { title: string; text: string; back: string; id: string; label: string }[] = [];
+    // Reserve destinations separately from imported scene ids.
+    const reserved = new Set(scenes.map(s => s.page.id));
+    function extraId(id: string) {
+      while (reserved.has(id)) id += '_';
+      reserved.add(id);
+      return id;
+    }
     let sheet: Sheet;
     let left = 0;
     let y = top;
@@ -104,7 +112,9 @@ export function layout(book: Manuscript, s: PrintSettings, measure: Measure, ima
     function picture(path: string, before = false) {
       const img = images.get(path);
       if (!img) throw new Error('Falta una ilustración en ' + running);
-      const ratio = Math.min(column / img.width, depth * 0.46 / img.height, digital ? 1 : 72 / 300);
+      const available = bottom - y - (before ? 98 : 2 * lh + 12);
+      const maxHeight = digital ? Math.min(depth * 0.72, available > depth * 0.4 ? available : depth) : depth * 0.46;
+      const ratio = Math.min(column / img.width, maxHeight / img.height, digital ? 0.82 : 72 / 300);
       const w = img.width * ratio;
       const h = img.height * ratio;
       ensure(h + (before ? 98 : 2 * lh + 12));
@@ -158,24 +168,34 @@ export function layout(book: Manuscript, s: PrintSettings, measure: Measure, ima
         previous = block.kind;
       }
     }
-    function reference(label: string, target: string, index = false) {
+    function referenceLayout(label: string, index: boolean, icon?: string) {
       const pt = index ? 10 : Math.max(10, size - 0.5);
       const step = pt * 1.38;
       const reserve = 52;
-      const span = column - reserve;
+      const inset = icon ? 30 : 0;
+      const span = column - reserve - inset;
       const lines = wrap([{ text: label, face: index ? 'normal' : 'bold' }], pt, measure, span);
+      return { pt, step, inset, span, lines, height: lines.length * step + 18 };
+    }
+    function reference(label: string, target: string, index = false, icon?: string) {
+      const { pt, step, inset, span, lines, height } = referenceLayout(label, index, icon);
       if (!lines.length) return;
-      ensure(Math.min(depth, lines.length * step + 18));
+      ensure(Math.min(depth, height));
       let i = 0;
       while (i < lines.length) {
         ensure(step + 18);
         const start = y;
         rule(y, left, left + column, index ? 0.78 : 0.48);
         y += 7;
+        if (icon) {
+          const image = images.get(icon);
+          const scale = Math.min(20 / image.width, 20 / image.height);
+          sheet.items.push({kind:'picture', path: icon, x: left, y: start + 4, w: image.width * scale, h: image.height * scale});
+        }
         const take = Math.max(1, Math.floor((bottom - y - 6) / step));
         const chunk = lines.slice(i, i + take);
         for (const line of chunk) {
-          drawRow(line, pt, left, span, 'left');
+          drawRow(line, pt, left + inset, span, 'left');
           y += step;
         }
         text('', left + column, y - step + pt, 9, 'sans', target);
@@ -201,6 +221,10 @@ export function layout(book: Manuscript, s: PrintSettings, measure: Measure, ima
     rule(y, left + column * 0.4, left + column * 0.6, 0);
     y += 18;
     title(project.author, 14, 'center', 'italic');
+    if (digital && project.description) {
+      y += lh * 1.5;
+      body([{kind:'text', spans:[{ text: project.description, face:'normal' }]}]);
+    }
     running = 'Créditos';
     page(running, false);
     if (book.credits) {
@@ -221,15 +245,17 @@ export function layout(book: Manuscript, s: PrintSettings, measure: Measure, ima
     reference('Empezar la aventura', scenes[0].page.id);
     if (!digital && sheets.length % 2) page('Verso de cortesía', false);
 
-    for (const { page: scene, body: story, imagePath } of scenes) {
-      running = sceneLabel(project,scene.number) + (scene.title ? ' · ' + scene.title : '');
+    for (const { page: scene, body: story, imagePath, iconPath } of scenes) {
+      running = scene.unnumbered ? scene.title : sceneLabel(project,scene.number) + (scene.title ? ' · ' + scene.title : '');
       page(running);
       destinations.set(scene.id, sheets.length);
       if (scene.image?.position === 'before-title') picture(imagePath, true);
       const label = project.settings.prefix===undefined ? 'ESCENA  /  ' + String(scene.number).padStart(2, '0') : sceneLabel(project,scene.number);
-      if (classic) center(label, y + 9, 9, 'sans');
-      else text(label, left, y + 9, 9, 'sans');
-      y += 17;
+      if (!scene.unnumbered) {
+        if (classic) center(label, y + 11, 12, 'sans');
+        else text(label, left, y + 11, 12, 'sans');
+        y += 17;
+      }
       title(scene.title, modern ? 22 : classic ? 24 : 18);
       y += lh;
       if (scene.image?.position === 'after-title') picture(imagePath);
@@ -243,8 +269,20 @@ export function layout(book: Manuscript, s: PrintSettings, measure: Measure, ima
         reference('Volver a empezar', scenes[0].page.id);
       } else {
         if (!scene.choices.length && !story.some(b => b.spans.some(span => span.sceneIndex !== undefined))) warnings.add(running + ' · No tiene decisiones ni está marcada como final.');
-        if (scene.choices.length > 1) ensure(2 * (lh + 16));
-        for (const choice of scene.choices) reference(choice.text, choice.targetPageId);
+        if (scene.choices.length > 1 || scene.hint?.text.trim()) {
+          const hintHeight = scene.hint?.text.trim() ? referenceLayout(scene.hint.label || 'Pista', false).height : 0;
+          const group = scene.choices.reduce((h, c) => h + referenceLayout(c.text, false, iconPath).height, hintHeight);
+          ensure(group <= depth ? group : 2 * (lh + 16));
+        }
+        for (const choice of scene.choices) reference(choice.text, choice.targetPageId, false, iconPath);
+      }
+      if (scene.hint?.text.trim()) {
+        const id = extraId('hint-' + hints.length);
+        const back = extraId('back-' + hints.length);
+        const title = scene.hint.label || 'Pista';
+        reference(title, id);
+        destinations.set(back, sheets.length);
+        hints.push({ title, text: scene.hint.text, id, back, label: running });
       }
       if (s.journal) {
         page('Cuaderno · ' + running);
@@ -261,13 +299,30 @@ export function layout(book: Manuscript, s: PrintSettings, measure: Measure, ima
         }
       }
     }
+    if (hints.length) {
+      running = 'Pistas';
+      page(running);
+      title(running, 20);
+      y += lh;
+      for (const hint of hints) {
+        const lines = wrap([{text:hint.text, face:'normal'}], size, measure, column).length;
+        ensure((lines + 5) * lh);
+        destinations.set(hint.id, sheets.length);
+        title(hint.title, 13, 'left', 'bold');
+        y += 5;
+        body([{kind:'text', spans:[{text:hint.text, face:'normal'}]}]);
+        y += 6;
+        reference('Volver a ' + hint.label, hint.back, true);
+        y += lh;
+      }
+    }
     if (theme.index !== 'none') {
       running = 'Índice de escenas';
       page(running);
       title(running, 20);
       y += 16;
       for (const { page: scene } of scenes) {
-        reference(sceneLabel(project,scene.number) + (theme.index === 'titles' && scene.title ? '   ·   ' + scene.title : ''), scene.id, true);
+        reference(scene.unnumbered ? scene.title : sceneLabel(project,scene.number) + (theme.index === 'titles' && scene.title ? '   ·   ' + scene.title : ''), scene.id, true);
       }
     }
     if (!digital && sheets.length % 2) page('Verso de cortesía', false);

@@ -30,6 +30,9 @@ const schema = z.object({
     .prefault(() => ({ created: new Date().toISOString(), modified: new Date().toISOString() })),
   pages: z.array(z.object({
     id, number: z.number().int(), title: z.string(), titleEdited: z.boolean().optional(),
+    unnumbered: z.boolean().optional(),
+    hint: z.object({ label: z.string(), text: z.string() }).optional(),
+    choiceIcon: z.string().regex(/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/i).optional(),
     pinned: z.boolean().optional(), notes: z.string().optional(), reviewed: z.boolean().optional(),
     zone: z.string().optional(), content: z.string(), position: point,
     image: z.object({ url: id, alt: z.string().optional(), position: imagePosition }).nullable().default(null),

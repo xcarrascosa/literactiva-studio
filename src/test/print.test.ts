@@ -110,3 +110,19 @@ it('prints inline scene numbers and makes the number clickable only in digital P
     expect(result.warnings.join(' ')).not.toContain('No tiene decisiones');
   }
 });
+
+it('returns from a digital hint to the page with the decisions, even across a page break', () => {
+  const book = adventure(2);
+  const scene = book.scenes[0];
+  scene.page.id = 'hint-0';
+  scene.page.hint = { label:'Ayuda', text:'Observa el cielo.' };
+  scene.content = '<p>La noche cae.</p>'.repeat(48);
+  const {sheets, destinations} = layout(book, {...defaults, mode:'digital'}, measure, new Map());
+  const links = sheets.flatMap((s, i) => s.items.flatMap(item => item.kind === 'link' ?
+    [{from:i+1,to:destinations.get(item.target)}] : []));
+  const decision = links.find(l => l.to === destinations.get(book.scenes[1].page.id));
+  const hints = sheets.findIndex(s => s.label === 'Pistas') + 1;
+  expect(decision.from).toBeGreaterThan(destinations.get('hint-0'));
+  expect(links).toContainEqual({from:decision.from, to:hints});
+  expect(links).toContainEqual({from:hints, to:decision.from});
+});

@@ -19,6 +19,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useSceneOverview } from '@/hooks/useSceneOverview';
+import { choiceLabel } from '@/lib/edition';
 import { pageReferences, outgoing } from '@/lib/sceneReferences';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Input } from '@/components/ui/input';
@@ -60,7 +61,7 @@ function PageNode({ data, selected }: NodeProps) {
         <div className="flex items-center gap-1.5 mb-1.5">
           {isFirst && <Home className="h-3 w-3 text-primary" />}
           {page.isEnding && <Flag className="h-3 w-3 fill-current" />}
-          <span className={cn('font-mono text-muted-foreground', compact ? 'text-base' : 'text-xs')}>#{page.number}</span>
+          <span className={cn('font-mono text-muted-foreground', compact ? 'text-base' : 'text-xs')}>{page.unnumbered ? '§' : '#' + page.number}</span>
           <span className={cn('font-semibold flex-1', compact ? 'text-lg line-clamp-2 leading-tight' : 'text-sm truncate')}>{page.title}</span>
         </div>
         {page.zone && <div className="flex items-center gap-1 text-xs">
@@ -139,7 +140,11 @@ const SceneMap = memo(function SceneMap({ openEditor, pages, selectedPageId, act
   const { initialNodes, initialEdges } = useMemo(() => {
     const refs = new Map(shown.map(p => [p.id, [...new Set(pageReferences(p))]]));
 
-    const nodes: Node[] = shown.map(page => ({
+    const targets = new Map(pages.map(page => [page.id, page]));
+    const display = shown.map(page => page.choices.some(c => c.text.includes('{n}')) ? {
+      ...page, choices: page.choices.map(c => ({ ...c, text: choiceLabel(c.text, targets.get(c.targetPageId)) })),
+    } : page);
+    const nodes: Node[] = display.map(page => ({
       id: page.id,
       type: 'pageNode',
       position: page.position,
@@ -150,7 +155,7 @@ const SceneMap = memo(function SceneMap({ openEditor, pages, selectedPageId, act
 
     const edges: Edge[] = [];
     const ids = new Map(shown.map(p => [p.id, p.position]));
-    shown.forEach(page => {
+    display.forEach(page => {
       const choices = page.isEnding ? [] : page.choices;
       const linked = new Set(choices.map(c => c.targetPageId));
       const links: Choice[] = refs.get(page.id).filter(id => !linked.has(id)).map((targetPageId, i) =>

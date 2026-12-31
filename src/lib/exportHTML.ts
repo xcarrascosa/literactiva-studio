@@ -75,20 +75,24 @@ export async function prepareWebBook(project: Project): Promise<WebBook> {
     const prose = await renderText(page.content, assets, context, page.title, { scenes: destinationsById, format: 'web' });
     const image = page.image ? `<img alt="${escape(page.image.alt || '')}" data-asset="${await assets.add(page.image.url, context)}">` : '';
     const at = (pos: string) => page.image?.position === pos ? image : '';
+    const icon = page.choiceIcon ? await assets.add(page.choiceIcon, context) : null;
+    const hint = page.hint?.text.trim() ? `<details class="hint"><summary>${escape(page.hint.label || 'Pista')}</summary><p>${escape(page.hint.text)}</p></details>` : '';
     const choices = page.choices.map((choice, i) => {
       const target = indices.get(choice.targetPageId);
       const action = target === undefined ? 'disabled' : `data-go="scene-${target}"`;
-      return `<button class="choice" ${action}><small>${String(i + 1).padStart(2, '0')}</small>${escape(choice.text || '…')}</button>`;
+      const marker = icon === null ? `<small>${String(i + 1).padStart(2, '0')}</small>` : `<img alt="" data-asset="${icon}">`;
+      return `<button class="choice" ${action}>${marker}${escape(choice.text || '…')}</button>`;
     }).join('');
     const ending = page.category === 'death' ? 'Has muerto' : page.category === 'checkpoint' ? 'Continuará' : 'Fin';
     sections.push(`<section class="sheet" id="scene-${index}" data-scene="${escape(page.id)}" tabindex="-1" hidden>
-      <p class="label">${escape(sceneLabel(project,page.number))}</p>
+      ${page.unnumbered ? '' : '<p class="label">' + escape(sceneLabel(project,page.number)) + '</p>'}
       ${at('before-title')}${page.title ? `<h2>${escape(page.title)}</h2>` : ''}${at('after-title')}
       <div class="prose">${prose}</div>${at('end-of-text')}
       <div class="divider"></div>
       ${!page.isEnding && !choices && prose.includes('data-go=') ? '' : page.isEnding || !choices
         ? `<div class="end"><p class="label">${page.isEnding ? ending : 'Sin decisiones'}</p><button class="primary" data-go="cover">Volver a la portada</button></div>`
         : `<div class="choices">${choices}</div>`}
+      ${hint}
     </section>`);
   }
   return { title: project.title, id: project.id, markup: sections.join('\n'), images: assets.images };
