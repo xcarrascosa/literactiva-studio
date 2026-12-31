@@ -1,14 +1,14 @@
-# Literactiva Studio 0.9.0 Beta · Guía para Windows y Linux
+# Literactiva Studio · Empezar a escribir en Windows y Linux
 
-[Manual del editor](https://xcarrascosa.github.io/literactiva-studio/manual/) · [Tutorial jugable](https://xcarrascosa.github.io/literactiva-studio/manual/faro/) · [Proyecto del tutorial](https://xcarrascosa.github.io/literactiva-studio/manual/El-ultimo-faro.literactiva)
+[Guía de escritura](https://xcarrascosa.github.io/literactiva-studio/manual/) · [Manual en PDF](https://xcarrascosa.github.io/literactiva-studio/assets/Literactiva-manual.pdf) · [Jugar a El último faro](https://xcarrascosa.github.io/literactiva-studio/manual/faro/)
 
-## Actualizar una instalación anterior
+## Instalar y abrir tu primer libro
 
-1. Abre tu libro actual y usa **Exportar → Proyecto con imágenes (.literactiva)**. Conserva esa copia fuera de la carpeta de instalación.
-2. Cierra Literactiva, espera unos segundos e instala la versión 0.9.0 sobre la anterior con la misma cuenta del sistema. El instalador de prueba aún no tiene firma digital.
-3. En **Mi biblioteca**, abre tu libro por el título. Se mantienen el perfil, la biblioteca y el historial. Si trabajas con seudónimo, comprueba el campo **Autor del libro** en **Portada** antes de publicar.
+1. [Elige la descarga para tu equipo](https://xcarrascosa.github.io/literactiva-studio/#descargar). En Windows de 64 bits ejecuta el .exe. Necesitarás Edge o Chrome. El instalador aún no tiene firma digital. En Debian o una distribución compatible abre el .deb con el gestor de software. Usa Chromium, Chrome o Edge instalado de forma nativa.
+2. Abre Literactiva Studio. En **Mi biblioteca** pulsa **Nuevo Proyecto**, escribe el título y pulsa **Crear Proyecto**. En **Escenas**, abre **Inicio**. Describe una situación y detente justo antes de que el protagonista tenga que elegir.
+3. En **Decisiones**, pulsa **Añadir**, escribe la primera acción y pulsa **+** junto a **Sin destino**. Repite con otra acción. Escribe un desenlace en cada escena nueva y elige **Final** como categoría. Prueba los dos caminos en **Vista previa**.
 
-Si vienes de la **prueba portátil**, exporta cada libro desde la prueba e impórtalo en la aplicación instalada. La biblioteca y las instantáneas de la prueba siguen en su perfil independiente. Evita abrir y volver a guardar libros nuevos con la beta anterior.
+Si prefieres ver una historia terminada, [descarga El último faro](https://xcarrascosa.github.io/literactiva-studio/manual/El-ultimo-faro.literactiva) e impórtalo desde la biblioteca. El [segundo ejercicio](https://xcarrascosa.github.io/literactiva-studio/manual/#mapa) enseña a reunir dos caminos, preparar una página de reglas y enlazar pistas.
 
 ## ¿Dónde se guarda el libro?
 
@@ -28,7 +28,7 @@ Si vienes de la **prueba portátil**, exporta cada libro desde la prueba e impó
 - Si en **Validación** aparece un bucle con salida, el lector puede repetir una parte y también avanzar hacia un desenlace. Por ejemplo, puede volver al vestíbulo para explorar otras salas y después salir. Revisa los bucles sin salida.
 - El icono de imagen en la barra del texto abre la galería. Coloca el cursor, elige una imagen y pulsa **Insertar en el texto**. Repite en los puntos que quieras. Los números de la galería indican en qué escenas se usa cada ilustración. La ilustración de escena mantiene sus tres posiciones especiales.
 - En **Portada**, elige una edición antes de cambiar la imagen, el texto o el encuadre. Las demás seguirán usando la general. Para PDF guarda primero el tamaño del papel en el maquetador. El tamaño indicado corresponde al frontal a 300 ppp. Comprueba el lomo y el sangrado en la cubierta completa.
-- En **Exportar → Numeración de escenas**, prueba «Opción» o deja el campo vacío. El cambio afecta a los rótulos automáticos de las exportaciones. Los títulos provisionales como «Escena 2» se omiten en la exportación. Si quieres conservar literalmente «Escena 2» en un libro antiguo, vuelve a escribir ese título. El texto de las decisiones se conserva.
+- En **Exportar → Numeración de escenas**, prueba «Opción» o deja el campo vacío. El cambio afecta a los rótulos automáticos de las exportaciones. Los títulos provisionales como «Escena 2» se omiten en la exportación. Si quieres publicar literalmente «Escena 2», escríbelo como título. El texto de las decisiones se conserva.
 
 ## Numerar y ofrecer pistas
 

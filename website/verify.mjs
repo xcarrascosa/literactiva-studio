@@ -6,7 +6,7 @@ import { strict as assert } from 'node:assert';
 const root = 'https://example.org/literactiva-studio/';
 const output = 'dist-site/';
 const pages = new Map();
-for (const path of ['', 'manual/', 'manual/faro/', 'editor/', 'ejemplo/']) {
+for (const path of ['', 'manual/', 'manual/faro/', 'manual/cuaderno/', 'editor/', 'ejemplo/']) {
   const html = await readFile(output + path + 'index.html', 'utf8');
   assert(!html.includes('{{root}}') && !html.includes('{{icon:'), 'Unresolved placeholder');
   pages.set(root + path, new JSDOM(html, {url: root + path}).window.document);
@@ -25,7 +25,7 @@ for (const [url, document] of pages) {
     assert(info.isDirectory() || info.size > 0);
   }
 }
-for (const [path, count] of [['manual/El-ultimo-faro', 3], ['ejemplo/La-Cueva-del-Destino', 10]]) {
+for (const [path, count] of [['manual/El-ultimo-faro', 3], ['manual/El-cuaderno-del-farero', 8], ['ejemplo/La-Cueva-del-Destino', 10]]) {
   const { project } = JSON.parse(await readFile(output + path + '.literactiva', 'utf8'));
   const ids = new Set(project.pages.map(page => page.id));
   assert.equal(ids.size, count);
@@ -37,8 +37,16 @@ const tutorial = pages.get(root + 'manual/faro/');
 assert(tutorial.querySelector('details.hint'));
 assert.deepEqual([...tutorial.querySelectorAll('.choice')].map(button => button.dataset.go), ['scene-1', 'scene-2']);
 assert(!tutorial.body.textContent.includes('{n}'));
+const exercise = pages.get(root + 'manual/cuaderno/');
+assert.equal(exercise.querySelectorAll('[data-scene]').length, 8);
+assert.equal(exercise.querySelectorAll('[data-scene] > .label').length, 6);
+assert.equal(exercise.querySelectorAll('[data-go="scene-5"]').length, 2);
+assert(exercise.querySelector('#scene-4 a[data-go="scene-5"]'));
+assert(exercise.querySelector('#scene-5 details.hint'));
+assert(!exercise.body.textContent.includes('{n}'));
+assert(!exercise.body.textContent.includes('Saltas del bote'));
 const guide = pages.get(root + 'manual/');
 for (const section of guide.querySelectorAll('.guide section')) {
   assert(guide.querySelector('aside a[href="#' + section.id + '"]'), 'Falta en el índice ' + section.id);
 }
-console.log('Web verificada · 5 páginas y 2 proyectos');
+console.log('Web verificada · 6 páginas y 3 proyectos');

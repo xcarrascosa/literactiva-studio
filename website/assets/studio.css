@@ -221,13 +221,6 @@ aside a:not(.button):hover,.guide a:not(.button):hover{text-decoration:underline
   .guide .eyebrow{justify-content:flex-start}
   .guide blockquote{padding:20px;font-size:21px}
 }
-@media print{
-  header,footer,aside,.guide .button,.skip{display:none}
-  .handbook{display:block;width:100%;padding:0}
-  .guide{font-size:11pt}
-  .guide h2,.guide h3{break-after:avoid}
-  .guide figure{break-inside:avoid}
-}
 @media(max-width:350px){
   .intro .actions{display:grid;grid-template-columns:1fr}
   .bar .github{padding:5px}
@@ -269,28 +262,57 @@ aside li{padding-block:5px}
   .guide section{padding-top:30px;margin-top:30px}
   #primer-libro{border:0;margin:0}
 }
-@media print{
-  .guide-tools:not([hidden]),#resultados,.guide .actions,aside,.guide>a.button{display:none}
-  .handbook,.guide{display:block}
-  .guide{line-height:1.45;color:#111}
-  .guide section{padding-top:12pt;margin-top:14pt}
-  .guide h1{font-size:31pt}
-  .guide h2{font-size:20pt}
-  .guide h3{font-size:15pt;margin:14pt 0 6pt}
-  .guide li,.guide dd,.guide p{margin-bottom:7pt;widows:3;orphans:3}
-  .guide blockquote{font-size:13pt;padding:8pt 15pt;break-inside:avoid}
-  .guide img{max-height:75mm;margin:auto}
-}
-@media print{
-  .guide section:not(#primer-libro){break-before:page;border:0;margin:0;padding:0}
-  .guide{font-size:10.6pt;line-height:1.36}
-  #guardar,#organizar{font-size:10pt;line-height:1.32}
-  #organizar figure img{max-height:58mm}
-  .guide .actions{display:block;margin:4pt 0 8pt}
-  .guide .actions a{display:inline;padding:0;border:0;margin-right:12pt;background:none;color:var(--deep);font-size:10.8pt;text-decoration:underline}
-  .guide .actions svg,.guide .eyebrow{display:none}
-  .guide figure{margin:12pt 0}
-  .guide figure img{max-height:65mm}
-  .guide figcaption{font-size:9pt}
-}
 .download-guide{display:flex;width:fit-content;margin-top:18px}
+.guide h1{line-height:1.04}
+.practice{padding:18px 22px;background:var(--tint);border-left:3px solid var(--green)}
+.fork{text-align:center;margin:26px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:16px}
+.fork>strong{position:relative;grid-column:span 2;justify-self:center;padding:8px 26px;background:var(--deep);color:white;border-radius:22px}
+.fork>strong:after{content:'';position:absolute;inset:auto 50% -18px auto;border-left:1px solid var(--green);height:18px}
+.fork div{display:grid;position:relative;grid-template-rows:1fr auto;justify-items:center;margin-top:18px;padding:24px 6px 0;gap:8px}
+.fork div:before{content:'';position:absolute;top:0;width:50%;height:18px;border-top:1px solid var(--green)}
+.fork div:first-of-type:before{right:0;border-left:1px solid var(--green);border-top-left-radius:9px}
+.fork div:last-of-type:before{left:0;border-right:1px solid var(--green);border-top-right-radius:9px}
+.fork div strong{padding:5px 15px;border:1px solid var(--green);border-radius:22px}
+.sample{background:var(--tint);border:1px solid var(--line);border-radius:9px;padding:18px 24px;margin:20px 0}
+.sample p{display:grid;grid-template-columns:31% 1fr;gap:10px}
+.sample p:last-child{margin:0}
+.sample small{color:var(--deep);font-weight:600;line-height:1.4;padding-top:4px}
+.guide figure a{display:block;cursor:zoom-in}
+.guide img{width:100%}
+.print-index,.paper-intro{display:none}
+@media(max-width:740px){
+  .guide h1{font-size:clamp(35px,10.5vw,51px)}
+  .fork{font-size:14px;line-height:1.45}
+  .fork div strong{padding-inline:10px}
+  .sample p{grid-template-columns:1fr;gap:0}
+}
+@media print{
+  header,footer,aside,.skip,.guide-tools:not([hidden]),#resultados,.guide section>a.button{display:none}
+  .handbook,.guide,.print-index,.paper-intro{display:block}
+  .handbook{width:100%;padding:0}
+  .guide{font-size:11pt;line-height:1.4;color:#172a21;counter-reset:chapter}
+  .guide .eyebrow{display:block;padding:18pt 0 12pt;letter-spacing:.13em;font-size:10pt}
+  .guide .eyebrow:before{display:none}
+  .guide h1{font-size:46pt;margin-bottom:16pt}
+  .guide .lead{font:italic 16pt/1.35 var(--serif);margin-bottom:20pt}
+  .print-index ol{padding:0;margin:0 0 18pt;list-style:none;counter-reset:toc;border-top:1pt solid var(--gold)}
+  .print-index li{margin:0;border-bottom:.5pt solid var(--line);counter-increment:toc}
+  .print-index li a{display:block;padding:5.5pt 0;font-size:12pt;text-decoration:none}
+  .print-index a:before,.guide h2:before{font:italic 13pt var(--serif);color:#815718;margin-right:12pt;content:counter(toc,decimal-leading-zero)}
+  .guide section{break-before:page;border:0;margin:0;padding:0;counter-increment:chapter}
+  .guide h2{font-size:24pt;margin:0 0 14pt;padding-bottom:7pt;border-bottom:1pt solid var(--gold)}
+  .guide h2:before{font-size:18pt;content:counter(chapter,decimal-leading-zero)}
+  .guide h3{font-size:16pt;margin:13pt 0 6pt}
+  .guide h2,.guide h3{break-after:avoid}
+  .guide li,.guide dd,.guide p{margin-bottom:7pt;widows:3;orphans:3}
+  .guide blockquote{font-size:13pt;padding:8pt 15pt;margin:10pt 0;break-inside:avoid}
+  .guide .actions{display:block;margin:5pt 0 10pt}
+  .guide .actions a{display:inline;padding:0;border:0;margin-right:12pt;background:none;color:var(--deep);font-size:10.8pt;text-decoration:underline}
+  .guide .actions svg{display:none}
+  .guide figure{margin:10pt 0;break-inside:avoid}
+  .guide figure img{width:auto;max-height:70mm;margin:auto}
+  .guide figcaption{font-size:9pt}
+  .practice,.sample{padding:8pt 12pt;break-inside:avoid}
+  .fork{font-size:11pt}
+  .fork>strong{color:var(--deep);border:1px solid var(--deep);background:white}
+}

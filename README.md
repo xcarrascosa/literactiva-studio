@@ -6,7 +6,7 @@
 
 Puedes [jugar a La Cueva del Destino](https://xcarrascosa.github.io/literactiva-studio/ejemplo/) y [descargar el proyecto editable](https://xcarrascosa.github.io/literactiva-studio/ejemplo/La-Cueva-del-Destino.literactiva) para explorar cómo se conectan sus diez escenas. El editor online guarda tus libros en el navegador. Exporta una copia con imágenes para conservarla en tu equipo.
 
-## Novedades de la beta 0.9.0
+## Herramientas para escribir
 
 - **Escritura y mapa.** Filtra por zona, rama o estado de revisión. Deja notas privadas en cada escena y busca el destino de un salto desde el propio párrafo con `@`.
 - **Numeración.** Fija secciones, baraja las demás y revisa los cambios antes de aplicarlos. En una decisión, escribe «Ve a la sección {n}» para mostrar siempre el número del destino.
@@ -15,7 +15,7 @@ Puedes [jugar a La Cueva del Destino](https://xcarrascosa.github.io/literactiva-
 
 ## Instalar
 
-Consulta la [guía de uso de la beta](docs/beta-0.9.md) para empezar con la aplicación de escritorio.
+Consulta la [guía de instalación y uso](docs/beta-0.9.md) para empezar con la aplicación de escritorio.
 
 | Sistema | Descarga | Requisitos |
 | --- | --- | --- |
@@ -26,9 +26,11 @@ En **Windows**, ejecuta el instalador y abre Literactiva Studio desde el escrito
 
 > Esta versión está en pruebas. El instalador de Windows aún no tiene firma digital. Descarga los archivos desde la [página de la versión](https://github.com/xcarrascosa/literactiva-studio/releases/tag/v0.9.0) y, si lo deseas, comprueba sus [sumas SHA-256](https://github.com/xcarrascosa/literactiva-studio/releases/download/v0.9.0/SHA256SUMS.txt). El botón **Code → Download ZIP** descarga el código fuente.
 
-Si actualizas una versión instalada, exporta primero una copia con **Exportar → Proyecto con imágenes**, cierra la aplicación e instala la actualización en la misma cuenta. Si vienes de la prueba portátil, importa tus copias .literactiva en la nueva biblioteca. Evita volver a guardar estos proyectos en versiones anteriores.
+Para trasladar una historia del navegador a la aplicación, usa **Exportar → Proyecto con imágenes** y abre la copia con **Importar** en la biblioteca de destino.
 
 ## Tu primera aventura
+
+En el [segundo ejercicio del manual](https://xcarrascosa.github.io/literactiva-studio/manual/#mapa) puedes jugar a *El cuaderno del farero* y descargar el manuscrito para seguir dos caminos que se encuentran en una misma escena.
 
 En **Mi biblioteca**, pulsa **Cargar plantilla de ejemplo**. Tendrás tu propia copia de *La Cueva del Destino*, un librojuego de diez escenas con varios finales.
 
@@ -48,7 +50,7 @@ Cada proyecto tiene su propio archivo **.literactiva** con el texto, las decisio
 | Retomar un libro | Ábrelo por su título en la biblioteca o usa **Abrir carpeta…**. |
 | Seguir trabajando en otra ubicación | **Guardar como…** cambia la carpeta activa y conserva la anterior. |
 | Hacer una copia o cambiar de ordenador | **Exportar → Proyecto con imágenes** y después **Importar** en el equipo de destino. |
-| Recuperar una versión anterior | Abre **Historial** en el equipo donde escribiste. |
+| Recuperar un borrador | Abre **Historial** en el equipo donde escribiste. |
 | Partir de un manuscrito de Word | **Importar** crea un libro independiente. Usa el estilo **Título 1** para separar las escenas. |
 
 La biblioteca y el historial se guardan en el dispositivo. Conserva copias fuera del equipo. Las bibliotecas de la aplicación de escritorio y de la versión web son independientes.

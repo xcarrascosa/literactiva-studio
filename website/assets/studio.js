@@ -30,6 +30,10 @@ if (shot) {
 
 const tools = document.querySelector('.guide-tools');
 if (tools) {
+  const printIndex = document.createElement('div');
+  printIndex.className = 'print-index';
+  printIndex.append(document.querySelector('#indice ol').cloneNode(true));
+  tools.before(printIndex);
   const input = tools.querySelector('input');
   const results = document.getElementById('resultados');
   const normalize = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');

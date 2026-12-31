@@ -29,6 +29,6 @@ await cp('website/assets', out+'/assets', {recursive:true});
 await writeFile(out+'/.nojekyll', '');
 await page('', 'inicio.html', 'Literactiva Studio · Editor de librojuegos',
   'Escribe y publica librojuegos en español. Conecta escenas en un mapa, juega tus historias y expórtalas a HTML, EPUB, PDF y Word.');
-await page('manual/', 'manual.html', 'Manual de Literactiva Studio · Cómo escribir un librojuego',
-  'Juega al tutorial y abre el proyecto. Aprende a conectar escenas, añadir pistas, barajar la numeración y publicar tu librojuego en HTML, EPUB, PDF y Word.');
+await page('manual/', 'manual.html', 'Cómo escribir un librojuego · Manual de Literactiva Studio',
+  'Aprende a escribir un librojuego con dos aventuras jugables. Conecta escenas, ofrece pistas y publica tu historia en HTML, EPUB, PDF y Word.');
 await makeExample(out+'/ejemplo');

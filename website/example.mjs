@@ -1,3 +1,4 @@
+import { cuaderno } from './cuaderno.mjs';
 import { createServer as httpServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
@@ -40,13 +41,16 @@ export async function makeExample(out) {
       start.choices.push({id:'rumbo-' + ending.number, text:choice + '. Ve a la sección {n}.', targetPageId:ending.id});
       faro.pages.push(ending);
     }
-    await writeFile(out + '/../manual/El-ultimo-faro.literactiva', await makeProjectFile(faro));
-
-    const tutorial = out + '/../manual/faro';
-    await mkdir(tutorial, {recursive:true});
-    const story = await exportToHTML(edition(faro, 'html'));
-    const returnLink = '<a href="../#primer-libro" style="display:inline-block;color:inherit;padding:1rem 5%;font:1rem system-ui">← Volver al manual</a>';
-    await writeFile(tutorial + '/index.html', story.replace('<nav id="tools"', returnLink + '<nav id="tools"'));
+    async function exercise(project, route, filename, origin) {
+      const tutorial = out + '/../manual/' + route;
+      await mkdir(tutorial, {recursive:true});
+      await writeFile(out + '/../manual/' + filename + '.literactiva', await makeProjectFile(project));
+      const story = await exportToHTML(edition(project, 'html'));
+      const back = '<a href="../#' + origin + '" style="display:inline-block;color:inherit;padding:1rem 5%;font:1rem system-ui">← Volver al manual</a>';
+      await writeFile(tutorial + '/index.html', story.replace('<nav id="tools"', back + '<nav id="tools"'));
+    }
+    await exercise(faro, 'faro', 'El-ultimo-faro', 'primer-libro');
+    await exercise(cuaderno(createDefaultProject, createDefaultPage), 'cuaderno', 'El-cuaderno-del-farero', 'mapa');
 
     const book = createDemoProject();
     book.id = 'literactiva-cueva-1';

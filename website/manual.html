@@ -3,188 +3,235 @@
     <a class="textlink" href="../">{{icon:ArrowLeft}} Inicio</a>
     <p>En esta guía</p>
     <ol>
-      <li><a href="#primer-libro">Tu primer librojuego</a></li>
-      <li><a href="#guardar">Instalar, guardar y migrar</a></li>
-      <li><a href="#mapa">Mapa y decisiones</a></li>
+      <li><a href="#primer-libro">Tu primera decisión</a></li>
+      <li><a href="#escenas">Escribir dos finales</a></li>
+      <li><a href="#guardar">Guardar y retomar el libro</a></li>
+      <li><a href="#mapa">Reunir dos caminos</a></li>
+      <li><a href="#pistas">Prólogo, reglas y pistas</a></li>
       <li><a href="#organizar">Enlaces y numeración</a></li>
-      <li><a href="#pistas">Prólogos y pistas</a></li>
-      <li><a href="#imagenes">Imágenes y portadas</a></li>
-      <li><a href="#pruebas">Probar y corregir</a></li>
-      <li><a href="#exportar">Publicar el libro</a></li>
-      <li><a href="#word">Trabajar con Word</a></li>
-      <li><a href="#ayuda">Preguntas frecuentes</a></li>
+      <li><a href="#imagenes">Ilustraciones y portada</a></li>
+      <li><a href="#pruebas">Probar cada recorrido</a></li>
+      <li><a href="#exportar">Web, EPUB y Kindle</a></li>
+      <li><a href="#pdf">PDF y libro impreso</a></li>
+      <li><a href="#word">Escribir en Word</a></li>
+      <li><a href="#ayuda">Revisión y dudas</a></li>
     </ol>
     <a class="button" href="../editor/">Abrir editor {{icon:ArrowUpRight}}</a>
     <a class="textlink download-guide" href="../assets/Literactiva-manual.pdf" download>{{icon:Download}} Manual en PDF</a>
   </aside>
   <article class="guide">
-    <p class="eyebrow">Literactiva Studio · {{version}} beta</p>
-    <h1>Manual del <em>editor.</em></h1>
-    <p class="lead">Empieza con una decisión y dos finales. Cuando tengas tu primera historia, aprenderás a cambiar la numeración sin romper los caminos y a preparar cada edición para tus lectores.</p>
+    <p class="eyebrow">Literactiva Studio · Guía de escritura</p>
+    <h1>Cómo escribir <br>un <em>librojuego.</em></h1>
+    <p class="lead">Hace diez años que nadie vive en el faro. Esta noche, desde tu barca, ves tres destellos. ¿Remas hasta la torre o respondes a la señal?</p>
     <div class="guide-tools" hidden>
       <label>{{icon:Search}}<input type="search" aria-label="Buscar en el manual" placeholder="Buscar en el manual"></label>
       <button type="button">{{icon:Printer}} Imprimir</button>
     </div>
     <div id="resultados" aria-live="polite"></div>
+    <p class="paper-intro">Abre los ejercicios desde el índice. En los capítulos 1 y 4 puedes jugar y descargar los proyectos para escribir tus propias rutas.</p>
 
     <section id="primer-libro">
-      <h2>Tu primer librojuego</h2>
-      <p>En <em>El último faro</em> eres la única persona que ha visto una señal en mitad de la noche. Juega una vez. Antes de decidir, abre «Una pista». Luego prueba la otra ruta.</p>
+      <h2>Tu primera decisión</h2>
+      <p>Acabas de leer el comienzo de <em>El último faro</em>. Elige qué harías y juega hasta el final. Luego vuelve al principio y prueba el otro camino. Fíjate en lo que sabías al decidir y en lo que descubriste después.</p>
       <div class="actions">
         <a class="button" href="./faro/">{{icon:Play}} Jugar a El último faro</a>
         <a class="textlink" download href="./El-ultimo-faro.literactiva">{{icon:Download}} Descargar proyecto</a>
       </div>
-      <p>Para ver cómo está hecho, abre el <a href="../editor/">editor online</a> y pulsa <strong>Importar</strong> en <strong>Mi biblioteca</strong>. Elige el archivo que acabas de descargar. Si prefieres escribirlo desde cero, sigue estos pasos.</p>
-      <h3>Escribe el encuentro</h3>
-      <p>Pulsa <strong>Nuevo Proyecto</strong>, escribe <em>El último faro</em> y pulsa <strong>Crear Proyecto</strong>. Titula la primera escena <em>La señal</em>. En el campo de contenido, escribe lo que ve el lector.</p>
+      <h3>¿Dónde termina una escena?</h3>
+      <p>En una novela podrías seguir con «Agarraste los remos». Aquí conviene detenerse justo antes. El lector ya tiene una razón para acercarse a la torre y otra para mantener la distancia. Le falta saber con qué cuenta.</p>
+      <blockquote>En el bolsillo llevas la llave de la torre y una caja de cerillas.</blockquote>
+      <p>Ahora las dos acciones son posibles. La llave invita a investigar el faro. Las cerillas permiten responder desde la barca. Cada opción promete una experiencia diferente sin adelantar el resultado.</p>
+      <h3>Del papel a la pantalla</h3>
+      <p>Una <strong>escena</strong> es el fragmento que se lee de una vez. Una <strong>decisión</strong> es la frase que el lector puede elegir. El <strong>destino</strong> es la escena que se abrirá al elegirla. Este cuento cabe en tres escenas.</p>
+      <div class="fork" role="group" aria-label="Dos decisiones parten de La señal">
+        <strong>1 · La señal</strong>
+        <div><span>Remar hasta la torre</span><strong>2 · La torre</strong></div>
+        <div><span>Responder con tres destellos</span><strong>3 · El regreso</strong></div>
+      </div>
+      <p>Para explorar el cuento por dentro, abre el <a href="../editor/">editor</a>, pulsa <strong>Importar</strong> y elige el archivo <code>.literactiva</code> que has descargado. Si prefieres construirlo tú, en el capítulo siguiente empezamos con una página en blanco.</p>
+    </section>
+
+    <section id="escenas">
+      <h2>Escribir dos finales</h2>
+      <p>Abre el <a href="../editor/">editor online</a> o la aplicación instalada. En <strong>Mi biblioteca</strong>, pulsa <strong>Nuevo Proyecto</strong>. Ponle por título <em>El último faro</em> y pulsa <strong>Crear Proyecto</strong>.</p>
+      <h3>1. Escribe lo que ve el lector</h3>
+      <p>Abre <strong>Escenas</strong>. Selecciona <em>Inicio</em>, cambia el título por <em>La señal</em> y escribe este párrafo en <strong>Contenido</strong>.</p>
       <blockquote>Hace diez años que nadie vive en el faro. Esta noche, desde tu barca, ves tres destellos. En el bolsillo llevas la llave de la torre y una caja de cerillas.</blockquote>
-      <h3>Abre dos caminos</h3>
+      <h3>2. Dale dos opciones</h3>
       <ol>
-        <li>En <strong>Decisiones → Añadir</strong>, escribe «Remar hasta la torre. Ve a la sección <code>{n}</code>.» Pulsa <strong>+</strong> junto a <strong>Sin destino</strong>. Aparecerá una segunda escena conectada a la primera.</li>
-        <li>Sin salir de <em>La señal</em>, añade «Responder con tres destellos. Ve a la sección <code>{n}</code>.» Pulsa de nuevo <strong>+</strong>. Ya tienes dos caminos.</li>
-        <li>Selecciona la escena 2 en el mapa. Llámala <em>La torre</em>, escribe «La puerta se abre. Tu hermana deja la lámpara en el suelo y corre a abrazarte» y elige la categoría <strong>Final</strong>.</li>
-        <li>Titula la escena 3 <em>El regreso</em>. Cuenta cómo las tres cerillas guían a un barco entre las rocas. Marca también este desenlace como <strong>Final</strong>.</li>
+        <li>En <strong>Decisiones</strong>, pulsa <strong>Añadir</strong>. Escribe «Remar hasta la torre».</li>
+        <li>Junto a <strong>Sin destino</strong>, pulsa <strong>+</strong>. Acabas de crear la escena 2 y de enlazarla. Sigues escribiendo en <em>La señal</em>.</li>
+        <li>Pulsa <strong>Añadir</strong> otra vez. Escribe «Responder con tres destellos» y pulsa el <strong>+</strong> de esta segunda opción. Ahora tienes tres escenas en la lista.</li>
       </ol>
-      <p>Abre <strong>Numeración</strong>, cambia el prefijo por «Sección» y pulsa <strong>Hecho</strong>. En <strong>Vista previa → Comenzar la aventura</strong> verás los números 2 y 3 en las decisiones. Pulsa una opción y vuelve con <strong>Atrás</strong> para probar la otra.</p>
-      <p><strong>Tu turno.</strong> Añade una tercera opción. ¿Qué ocurre si apagas todas las luces de la barca y esperas? Puedes inventar otro desenlace o conducir al lector a uno de los que ya has escrito.</p>
+      <h3>3. Cuenta qué cambia en cada caso</h3>
+      <p>Abre la escena 2, titúlala <em>La torre</em> y escribe «La puerta se abre. Tu hermana deja la lámpara en el suelo y corre a abrazarte». En <strong>Categoría</strong>, elige <strong>Final</strong>.</p>
+      <p>Abre la escena 3, titúlala <em>El regreso</em> y escribe «Enciendes tres cerillas, una tras otra. Un barco vira a tiempo para esquivar las rocas. Desde la cubierta alguien te saluda». Marca también <strong>Final</strong>.</p>
+      <p class="practice"><strong>Compruébalo.</strong> Pulsa <strong>Vista previa → Comenzar la aventura</strong>. Rema hasta la torre. Pulsa <strong>Atrás</strong> y responde con las cerillas. Si la primera decisión te reúne con tu hermana y la segunda salva al barco, tu historia ya funciona.</p>
+      <p>El cuento descargable añade una pista y muestra el número de cada destino. Aprenderás a hacerlo en los capítulos 5 y 6.</p>
     </section>
 
     <section id="guardar">
-      <h2>Instalar, guardar y migrar</h2>
-      <p>En <strong>Mi biblioteca</strong> puedes tener varios libros. La aplicación instalada, la prueba portátil y el editor web tienen bibliotecas independientes. Para pasar un proyecto de una a otra, utiliza su archivo <code>.literactiva</code>.</p>
-      <h3>Actualizar la aplicación</h3>
-      <ol>
-        <li>Antes de actualizar, abre cada libro que quieras conservar y elige <strong>Exportar → Proyecto con imágenes</strong>. Guarda las copias fuera de la carpeta de instalación.</li>
-        <li>Cierra Literactiva y <a href="../#descargar">descarga la beta para tu equipo</a>. En Windows de 64 bits ejecuta el instalador con Edge o Chrome instalado. En Debian y compatibles abre el paquete .deb con el gestor de software. Necesitarás Chromium, Chrome o Edge instalado de forma nativa.</li>
-        <li>Si actualizas la aplicación instalada, usa la misma cuenta del equipo y busca los libros por su título. Si vienes de la <strong>prueba portátil</strong>, pulsa <strong>Importar</strong> y selecciona cada copia. Comprueba las imágenes y el mapa antes de retirar la prueba.</li>
-      </ol>
-      <p>Conserva el original si compartes el libro con alguien que usa una versión anterior. Al volver a guardarlo con un editor antiguo se pueden perder pistas, notas y referencias.</p>
-      <h3>Qué hace cada botón</h3>
-      <dl>
-        <dt>Guardar · Ctrl + S</dt><dd>En escritorio, la primera vez escribe un nombre nuevo y elige la carpeta que lo contendrá. Por ejemplo, si eliges Documentos y escribes «Faro», encontrarás el proyecto en Documentos → Faro → Faro.literactiva. Con permiso de escritura, los cambios siguientes se guardan automáticamente. Espera la marca de verificación.</dd>
-        <dt>Guardar como…</dt><dd>Crea otra carpeta y continúa guardando allí. La anterior queda tal como estaba. El icono de carpeta permite consultar la ubicación del proyecto.</dd>
-        <dt>Abrir carpeta…</dt><dd>En la biblioteca de escritorio, elige la carpeta que contiene un único .literactiva. Si está vinculada, retomarás el proyecto existente.</dd>
-        <dt>Exportar → Proyecto con imágenes</dt><dd>Descarga una copia independiente con el mapa, el manuscrito, las ilustraciones y los ajustes. Puedes llevarla a otro equipo. <strong>Importar</strong> crea un libro nuevo.</dd>
-      </dl>
+      <h2>Guardar y retomar el libro</h2>
+      <p>En <strong>Mi biblioteca</strong> puedes tener tantos proyectos como necesites. Para seguir trabajando mañana en el mismo equipo, vuelve a la biblioteca y pulsa el título. Para llevarte el libro a otro equipo, guarda una copia con imágenes.</p>
       <h3>Si escribes en el navegador</h3>
-      <p>La biblioteca se guarda en el navegador, el perfil y la dirección web que utilizas. Si borras los datos del sitio o cierras una sesión privada, puedes perderla. Descarga una copia al acabar de escribir y antes de cambiar de navegador, equipo o dominio.</p>
-      <h3>Volver a una versión anterior</h3>
-      <p>Antes de reescribir un capítulo, pulsa <strong>Historial → Crear instantánea</strong>. Mientras trabajas se guarda una versión cada diez minutos si hay cambios. Para recuperar una, comprueba la fecha y pulsa <strong>Restaurar</strong>. El historial queda en la biblioteca local. El archivo que exportas contiene el estado actual del libro.</p>
+      <p>El editor guarda mientras escribes. Vuelve con el mismo navegador, perfil y dirección web. Si borras los datos del sitio o cierras una sesión privada, puedes perder los libros de esa biblioteca.</p>
+      <p class="practice"><strong>Haz tu primera copia.</strong> Elige <strong>Exportar → Proyecto con imágenes</strong>. Busca en Descargas el archivo que termina en <code>.literactiva</code>. Incluye texto, mapa, decisiones, ilustraciones y ajustes. Guárdalo también fuera del equipo.</p>
+      <h3>Si prefieres escribir sin conexión</h3>
+      <p><a href="../#descargar">Descarga Literactiva</a>. En Windows de 64 bits ejecuta el instalador con Edge o Chrome instalado. En Debian y compatibles abre el paquete .deb con el gestor de software. Necesitarás Chromium, Chrome o Edge instalado de forma nativa.</p>
+      <ol>
+        <li>Pulsa <strong>Guardar</strong> o <kbd>Ctrl + S</kbd>. Escribe «Faro», pulsa <strong>Elegir ubicación…</strong> y elige Documentos. Usa un nombre de carpeta que esté libre.</li>
+        <li>En Documentos → Faro encontrarás <strong>Faro.literactiva</strong>. Mientras tenga permiso, la aplicación mantendrá el archivo al día. Espera la marca ✓ antes de cerrar.</li>
+        <li>Para retomar ese libro desde el disco, pulsa <strong>Abrir carpeta…</strong> en la biblioteca y elige Faro. Para empezar a guardar en otra carpeta conservando la primera, usa <strong>Guardar como…</strong>.</li>
+      </ol>
+      <h3>Para pasar de la web a la aplicación</h3>
+      <p>Las dos bibliotecas son independientes. Exporta el proyecto con imágenes en la web. En la aplicación, pulsa <strong>Importar</strong> y elige el archivo. Verás una copia nueva. Si después cambias un final en la aplicación, la copia del navegador seguirá con su propio texto.</p>
+      <p><strong>Antes de reescribir</strong>, pulsa <strong>Historial → Crear instantánea</strong>. Podrás recuperar ese borrador con <strong>Restaurar</strong>. El historial se queda en la biblioteca donde escribes. El archivo descargado contiene el libro tal como estaba al exportarlo.</p>
     </section>
 
     <section id="mapa">
-      <h2>Mapa y decisiones</h2>
-      <p>Cada tarjeta representa una escena. Selecciona una para escribir a la derecha. Si el texto ocupa poco espacio, arrastra el separador. En una ventana estrecha pulsa <strong>Editar escena</strong>. Para recorrer el mapa arrastra el fondo, usa la barra inferior o cambia el zoom con la rueda.</p>
-      <figure><img src="../assets/mapa.webp" width="1366" height="845" alt="Mapa de La Cueva del Destino con la escena El despertar abierta a la derecha"><figcaption>En <a href="../ejemplo/">La Cueva del Destino</a> varias rutas llegan a la misma escena. Basta con escribirla una vez.</figcaption></figure>
-      <h3>Conectar dos escenas ya escritas</h3>
-      <p>Arrastra desde un punto relleno de la primera tarjeta hasta uno hueco de la segunda. Puedes usar cualquiera de los cuatro lados. Después edita el texto de la decisión. Si ya tenías una opción escrita, elige su destino en el desplegable para evitar duplicarla.</p>
-      <p>Las flechas junto a cada decisión cambian el orden de lectura. La flecha junto al destino abre esa escena. <strong>Ordenar mapa</strong> recoloca las tarjetas y mantiene la numeración y los enlaces.</p>
-      <h3>Indicar dónde termina la ruta</h3>
-      <p>Usa <strong>Normal</strong> para seguir jugando. <strong>Checkpoint</strong> destaca un punto importante en el mapa. Por sí solo no guarda la partida. <strong>Final</strong>, <strong>Muerte</strong> y <strong>Continuará (fin)</strong> cierran el camino. Las decisiones anteriores quedan desactivadas y puedes recuperarlas al volver a Normal.</p>
-      <h3>Revisar un capítulo</h3>
-      <p>Abre <strong>Zona y notas del autor</strong> y escribe, por ejemplo, «Costa» en las escenas de ese capítulo. En <strong>Filtrar mapa</strong> elige la zona, o selecciona una tarjeta y pulsa <strong>Ver rama</strong> para seguir todos los caminos que salen de ella. Quita el filtro para recuperar el mapa entero.</p>
-      <p>En <strong>Escenas</strong> busca por número, título o texto y filtra por estado. Cambia <strong>Borrador</strong> a <strong>Revisada</strong> al terminar cada corrección. Las notas del autor quedan fuera de las ediciones de lectura y de Word. Sí viajan en los archivos .literactiva y JSON. Revísalas antes de compartir el proyecto.</p>
+      <h2>Reunir dos caminos</h2>
+      <p>Imagina que, después de cada elección, tuvieras que escribir dos historias completas. Pronto tendrías decenas de cabos sueltos. Prueba otra estructura. Deja que el lector escoja cómo llegar a un lugar y escribe una sola vez lo que ocurre al llegar.</p>
+      <div class="actions">
+        <a class="button" href="./cuaderno/">{{icon:Play}} Jugar a El cuaderno del farero</a>
+        <a class="textlink" download href="./El-cuaderno-del-farero.literactiva">{{icon:Download}} Descargar el segundo proyecto</a>
+      </div>
+      <p>En esta aventura debes guiar a un barco desde una boya. Puedes llegar por el espigón o por el canal. Recorre ambos caminos. Después importa el proyecto y abre <strong>Mapa</strong>.</p>
+      <figure><a href="../assets/encuentro.webp"><img loading="lazy" src="../assets/encuentro.webp" width="1366" height="845" alt="Abrir la captura del mapa con las rutas del espigón y del canal hacia La boya"></a><figcaption>Dos caminos, una llegada. Sigue las flechas de las escenas 2 y 3 hacia la 4. Pulsa la imagen para ampliarla.</figcaption></figure>
+      <h3>Cómo hacerlo en tu libro</h3>
+      <p>Si la escena de llegada ya existe, en <strong>Decisiones → Añadir</strong> escribe la acción y selecciona su título donde pone <strong>Sin destino</strong>. El botón + crearía otra escena. También puedes arrastrar desde un punto relleno de una tarjeta hasta un punto hueco de la otra. Las flechas junto a cada decisión sirven para subirla o bajarla en la lista.</p>
+      <p class="practice"><strong>Lee la primera frase de la llegada.</strong> «Saltas del bote» encaja si has remado por el canal. ¿Y si has llegado a pie? «Colocas la lámpara en su soporte» funciona en ambos casos. Los pasos que solo suceden en una ruta pertenecen al final de esa ruta.</p>
+      <p>Selecciona una tarjeta para editarla. Arrastra el separador para dar más espacio al texto. En pantallas estrechas pulsa <strong>Editar escena</strong>. Para moverte, arrastra el fondo, usa la barra inferior o gira la rueda. <strong>Ordenar mapa</strong> recoloca las tarjetas y mantiene los enlaces.</p>
+    </section>
+
+    <section id="pistas">
+      <h2>Prólogo, reglas y pistas</h2>
+      <p>Al escribir una aventura larga, separa lo que el lector necesita saber al empezar de lo que quizá quiera consultar al decidir. En <em>El cuaderno del farero</em> la misión es obligatoria, el código de luces se puede saltar y la pista se abre cuando hace falta.</p>
+      <h3>Antes de la sección 1</h3>
+      <ol>
+        <li>En un proyecto nuevo, titula la primera escena <em>El encargo</em>. Abre <strong>Pistas y presentación</strong> y marca <strong>Página sin número</strong>. En el mapa verás el símbolo §.</li>
+        <li>Crea desde allí dos decisiones. «Consultar el cuaderno» lleva a <em>El código de luces</em>, otra página sin número. «Salir ya» lleva a <em>La salida</em>, la primera escena numerada.</li>
+        <li>Al terminar el código, añade «Cerrar el cuaderno y salir». Elige como destino la misma escena <em>La salida</em>. Incluso una página con una sola salida necesita un enlace para avanzar.</li>
+        <li>En <strong>Numeración</strong>, pulsa <strong>Renumerar en orden</strong> y comprueba que <em>La salida</em> ocupa el 1. Pulsa <strong>Hecho</strong>. El prólogo seguirá abriendo el libro aunque barajes las escenas.</li>
+      </ol>
+      <h3>En el momento de elegir</h3>
+      <p>Abre <em>La boya</em> y despliega <strong>Pistas y presentación</strong>. En <strong>Título de la pista</strong> escribe «Recordar el código». En el texto de la pista recuerda la regla y deja la decisión al lector.</p>
+      <blockquote>La luz blanca da vía libre. Los destellos rojos piden al barco que espere.</blockquote>
+      <p>En HTML e itch.io la pista se despliega en la escena. En EPUB y PDF digital hay un enlace de ida y otro de vuelta. En papel el lector sigue las páginas indicadas. Deja el texto vacío para quitar la pista. En <strong>Icono de las decisiones</strong> puedes añadir un símbolo común a todas las opciones de la escena.</p>
+      <p class="practice"><strong>¿Quién debe leerlo?</strong> Si quieres anotar «Comprobar que ambas rutas traen la lámpara», usa <strong>Zona y notas del autor</strong>. Esas notas quedan fuera de las ediciones para lectores y de Word. Sí se incluyen al compartir el proyecto .literactiva o JSON.</p>
     </section>
 
     <section id="organizar">
       <h2>Enlaces y numeración</h2>
-      <p>En un librojuego, el número de la sección identifica un destino. La página física depende de la maquetación. Es posible que la sección 8 empiece en la página 23 del PDF. Literactiva calcula la página al componer el libro.</p>
-      <h3>Dentro de un párrafo, usa @</h3>
-      <p>Escribe «Si tienes la llave, ve al » y pulsa <kbd>@</kbd> después del espacio. Busca la escena por título o número y pulsa <kbd>Intro</kbd>. Para enlazar una cifra ya escrita, selecciónala y pulsa el botón <strong>@</strong> de la barra de formato. Comprueba el salto en Vista previa. El mapa lo dibuja con una línea discontinua si no hay ya una decisión hacia ese destino.</p>
-      <h3>Dentro de una decisión, usa {n}</h3>
-      <p>Escribe <code>Subir a la torre. Ve a la sección {n}.</code> y elige <em>La torre</em> como destino. La vista previa y las exportaciones sustituyen <code>{n}</code> por el número que tenga esa escena. Si el destino es una página sin numerar, se usa su título. En ese caso prueba <code>Lee {n}</code>.</p>
-      <h3>Barajar sin perder los enlaces</h3>
+      <p>En el ejercicio, <em>La boya</em> es la sección 4. Si la mueves a la 5, todas las rutas deben seguir llevando a la boya. Literactiva puede hacer ese cambio por ti si le indicas el destino al escribir.</p>
+      <h3>En una decisión, escribe {n}</h3>
+      <p>Abre <em>El espigón</em>. En la opción que apunta a <em>La boya</em> verás <code>Abrir la lámpara. Ve a la sección {n}.</code> Las llaves y la letra n representan el número de la escena elegida en el desplegable. En <strong>Vista previa</strong> verás «Ve a la sección 4». Si el destino carece de número, {n} muestra su título.</p>
+      <h3>En un párrafo, pulsa @</h3>
+      <p>En <em>El canal</em> el salto forma parte del relato. Para crearlo, escribe «Para abrir la lámpara, ve a la sección » y, tras el espacio, pulsa <kbd>@</kbd>. Busca <em>La boya</em> y pulsa <kbd>Intro</kbd>. También puedes seleccionar una cifra y pulsar el botón <strong>@</strong> de la barra. El mapa dibuja este enlace con una línea discontinua si no hay ya una decisión al mismo destino.</p>
+      <h3>Mezclar las secciones</h3>
       <ol>
-        <li>Crea una instantánea. Abre <strong>Numeración</strong> o <strong>Exportar → Numeración de escenas…</strong>. Elige la escena que debe ocupar el 1. Los preliminares sin número conservan su posición.</li>
-        <li>En <strong>Fijar o cambiar números</strong>, reserva los que deban mantenerse, por ejemplo el del último desenlace. Si quieres que la primera escena sea otra, quita primero su marca de fijación.</li>
-        <li>Pulsa <strong>Barajar</strong> para mezclar los demás números o <strong>Renumerar en orden</strong> para cerrar huecos. Compara las columnas <strong>Antes</strong> y <strong>Nuevo</strong>. Si has repetido un número a mano, elige otro libre.</li>
-        <li>Si aparece <strong>Revisar posibles referencias escritas a mano</strong>, lee el contexto. Marca solo los saltos reales, como «ve al 47». Una fecha o la edad de un personaje deben conservarse. La detección es orientativa y conviene repasar el resto del texto.</li>
-        <li>Elige un prefijo como «Sección» u «Opción», o déjalo vacío para mostrar solo la cifra. Pulsa <strong>Hecho</strong>. El cambio se aplica a todas las ediciones. Puedes volver atrás con <strong>Deshacer</strong>.</li>
+        <li>Crea una instantánea. Abre <strong>Numeración → Fijar o cambiar números</strong>. El inicio numerado ocupa el 1. Marca el 6 para que <em>Al amanecer</em> se quede al final.</li>
+        <li>Pulsa <strong>Barajar</strong>. Compara <strong>Antes</strong> y <strong>Nuevo</strong>. Si aparece una lista de posibles referencias escritas a mano, marca solo los saltos reales. Deja intactas las edades y fechas. Pulsa <strong>Hecho</strong>.</li>
       </ol>
-      <figure><img loading="lazy" src="../assets/numeracion.webp" width="1366" height="845" alt="Vista previa de una mezcla de diez escenas con la primera y la cuarta fijadas"><figcaption>La puerta cerrada conserva el número 4 aunque cambie la posición de las demás escenas.</figcaption></figure>
-      <p>Las referencias creadas con @ y las decisiones con {n} se actualizan solas. Los números que dejes como texto corriente se mantendrán tal como los escribiste. El prefijo se aplica a los rótulos automáticos. Si escribiste «sección» en una frase y ahora prefieres «opción», revisa también esa frase.</p>
-    </section>
-
-    <section id="pistas">
-      <h2>Prólogos y pistas</h2>
-      <h3>Empezar antes de la sección 1</h3>
-      <p>En un proyecto nuevo, titula la primera página <em>Prólogo</em>. Abre <strong>Pistas y presentación</strong> y marca <strong>Página sin número</strong>. Escribe la introducción y añade una decisión «Comenzar» que lleve a la primera escena de la aventura. Puedes encadenar varias páginas de reglas o equipo del mismo modo.</p>
-      <p>Abre <strong>Numeración → Renumerar en orden</strong> y comprueba que la aventura empieza en el 1. En el mapa, el signo § identifica las páginas sin numerar. El lector empieza por la primera página del proyecto. Recuerda enlazar cada paso, incluso cuando solo se pueda avanzar en una dirección.</p>
-      <h3>Ofrecer ayuda sin revelar la respuesta</h3>
-      <p>Selecciona <em>La señal</em>, abre <strong>Pistas y presentación</strong> y escribe «Una pista» como título. En el campo de texto añade lo siguiente.</p>
-      <blockquote>Una luz en lo alto puede verse desde el mar. ¿Quién más podría necesitarla?</blockquote>
-      <p>El lector decide si abre la pista. En HTML e itch.io se despliega bajo las opciones. En EPUB y PDF digital se puede ir a la pista y regresar a la decisión. En papel, el lector sigue las referencias de página. Para quitar la pista, deja vacío el texto.</p>
-      <p>En <strong>Icono de las decisiones</strong> puedes elegir un PNG, JPEG, GIF o WebP de hasta 1 MB. El mismo símbolo acompaña todas las opciones de la escena. Escribe una etiqueta clara aunque uses un icono.</p>
+      <figure><a href="../assets/orden.webp"><img loading="lazy" src="../assets/orden.webp" width="1366" height="845" alt="Abrir la tabla de numeración con los números 1 y 6 fijados"></a><figcaption>El resultado del sorteo puede variar. Comprueba que tanto el enlace del canal como la decisión del espigón te llevan a La boya.</figcaption></figure>
+      <p>En <strong>Prefijo de escena</strong> puedes escribir «Sección», «Opción» o dejarlo vacío para mostrar solo la cifra. El cambio afecta a los rótulos automáticos. Revisa las palabras y cifras que escribiste a mano.</p>
     </section>
 
     <section id="imagenes">
-      <h2>Imágenes y portadas</h2>
-      <h3>Una ilustración en medio del texto</h3>
-      <p>Coloca el cursor entre dos párrafos, pulsa el icono de imagen de la barra de formato y abre la galería. Sube un archivo o elige uno existente, describe lo que aporta al relato en el texto alternativo y pulsa <strong>Insertar en el texto</strong>. Repite la operación donde quieras. La galería te indica en qué escenas se usa cada imagen.</p>
-      <p>Si necesitas una ilustración en una posición fija, usa <strong>Ajustar ilustración</strong>. Puedes situarla antes del título, después del título o al final del texto. Para trabajar sin conexión usa archivos del equipo. Las imágenes sueltas de la carpeta de proyecto son copias. Para sustituir una ilustración, hazlo en el editor.</p>
-      <h3>Una cubierta para cada edición</h3>
+      <h2>Ilustraciones y portada</h2>
+      <p>El dibujo de un escudo, una carta o un mapa puede contener el dato que permite elegir. Decide en qué momento quieres que el lector lo descubra.</p>
+      <h3>Colocar una imagen entre dos párrafos</h3>
+      <p>Imagina que en <em>La boya</em> quieres mostrar el mástil hundido después de que se abra la niebla y antes de preguntar qué luz encender. Separa esas dos frases en párrafos distintos.</p>
       <ol>
-        <li>En <strong>Portada</strong> revisa <strong>Autor del libro</strong>. Esa firma puede aparecer en los datos del libro aunque ocultes el texto de la cubierta. Si usas un seudónimo, comprueba también <strong>Autor en esta portada</strong> y los <strong>Créditos</strong>.</li>
-        <li>Prepara una portada general. Luego elige la edición que necesite otra imagen. Consulta las medidas sugeridas, usa <strong>Ajustar encuadre</strong> y espera a que termine de cargar. Si el dibujo ya lleva título y firma, desactiva el texto superpuesto.</li>
-        <li>Para imprimir, guarda primero el tamaño del papel en el maquetador PDF. La imagen frontal es solo una parte de la cubierta completa. Revisa también el lomo, la contraportada y el sangrado.</li>
+        <li>Pon el cursor en el lugar de la ilustración y pulsa el icono de imagen de la barra de formato. Sube el archivo desde tu equipo o elígelo en la galería.</li>
+        <li>En <strong>Texto alternativo</strong> describe lo que se puede observar. Por ejemplo, «Un mástil inclinado sobresale del agua en mitad de la entrada al puerto». Así se conserva la pista sin decir qué decisión tomar.</li>
+        <li>Pulsa <strong>Insertar en el texto</strong>. Abre la vista previa y comprueba el orden de lectura. Puedes repetirlo para añadir más imágenes a la escena.</li>
       </ol>
+      <p>Para reutilizar un mapa, selecciónalo de nuevo en la galería. Allí puedes consultar en qué escenas aparece. Si prefieres que una ilustración vaya siempre antes del título, después de él o al final del texto, usa <strong>Ilustración de escena</strong> y <strong>Ajustar ilustración</strong>.</p>
+      <h3>Preparar la cubierta</h3>
+      <p>En <strong>Portada</strong>, elige la imagen general. Si ya lleva impresos el título y el nombre del autor, desactiva el texto superpuesto. Cambia de edición para darle una portada propia, consulta las medidas recomendadas y utiliza <strong>Ajustar encuadre</strong>. Para papel, guarda primero el tamaño del libro en el maquetador PDF.</p>
+      <p class="practice"><strong>Si firmas con seudónimo</strong>, revisa <strong>Autor del libro</strong>, <strong>Autor en esta portada</strong> y <strong>Créditos</strong>. El nombre que figura en los datos del libro puede leerse aunque el texto de portada esté oculto. Incluye la autoría de las ilustraciones y comprueba que puedes publicarlas.</p>
     </section>
 
     <section id="pruebas">
-      <h2>Probar y corregir</h2>
-      <p>Para comprobar una escena avanzada, selecciónala y abre <strong>Vista previa → Probar desde la escena seleccionada</strong>. Sigue una opción, pulsa <strong>Atrás</strong> y prueba las demás. <strong>Editar escena</strong> te lleva al texto que estás leyendo. Haz también una partida desde el principio para comprobar los preliminares.</p>
-      <h3>Cómo leer Validación</h3>
+      <h2>Probar cada recorrido</h2>
+      <p>En <em>El cuaderno del farero</em> hay tres elecciones. Puedes leer el código o saltártelo, caminar o remar, encender la luz blanca o la roja. Antes de corregir las frases, comprueba lo que sabe el lector por cada camino.</p>
+      <h3>Dos partidas de prueba</h3>
+      <ol>
+        <li><strong>Lee el código y cruza a pie.</strong> En <em>El espigón</em> pulsa la decisión. Al llegar a la boya, enciende la luz blanca. ¿Entiendes por qué el barco sigue adelante?</li>
+        <li><strong>Sal directamente y rema.</strong> En <em>El canal</em> pulsa el número dentro del párrafo. Abre <em>Recordar el código</em> y elige los destellos rojos. ¿Puedes resolver el dilema aunque te hayas saltado las reglas?</li>
+      </ol>
+      <figure><a href="../assets/lector.webp"><img loading="lazy" src="../assets/lector.webp" width="1366" height="845" alt="Ampliar la vista previa de La boya con la pista abierta y las dos señales disponibles"></a><figcaption>Para repetir solo esta parte, selecciona La boya y pulsa Vista previa → Probar desde la escena seleccionada. Usa Atrás para ensayar la otra opción.</figcaption></figure>
+      <h3>Qué te dice Validación</h3>
       <dl>
-        <dt>Decisión o referencia sin destino</dt><dd>Abre la incidencia. Elige otra escena en la decisión, o vuelve a insertar el enlace con @ si formaba parte de un párrafo.</dd>
-        <dt>Escena inaccesible</dt><dd>Busca la última escena a la que sí puede llegar el lector. Añade desde allí una opción que permita entrar en la ruta aislada.</dd>
-        <dt>Bucle con salida</dt><dd>El lector puede volver al puerto, explorar otra calle y finalmente zarpar. Si esa repetición es intencionada, puedes conservarla.</dd>
-        <dt>Ruta sin final</dt><dd>Sigue la rama hasta la última decisión. Añade una salida hacia un desenlace o marca el final si el relato ya termina allí.</dd>
-        <dt>Número repetido</dt><dd>Abre la escena señalada y usa el número libre sugerido. Comprueba después las cifras escritas a mano.</dd>
+        <dt>Una escena es inaccesible</dt><dd>Piensa desde dónde debería llegar el lector. Abre esa escena de origen y busca la opción que falta o que lleva a otro lugar.</dd>
+        <dt>Hay un bucle con salida</dt><dd>Puedes volver al muelle para explorar otra calle y, cuando quieras, embarcar. Si esa repetición es intencionada, puedes conservarla. Si nunca se puede salir, añade una ruta hacia un desenlace.</dd>
+        <dt>Falta un destino o se repite un número</dt><dd>Pulsa la incidencia. Asigna un destino a la decisión o vuelve a enlazar la cifra con @. Si hay un número duplicado, acepta el número libre sugerido y revisa las menciones escritas a mano.</dd>
       </dl>
-      <p>La validación comprueba conexiones. Para descubrir contradicciones de la trama, juega cada recorrido. Si el personaje necesita una llave, comprueba que pueda conseguirla por ese camino. El editor no lleva un inventario automático.</p>
+      <p><strong>Prueba también el texto.</strong> Una opción puede anunciar «Ve al 7» y abrir el 8 sin que aparezca un error en Validación. Lee el inicio de la llegada, decide cuál corresponde al relato y corrige el destino. Sustituye la cifra manual por <code>{n}</code>.</p>
     </section>
 
     <section id="exportar">
-      <h2>Publicar el libro</h2>
-      <p>Guarda primero una copia del proyecto. En <strong>Exportar</strong> elige el destino y ajusta la plantilla. Puedes descargar el diseño en JSON y usar <strong>Importar plantilla</strong> en otro libro del mismo formato. Las plantillas web, EPUB y PDF tienen ajustes distintos. El JSON de una plantilla contiene el diseño, no el manuscrito.</p>
-      <h3>HTML autónomo e itch.io</h3>
-      <p>Elige <strong>HTML autónomo</strong> para compartir un único archivo. Personaliza el fondo, la letra, el ancho de lectura y el aspecto de las decisiones. Descarga el HTML y ábrelo en el navegador. Prueba las pistas y el tamaño de letra en una pantalla estrecha.</p>
-      <p>Para <strong>itch.io</strong> descarga el ZIP. Crea un proyecto HTML en la plataforma, sube el ZIP sin descomprimir y habilita la ejecución en el navegador. Juega el borrador en móvil y ordenador antes de hacerlo público.</p>
-      <h3>EPUB y Kindle</h3>
-      <p>En <strong>EPUB · Kobo y otros lectores</strong> usa EPUB 3 para dispositivos actuales. Si un lector antiguo lo requiere, prueba EPUB 2. Elige cómo se muestran los párrafos, el índice y las decisiones. Abre el resultado en el lector y cambia el tamaño de letra. Comprueba que se puede volver desde una pista.</p>
-      <p>Para publicar un libro electrónico en Amazon elige <strong>Amazon KDP · Kindle</strong>. Obtendrás un EPUB de texto ajustable. Descarga también la cubierta JPG si la necesitas y revisa el resultado en Kindle Previewer.</p>
-      <h3>PDF digital, Amazon KDP e imprenta</h3>
-      <p>Abre <strong>PDF · Imprenta, KDP y lectura</strong>. Elige una plantilla y examina en la vista previa una página ilustrada, un párrafo largo, una decisión y un final.</p>
-      <dl>
-        <dt>Digital</dt><dd>Descarga un PDF con portada y decisiones enlazadas. Prueba los saltos y el índice, si lo has incluido, en un lector de PDF.</dd>
-        <dt>Amazon KDP en papel</dt><dd>Elige las mismas medidas, tinta y papel que usarás en KDP. Descarga el interior y la cubierta por separado. El interior se configura sin sangrado. Comprueba el lomo de la cubierta en el previsualizador de impresión.</dd>
-        <dt>Imprenta</dt><dd>Pide las medidas de corte, margen interior, sangrado, color y grosor del lomo. Ajusta la edición antes de descargar el interior y la cubierta. Pide una prueba física.</dd>
-      </dl>
-      <p>Una corrección puede desplazar las decisiones y cambiar el ancho del lomo. Genera de nuevo el interior y la cubierta a partir del mismo manuscrito y evita insertar páginas en el PDF terminado.</p>
+      <h2>Web, EPUB y Kindle</h2>
+      <p>Cuando el manuscrito esté listo, descarga una copia con imágenes y abre <strong>Exportar</strong>. Piensa primero en cómo recibirá el libro la persona que va a leerlo.</p>
+      <h3>Quiero enviárselo a alguien para que juegue</h3>
+      <p>Elige <strong>HTML autónomo</strong>. Selecciona una plantilla y ajusta la letra, el ancho de lectura, los colores y los botones. Pulsa <strong>Descargar HTML</strong>. El libro y sus imágenes van en un único archivo. Puedes enviarlo a un lector de prueba o subirlo a tu propia web.</p>
+      <p>Ábrelo en el navegador. Aumenta la letra, sigue un enlace dentro del texto y despliega una pista. En una pantalla estrecha, comprueba que las opciones largas se leen completas y se distinguen al tocarlas.</p>
+      <h3>Quiero que jueguen en itch.io</h3>
+      <p>Elige <strong>itch.io</strong> y descarga el ZIP. En itch.io crea un proyecto de tipo HTML, sube el archivo sin descomprimir y habilita la ejecución en el navegador. Prueba el borrador en móvil y ordenador antes de hacerlo público.</p>
+      <h3>Quiero leerlo en un libro electrónico</h3>
+      <p>Elige <strong>EPUB · Kobo y otros lectores</strong>. Usa EPUB 3 para lectores actuales y EPUB 2 si el dispositivo necesita ese formato. Prueba el índice, los párrafos y las decisiones cambiando el tamaño de letra. La página puede cambiar con el tamaño de letra. El número de sección permanece.</p>
+      <h3>Quiero publicar para Kindle</h3>
+      <p>Selecciona <strong>Amazon KDP · Kindle</strong> y pulsa <strong>Descargar EPUB para KDP</strong>. Obtendrás un EPUB con texto ajustable. Descarga también la cubierta JPG si la necesitas. En Kindle Previewer, comprueba el inicio, el índice y el regreso desde una pista. Para una edición en tapa blanda, sigue el capítulo siguiente.</p>
+      <p class="practice"><strong>Para reutilizar un diseño</strong>, descarga su plantilla JSON y usa <strong>Importar plantilla</strong> en el otro libro. Web, EPUB y PDF tienen plantillas distintas. El archivo de plantilla guarda el diseño. Para conservar el relato y sus enlaces necesitas el proyecto .literactiva.</p>
+    </section>
+
+    <section id="pdf">
+      <h2>PDF y libro impreso</h2>
+      <p>Una lectora elige «Ve a la sección 4». Abre el libro por la página 4 y encuentra los créditos. ¿Qué ha pasado? La <strong>sección</strong> identifica una parte de la historia. La <strong>página</strong> indica dónde empieza en una edición concreta.</p>
+      <blockquote>La sección 4 puede empezar en la página 17. Si añades una ilustración al prólogo, quizá pase a la 18. El destino sigue siendo la sección 4.</blockquote>
+      <p>Deja que Literactiva calcule las páginas. En <strong>Exportar → PDF · Imprenta, KDP y lectura</strong> elige el destino, el tamaño y una plantilla. Para empezar prueba <em>Biblioteca</em>. Mira una página con mucho texto, una con imagen y una con dos decisiones largas.</p>
+      <h3>Para leer en pantalla</h3>
+      <p>Elige <strong>Digital</strong> y pulsa <strong>Descargar PDF</strong>. Abre el archivo en un lector de PDF. Haz clic sobre una decisión, consulta una pista y usa el enlace de vuelta. Deberías regresar a las opciones, incluso si la escena ocupa varias páginas.</p>
+      <h3>Para Amazon KDP en papel</h3>
+      <p>Elige <strong>Amazon KDP</strong>. Si aún estás probando, empieza con 6 × 9 pulgadas y tinta negra sobre blanco. Selecciona las mismas medidas, tinta y papel en KDP. El interior se entrega sin sangrado. Descarga por separado el interior y la cubierta completa. Comprueba en el previsualizador que el lomo queda centrado.</p>
+      <h3>Para una imprenta</h3>
+      <p>Pide las medidas de corte, margen interior, sangrado, grosor del lomo y requisitos de color. El sangrado es la parte de la imagen que rebasa la línea de corte para evitar un borde blanco. Ajusta la edición y pide una prueba física.</p>
+      <p class="practice"><strong>Haz una partida en papel.</strong> Sigue las páginas indicadas sin usar la pantalla. Comprueba que se distingue cada destino y que puedes regresar desde una pista. Si corriges el texto, vuelve a generar el interior y la cubierta juntos. Añadir páginas al PDF terminado puede desplazar las referencias y alterar el ancho del lomo.</p>
     </section>
 
     <section id="word">
-      <h2>Trabajar con Word</h2>
-      <p>En <strong>Exportar → Word editable</strong> obtienes un .docx con texto, imágenes, estilos y enlaces. Conserva los marcadores y los hipervínculos de las decisiones al corregir en Word o LibreOffice.</p>
-      <h3>Añadir una escena en el documento</h3>
-      <ol>
-        <li>Escribe <strong>Escena 4 — El puerto</strong> en un párrafo con el estilo <strong>Título 1</strong>. Debajo, escribe el texto de la escena. Reserva ese nivel de título para separar escenas.</li>
-        <li>En la escena de origen añade un párrafo independiente con <strong>Seguir la luz → Escena 4</strong>. Guarda el documento en formato .docx.</li>
-        <li>En <strong>Mi biblioteca → Importar</strong>, selecciona el documento y revisa el resumen. Si el número escrito y el hipervínculo discrepan, se conserva el destino del enlace. Al aceptar se crea otro libro. Comprueba su mapa, las imágenes, los finales y la validación.</li>
-      </ol>
-      <p>Conserva el <code>.literactiva</code> como original. Al volver desde Word no se recuperan todos los ajustes del editor, como las posiciones del mapa, las páginas sin numerar, las pistas, las notas privadas o las plantillas.</p>
+      <h2>Escribir en Word</h2>
+      <p>Si ya tienes un manuscrito, puedes convertirlo en un mapa de escenas. Si vas a enviarlo a un corrector, puedes hacer el viaje de ida y vuelta. En ambos casos conviene guardar una copia del proyecto antes de empezar.</p>
+      <h3>Preparar un manuscrito para importar</h3>
+      <p>Usa el estilo <strong>Título</strong> para el nombre del libro y <strong>Título 1</strong> para el encabezado de cada escena. En Word, selecciona el párrafo y elige el estilo en la pestaña Inicio. Agrandar la letra a mano no le da al párrafo la función de encabezado.</p>
+      <div class="sample">
+        <p><small>Título 1</small><strong>Escena 1 — El muelle</strong></p>
+        <p><small>Texto normal</small>Alguien ha dejado una lámpara encendida en el último bote.</p>
+        <p><small>Una opción por párrafo</small>Acercarte al bote → Escena 2</p>
+        <p><small>Título 1</small><strong>Escena 2 — El bote</strong></p>
+        <p><small>Texto normal</small>Bajo el banco encuentras el cuaderno de tu padre.</p>
+      </div>
+      <p>Inserta las imágenes dentro del documento. Guarda el archivo como <strong>.docx</strong>. En <strong>Mi biblioteca → Importar</strong> elige el archivo y revisa el resumen. Una vez dentro, abre el mapa. Deberías ver dos escenas conectadas. Si el cuento acaba en el bote, marca esa escena como <strong>Final</strong>.</p>
+      <h3>Entregar el texto a un corrector</h3>
+      <p>Elige <strong>Exportar → Word editable</strong>. Pide que se conserven los estilos de los encabezados, los marcadores y los enlaces de las decisiones. Antes de importar, resuelve los cambios pendientes. Si la cifra escrita y el hipervínculo discrepan, el editor conserva el destino del enlace. Lee la escena de llegada para comprobar que tiene sentido.</p>
+      <p class="practice"><strong>Importar crea otro libro.</strong> Conserva el .literactiva como original. Word no conserva todos los detalles del proyecto, como las posiciones del mapa, las pistas, las notas privadas, las páginas sin numerar y las plantillas. Si solo te han corregido unas frases, quizá prefieras trasladarlas al original.</p>
     </section>
 
     <section id="ayuda">
-      <h2>Preguntas frecuentes</h2>
-      <h3>¿Por qué aparece «Pendiente» al guardar?</h3>
-      <p>Vuelve a pulsar <strong>Guardar</strong> y revisa el permiso de escritura. Si el archivo cambió fuera del editor, utiliza <strong>Guardar como…</strong> con otro nombre y compara ambas versiones. Si falta espacio, exporta una copia antes de liberar almacenamiento.</p>
-      <h3>¿Dónde está el libro que escribí ayer?</h3>
-      <p>Comprueba si trabajabas en la aplicación, la prueba portátil o la web. Vuelve al mismo navegador y perfil. Si tienes una carpeta de proyecto, usa <strong>Abrir carpeta…</strong>. Si tienes una copia descargada, usa <strong>Importar</strong>.</p>
-      <h3>¿Puedo ocultar la palabra «Escena»?</h3>
-      <p>Deja vacío el prefijo en <strong>Numeración</strong>. Los títulos provisionales se omiten al exportar. Los títulos que hayas escrito se conservan. Evita usar como título una frase que revele el desenlace si vas a incluir los títulos en el índice.</p>
-      <h3>¿Qué envío si algo falla?</h3>
-      <p>En <a href="{{repo}}/issues/new">GitHub</a> indica la versión, el sistema, los pasos para reproducir el problema y lo que esperabas ver. Para mostrarlo, usa un proyecto pequeño con texto inventado. Evita adjuntar tu manuscrito o capturas con datos personales.</p>
+      <h2>Revisión y dudas</h2>
+      <h3>Cuando el mapa ya no cabe en la pantalla</h3>
+      <p>En <strong>Zona y notas del autor</strong> asigna nombres como «La bahía» o «Desenlaces». En <strong>Filtrar mapa</strong> elige una zona o selecciona una tarjeta y pulsa <strong>Ver rama</strong> para seguir los caminos que salen de ella. Quita el filtro para ver el conjunto.</p>
+      <p>En <strong>Escenas</strong> busca por número, título o texto y filtra por estado. Marca una escena como <strong>Revisada</strong> después de leerla desde cada entrada. Si cambias una decisión, comprueba también la escena a la que conduce.</p>
+      <h3>Cuando algo no sale como esperabas</h3>
+      <dl>
+        <dt>Solo quiero mostrar el número.</dt><dd>En <strong>Numeración</strong>, deja vacío el prefijo. Los títulos provisionales se omiten al exportar. Los que escribas tú se conservan. Si un título revela una sorpresa, usa un índice numérico y guarda la explicación en tus notas.</dd>
+        <dt>¿Qué significa Checkpoint?</dt><dd>Destaca una escena importante en el mapa y permite continuar. No guarda la partida. <strong>Final</strong>, <strong>Muerte</strong> y <strong>Continuará (fin)</strong> cierran una ruta. Vuelve a <strong>Normal</strong> para recuperar sus decisiones.</dd>
+        <dt>¿Quién recuerda si el personaje tiene la llave?</dt><dd>El lector. Explícale al empezar qué debe anotar. Para papel puedes activar <strong>Diario de ruta</strong> en PDF. En tu texto ofrece ambas salidas, con llave y sin ella. El editor no gestiona un inventario automático.</dd>
+        <dt>Aparece «Pendiente» al guardar.</dt><dd>Pulsa <strong>Guardar</strong> y revisa el permiso de escritura. Si el archivo cambió fuera del editor, usa <strong>Guardar como…</strong> con otro nombre y compara ambas copias. Si falta espacio, exporta el proyecto antes de liberar almacenamiento.</dd>
+      </dl>
+      <h3>Antes de compartir</h3>
+      <p>Recorre las dos entradas de una misma escena. Lee un final de cada tipo. Abre y cierra una pista. Revisa los créditos y la portada. Por último, envía el archivo de lectura a alguien que desconozca el mapa. Pídele que te diga en qué momento dudó y qué esperaba que ocurriera.</p>
+      <p>Si detectas un fallo, <a href="{{repo}}/issues/new">comunícalo en GitHub</a> con un ejemplo inventado para proteger tu manuscrito.</p>
       <a class="button" href="../editor/">Empezar a escribir {{icon:ArrowUpRight}}</a>
     </section>
   </article>
