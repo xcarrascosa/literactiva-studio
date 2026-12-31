@@ -17,9 +17,11 @@ Abre la dirección indicada por Vite. Hay que servir la carpeta dist-site por HT
 Cada ruta funciona tanto en la raíz de un dominio como bajo /literactiva-studio/. La versión del sitio y sus enlaces de descarga proceden de package.json. Antes de desplegar, el flujo comprueba que la publicación de GitHub ofrece ambos paquetes y SHA256SUMS.txt.
 
 - La portada incluye las descargas, el recorrido del editor y los enlaces a la comunidad.
-- En /manual/ se puede descargar el tutorial El último faro como proyecto.
+- En /manual/ se puede descargar El último faro y jugar en /manual/faro/. Ambos se generan a partir del mismo proyecto del tutorial.
 - En /ejemplo/ el exportador HTML genera La Cueva del Destino y el archivo editable a partir de la demo del editor.
 - En /editor/ la biblioteca se almacena en IndexedDB, en el navegador de cada visitante. No hay servidor de manuscritos. Antes de cambiar el dominio, avisa de que se debe exportar una copia local.
+
+Al cambiar la guía, actualiza también `website/assets/Literactiva-manual.pdf`. Imprime la versión web a tamaño A4, revisa los saltos y comprueba que los enlaces usan la dirección pública de GitHub Pages.
 
 ## Publicación manual
 

@@ -27,3 +27,34 @@ if (shot) {
     if (event.target === modal || event.target.closest('button')) modal.close();
   };
 }
+
+const tools = document.querySelector('.guide-tools');
+if (tools) {
+  const input = tools.querySelector('input');
+  const results = document.getElementById('resultados');
+  const normalize = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const topics = [...document.querySelectorAll('.guide section')].map(section => ({
+    title: section.querySelector('h2').textContent,
+    target: '#' + section.id,
+    text: normalize(section.textContent),
+  }));
+  tools.hidden = false;
+  tools.querySelector('button').onclick = () => window.print();
+  input.oninput = () => {
+    results.replaceChildren();
+    const query = normalize(input.value.trim());
+    if (!query) return;
+    const words = query.split(/\s+/);
+    const matches = topics.filter(topic => words.every(word => topic.text.includes(word)));
+    if (!matches.length) results.textContent = 'Sin resultados. Prueba con «mapa», «pistas» o «PDF».';
+    for (const match of matches) {
+      const link = document.createElement('a');
+      link.href = match.target;
+      link.textContent = match.title;
+      results.append(link);
+    }
+  };
+  input.onkeydown = event => {
+    if (event.key === 'Enter') results.querySelector('a')?.click();
+  };
+}

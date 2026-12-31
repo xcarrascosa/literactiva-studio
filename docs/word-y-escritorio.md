@@ -1,4 +1,4 @@
-# Literactiva Studio 0.8
+# Literactiva Studio 0.9
 
 ## Instalar y empezar
 
@@ -14,7 +14,7 @@ Puedes usar el editor de escritorio sin conexión. Las imágenes enlazadas a sit
 
 1. Si ya escribías en la versión web, abre tu libro en ella. Elige **Exportar → Proyecto con imágenes (.literactiva)**.
 2. En la biblioteca de la aplicación pulsa **Importar** y selecciona esa copia. Comprueba el mapa, el texto y las imágenes. Conserva el archivo original.
-3. La primera vez que pulses **Guardar**, elige una ubicación y un nombre de carpeta. Con permiso de escritura, el autoguardado mantendrá al día el archivo .literactiva de esa carpeta. **Guardar como…** cambia la carpeta activa. Para retomar el libro usa **Abrir carpeta…** o selecciona su título en la biblioteca. Consulta la [guía de proyectos](beta-0.8.md).
+3. La primera vez que pulses **Guardar**, elige una ubicación y un nombre de carpeta. Con permiso de escritura, el autoguardado mantendrá al día el archivo .literactiva de esa carpeta. **Guardar como…** cambia la carpeta activa. Para retomar el libro usa **Abrir carpeta…** o selecciona su título en la biblioteca. Consulta la [guía de proyectos](beta-0.9.md).
 4. Guarda copias periódicas fuera del dispositivo. El historial y los cambios sin exportar no se sincronizan entre equipos. La desinstalación conserva el perfil de la aplicación. Si eliminas ese perfil, también eliminas los proyectos locales.
 
 ## Continuar en Word
@@ -30,5 +30,5 @@ Para volver a Literactiva, guarda el documento como .docx. Mantén los marcadore
 - Usa el estilo **Título** para el libro y **Título 1** para cada escena. Los títulos de niveles inferiores se conservan dentro del texto. El contenido anterior a la primera escena pasa a créditos. Sin encabezados de nivel 1 se crea una sola escena.
 - Puedes escribir **Escena 1 — El bosque** y **Escena 2 — El castillo** como encabezados. En un párrafo independiente al final de la primera, escribe **Cruzar el puente → Escena 2**. También se reconocen párrafos formados por un enlace interno a un marcador del encabezado.
 - Inserta las imágenes dentro del documento. Los formatos recomendados son PNG y JPEG. La importación conserva los estilos básicos, listas sencillas, citas, enlaces web e imágenes compatibles. Las tablas pasan a texto y el formato se adapta al editor. El mapa se vuelve a organizar.
-- El intercambio no conserva diseños de impresión, posiciones manuales del mapa, historial, opciones de exportación, decisiones desactivadas de finales, notas al pie, comentarios ni todos los estilos personalizados. Acepta o rechaza los cambios controlados antes de importar. Guarda el .docx original y una copia .literactiva.
+- El intercambio no conserva diseños de impresión, posiciones manuales del mapa, historial, opciones de exportación, pistas, páginas sin número, notas privadas, decisiones desactivadas de finales, notas al pie, comentarios ni todos los estilos personalizados. Acepta o rechaza los cambios controlados antes de importar. Guarda el .docx original y una copia .literactiva.
 - Límite de entrada de 80 MB por archivo, 24 MB por parte y 128 MB de contenido descomprimido procesado. Los archivos .doc antiguos deben convertirse en .docx. No se admiten macros ni documentos cifrados.

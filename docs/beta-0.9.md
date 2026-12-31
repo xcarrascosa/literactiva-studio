@@ -1,10 +1,14 @@
-# Literactiva Studio 0.8.1 Beta · Guía para Windows y Linux
+# Literactiva Studio 0.9.0 Beta · Guía para Windows y Linux
 
-## Actualizar desde la versión 0.7.1 o 0.8.0
+[Manual del editor](https://xcarrascosa.github.io/literactiva-studio/manual/) · [Tutorial jugable](https://xcarrascosa.github.io/literactiva-studio/manual/faro/) · [Proyecto del tutorial](https://xcarrascosa.github.io/literactiva-studio/manual/El-ultimo-faro.literactiva)
+
+## Actualizar una instalación anterior
 
 1. Abre tu libro actual y usa **Exportar → Proyecto con imágenes (.literactiva)**. Conserva esa copia fuera de la carpeta de instalación.
-2. Cierra Literactiva, espera unos segundos e instala la versión 0.8.1 sobre la anterior con la misma cuenta del sistema. El instalador de prueba aún no tiene firma digital.
+2. Cierra Literactiva, espera unos segundos e instala la versión 0.9.0 sobre la anterior con la misma cuenta del sistema. El instalador de prueba aún no tiene firma digital.
 3. En **Mi biblioteca**, abre tu libro por el título. Se mantienen el perfil, la biblioteca y el historial. Si trabajas con seudónimo, comprueba el campo **Autor del libro** en **Portada** antes de publicar.
+
+Si vienes de la **prueba portátil**, exporta cada libro desde la prueba e impórtalo en la aplicación instalada. La biblioteca y las instantáneas de la prueba siguen en su perfil independiente. Evita abrir y volver a guardar libros nuevos con la beta anterior.
 
 ## ¿Dónde se guarda el libro?
 
@@ -25,6 +29,13 @@
 - El icono de imagen en la barra del texto abre la galería. Coloca el cursor, elige una imagen y pulsa **Insertar en el texto**. Repite en los puntos que quieras. Los números de la galería indican en qué escenas se usa cada ilustración. La ilustración de escena mantiene sus tres posiciones especiales.
 - En **Portada**, elige una edición antes de cambiar la imagen, el texto o el encuadre. Las demás seguirán usando la general. Para PDF guarda primero el tamaño del papel en el maquetador. El tamaño indicado corresponde al frontal a 300 ppp. Comprueba el lomo y el sangrado en la cubierta completa.
 - En **Exportar → Numeración de escenas**, prueba «Opción» o deja el campo vacío. El cambio afecta a los rótulos automáticos de las exportaciones. Los títulos provisionales como «Escena 2» se omiten en la exportación. Si quieres conservar literalmente «Escena 2» en un libro antiguo, vuelve a escribir ese título. El texto de las decisiones se conserva.
+
+## Numerar y ofrecer pistas
+
+1. Crea una instantánea en Historial. En un párrafo, escribe un espacio y pulsa **@** para buscar una escena. En una decisión, elige el destino y escribe «Ir a la sección {n}». En ambos casos se actualiza el número visible al barajar.
+2. En **Pistas y presentación** puedes marcar un prólogo como página sin número. Enlázalo con la primera escena de la historia. Las páginas sin número permanecen en su sitio al barajar. En este panel puedes añadir un icono a las opciones y una pista para los lectores. Las pistas se despliegan en HTML e itch.io y tienen referencias de ida y vuelta en EPUB y PDF.
+3. En **Numeración**, reserva los números que quieras fijar. Usa **Barajar** o **Renumerar en orden** y comprueba la tabla antes de pulsar **Hecho**. Revisa las posibles referencias escritas a mano y convierte solo los saltos reales.
+4. Filtra el mapa por una rama o una zona y marca como revisadas las escenas que hayas corregido. Las notas del autor quedan fuera de las ediciones de lectura y de Word. Se incluyen en el proyecto .literactiva y JSON.
 
 ## Antes de publicar
 

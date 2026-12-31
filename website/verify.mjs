@@ -6,7 +6,7 @@ import { strict as assert } from 'node:assert';
 const root = 'https://example.org/literactiva-studio/';
 const output = 'dist-site/';
 const pages = new Map();
-for (const path of ['', 'manual/', 'editor/', 'ejemplo/']) {
+for (const path of ['', 'manual/', 'manual/faro/', 'editor/', 'ejemplo/']) {
   const html = await readFile(output + path + 'index.html', 'utf8');
   assert(!html.includes('{{root}}') && !html.includes('{{icon:'), 'Unresolved placeholder');
   pages.set(root + path, new JSDOM(html, {url: root + path}).window.document);
@@ -33,4 +33,12 @@ for (const [path, count] of [['manual/El-ultimo-faro', 3], ['ejemplo/La-Cueva-de
     for (const choice of page.choices) assert(ids.has(choice.targetPageId));
   }
 }
-console.log('Web verificada · 4 páginas y 2 proyectos');
+const tutorial = pages.get(root + 'manual/faro/');
+assert(tutorial.querySelector('details.hint'));
+assert.deepEqual([...tutorial.querySelectorAll('.choice')].map(button => button.dataset.go), ['scene-1', 'scene-2']);
+assert(!tutorial.body.textContent.includes('{n}'));
+const guide = pages.get(root + 'manual/');
+for (const section of guide.querySelectorAll('.guide section')) {
+  assert(guide.querySelector('aside a[href="#' + section.id + '"]'), 'Falta en el índice ' + section.id);
+}
+console.log('Web verificada · 5 páginas y 2 proyectos');
