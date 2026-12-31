@@ -97,3 +97,16 @@ describe('PDF editorial', () => {
     expect(settings.safeParse({ ...defaults, theme: { ...editions[1], size: 0 } }).success).toBe(false);
   });
 });
+
+it('prints inline scene numbers and makes the number clickable only in digital PDFs', () => {
+  const book = adventure(2);
+  book.scenes[0].content = '<p>Ve al <a href="scene-2.xhtml">11</a>.</p>';
+  book.scenes[0].page.choices = [];
+  for (const mode of ['press','digital'] as const) {
+    const result = layout(book, {...defaults,mode}, measure, new Map());
+    const items = result.sheets[result.destinations.get(book.scenes[0].page.id)-1].items;
+    expect(items.some(i => i.kind === 'text' && i.text === '11')).toBe(true);
+    expect(items.some(i => i.kind === 'link' && i.target === book.scenes[1].page.id)).toBe(mode === 'digital');
+    expect(result.warnings.join(' ')).not.toContain('No tiene decisiones');
+  }
+});

@@ -1,3 +1,4 @@
+import { sceneIndex } from '@/lib/sceneReferences';
 import {sceneLabel} from '@/lib/edition';
 import type { BookPage, Project } from '@/types/project';
 import { renderText, WebAssets, type Illustration } from '../web/assets';
@@ -83,10 +84,11 @@ export async function prepareManuscript(project: Project): Promise<Manuscript> {
   const cover = await makeCover(project, covers.images[0]?.data);
   const media = new WebAssets();
   const credits = await renderText(project.credits, media, 'los créditos');
+  const destinationsById = sceneIndex(project.pages);
   const raw: { page: BookPage; content: string; image: number | null }[] = [];
   for (const page of project.pages) {
     const where = 'la escena ' + page.number;
-    const content = await renderText(page.content, media, where, page.title);
+    const content = await renderText(page.content, media, where, page.title, { scenes: destinationsById, format: 'ebook' });
     const image = page.image ? await media.add(page.image.url, where) : null;
     raw.push({ page, content, image });
   }
@@ -121,7 +123,7 @@ export function chapters(book: Manuscript, theme: EbookTheme, profile: Profile) 
       body: `${position('before-title')}${page.title ? '<p class="label">' + xml(number) + '</p>' : ''}
 <h1>${xml(page.title || number)}</h1>${position('after-title')}
 ${content}${position('end-of-text')}${divider}
-<div class="actions">${page.isEnding || !choices ? end : choices}</div>`,
+<div class="actions">${page.isEnding || (!choices && !content.includes('href="scene-')) ? end : choices}</div>`,
     };
   });
   const start = '<p class="center"><a href="scene-1.xhtml">Empezar la aventura</a></p>';

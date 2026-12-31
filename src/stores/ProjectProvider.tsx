@@ -1,4 +1,5 @@
-import { updateBookDetails } from '@/lib/edition';
+import { refreshReferences } from '@/lib/sceneReferences';
+import { provisionalTitle, updateBookDetails } from '@/lib/edition';
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import {
   Project, BookPage, Choice,
@@ -345,7 +346,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const duplicatePage = (source: BookPage) => {
     const { id, number, position } = newScene(source.position.x + 250, source.position.y + 60);
     const copy = {
-      ...source, id, number, position, title: source.title + ' (copia)',
+      ...source, id, number, position, pinned: undefined, reviewed: false, title: source.title + ' (copia)',
       choices: source.choices.map(c => ({ ...c, id: crypto.randomUUID?.() || String(Math.random()) })),
     };
     updateCurrent(p => ({ ...p, pages: [...p.pages, copy] }));
@@ -354,7 +355,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
 
   const updatePage: ProjectStore['updatePage'] = (pageId, updates) => {
     if ('title' in updates && updates.titleEdited === undefined) updates = { ...updates, titleEdited: true };
-    const key = 'content' in updates ? 'content' : 'title' in updates ? 'title'
+    const key = 'notes' in updates ? 'notes' : 'zone' in updates ? 'zone' : 'content' in updates ? 'content' : 'title' in updates ? 'title'
       : updates.image && 'alt' in updates.image && updates.image.alt !== active.current?.pages.find(p => p.id === pageId)?.image?.alt ? 'alt' : null;
     const bookId = currentProject?.id;
     updateCurrent(p => p.id !== bookId ? p : ({ ...p, pages: p.pages.map(pg => pg.id === pageId ? { ...pg, ...updates } : pg) }),
@@ -364,12 +365,12 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const deletePage: ProjectStore['deletePage'] = (pageId) => {
     updateCurrent(p => ({
       ...p,
-      pages: p.pages
+      pages: refreshReferences(p.pages
         .filter(pg => pg.id !== pageId)
         .map(pg => ({
           ...pg,
           choices: pg.choices.map(c => c.targetPageId === pageId ? { ...c, targetPageId: null } : c),
-        })),
+        }))),
     }));
   };
 
@@ -378,6 +379,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       ...sides,
       id: crypto.randomUUID?.() || String(Date.now()),
       text: target ? target.title || 'Escena ' + target.number : '', targetPageId: target?.id ?? null,
+      automaticLabel: target && (!target.title || provisionalTitle(target)) || undefined,
     };
     updateCurrent(p => ({
       ...p,
@@ -390,7 +392,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       ...p,
       pages: p.pages.map(pg => pg.id === pageId ? {
         ...pg,
-        choices: pg.choices.map(c => c.id === choiceId ? { ...c, ...updates } : c),
+        choices: pg.choices.map(c => c.id === choiceId ? { ...c, ...updates, automaticLabel: undefined } : c),
       } : pg),
     }), 'text' in updates ? 'choice:' + pageId + ':' + choiceId : undefined);
   };

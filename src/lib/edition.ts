@@ -6,7 +6,15 @@ export function provisionalTitle(page: BookPage) {
 }
 
 export function edition(book: Project, format: Edition): Project {
-  const pages = book.pages.map(page => provisionalTitle(page) ? {...page, title: ''} : page);
+  const pages = book.pages.map(page => {
+    const copy = { ...page };
+    if (provisionalTitle(page)) copy.title = '';
+    delete copy.notes;
+    delete copy.reviewed;
+    delete copy.zone;
+    delete copy.pinned;
+    return copy;
+  });
   return {...book, pages, cover: book.settings.covers?.[format] ?? book.cover};
 }
 export function sceneLabel(book:Project,n:number) {

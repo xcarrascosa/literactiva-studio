@@ -57,6 +57,18 @@ const topics: HelpTopic[] = [
         body: 'Haz clic sobre la escena (en el mapa o en la lista) para seleccionarla. Se abrirá el panel de edición donde puedes:<br/>• Cambiar el <strong>título</strong><br/>• Escribir el <strong>contenido</strong> con formato (negrita, cursiva, listas…)<br/>• Añadir una <strong>imagen</strong> (subir archivo o pegar URL)<br/>• Cambiar la <strong>categoría</strong> (normal, final, muerte, checkpoint)<br/>• Marcarla como <strong>escena final</strong> si es un desenlace',
       },
       {
+        heading: 'Enlazar desde el texto',
+        body: 'Escribe <strong>@</strong> tras un espacio o pulsa el botón @ de la barra de formato. Busca el destino y pulsa Intro. El número se actualiza al barajar. En Vista previa puedes seguirlo y volver con Atrás. Si se elimina el destino, Validación te llevará a la referencia pendiente.',
+      },
+      {
+        heading: 'Numerar y barajar',
+        body: 'En <strong>Numeración</strong>, elige la escena inicial, que ocupará el 1. Usa <strong>Fijar o cambiar números</strong> para reservar números. Barajar mezcla las demás escenas. Renumerar en orden elimina huecos siempre que los números fijados lo permitan. Revisa las posibles referencias escritas a mano y marca las que quieras enlazar. Pulsa Hecho para aplicar. Deshacer recupera el orden anterior.',
+      },
+      {
+        heading: 'Organizar la revisión',
+        body: 'En cada escena puedes indicar si es borrador o está revisada. En <strong>Zona y notas del autor</strong> asigna un capítulo y apunta ideas. Las notas se incluyen en el proyecto y JSON, también al compartirlos. Se omiten en Word y en todas las ediciones para lectores. En el mapa pulsa <strong>Filtrar mapa</strong> para ver una zona o la rama que parte de la selección.',
+      },
+      {
         heading: 'Buscar y duplicar',
         body: 'En Mapa o Escenas busca por número, título, texto o decisión. En el mapa, Intro centra el primer resultado. Duplicar crea una escena independiente con las mismas decisiones de salida.',
       },
@@ -85,7 +97,7 @@ const topics: HelpTopic[] = [
       },
       {
         heading: 'Añadir una decisión',
-        body: 'En el editor de la escena, ve a la sección <strong>"Decisiones"</strong> y pulsa <strong>"+ Añadir"</strong>. Escribe el texto de la opción y elige a qué escena lleva usando el desplegable <strong>"Destino"</strong>. Las flechas permiten cambiar el orden de las decisiones. Al marcar Fin se desactivan hasta que vuelvas a desmarcarlo.',
+        body: 'En el editor de la escena, ve a la sección <strong>"Decisiones"</strong> y pulsa <strong>"+ Añadir"</strong>. Escribe el texto de la opción y elige a qué escena lleva usando el desplegable <strong>"Destino"</strong>. Las flechas permiten cambiar el orden de las decisiones. Las categorías Final, Muerte y Continuará desactivan las decisiones. Para recuperarlas, elige Normal o Checkpoint.',
       },
       {
         heading: 'Crear escena y enlazar a la vez',
@@ -255,7 +267,7 @@ export function HelpButton() {
               Centro de ayuda
             </DialogTitle>
             <DialogDescription className="text-sm">
-              Literactiva Studio · Beta {version}
+              Literactiva Studio · {import.meta.env.MODE === 'trial' ? 'Prueba del editor' : 'Beta ' + version}
             </DialogDescription>
           </DialogHeader>
 

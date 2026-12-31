@@ -76,8 +76,8 @@
   resume.onclick = () => show(saved);
   begin.onclick = restart;
   document.addEventListener('click', event => {
-    const button = event.target.closest('button[data-go]');
-    if (button) show(get(button.dataset.go));
+    const button = event.target.closest('button[data-go],a[data-go]');
+    if (button) { event.preventDefault(); show(get(button.dataset.go)); }
   });
   document.addEventListener('keydown', event => {
     if (event.ctrlKey || event.metaKey || event.altKey || get('confirm').open || event.repeat) return;

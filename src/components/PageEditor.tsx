@@ -9,15 +9,22 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Switch } from '@/components/ui/switch';
+import { pageReferences, refreshReferences } from '@/lib/sceneReferences';
 import { Copy, Plus, Trash2, ArrowUp, ArrowDown, ArrowRight, ImageIcon, X } from 'lucide-react';
-import { PageCategory, PageImage } from '@/types/project';
+import { BookPage, PageCategory, PageImage } from '@/types/project';
 import { RichTextEditor } from '@/components/RichTextEditor';
-import { useState } from 'react';
+import { memo, useState } from 'react';
+
+const Destinations = memo(function Destinations({ pages }: { pages: BookPage[] }) {
+  return <>{pages.map(p => <option key={p.id} value={p.id}>#{p.number} {p.title}</option>)}</>;
+}, (prev, next) => prev.pages.length === next.pages.length && prev.pages.every((page, i) => {
+  const other = next.pages[i];
+  return page.id === other.id && page.number === other.number && page.title === other.title;
+}));
 
 export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () => void; onToggleList?: () => void; focus?: boolean }) {
   const {
-    currentProject, selectedPageId, updatePage, deletePage,
+    currentProject, selectedPageId, updateCurrent, updatePage, deletePage,
     addChoice, updateChoice, deleteChoice, addPage, duplicatePage, selectPage,
   } = useProjectStore();
   const [showImageForm, setShowImageForm] = useState(false);
@@ -35,6 +42,7 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
   let freeNumber = 1;
   if (duplicateNumber) while (numbers.has(freeNumber)) freeNumber++;
 
+  const inlineCount = otherPages.reduce((n, p) => n + pageReferences(p).filter(id => id === page.id).length, 0);
   const incoming = otherPages.reduce((n, p) => n + p.choices.filter(c => c.targetPageId === page.id).length, 0);
   const move = (from: number, to: number) => {
     const choices = page.choices.slice();
@@ -80,7 +88,7 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
   };
 
   return (
-    <div className="p-4 sm:p-6 space-y-5 animate-fade-in max-w-3xl mx-auto">
+    <div className={onExpand ? 'p-3 space-y-3' : 'p-4 sm:p-6 space-y-5 animate-fade-in max-w-3xl mx-auto'}>
       {/* Header */}
       <div className="flex flex-wrap items-center gap-1">
         <span className="font-mono text-xs text-muted-foreground mr-auto">Escena #{page.number}</span>
@@ -99,6 +107,7 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
             <AlertDialogHeader>
               <AlertDialogTitle>¿Eliminar la escena #{page.number} «{page.title}»?</AlertDialogTitle>
               <AlertDialogDescription>
+                {inlineCount > 0 && 'Referencias del texto que se quedarán sin destino: ' + inlineCount + '. '}
                 {incoming > 0 && 'Decisiones que se quedarán sin destino: ' + incoming + '. '}
                 {page === currentProject.pages[0] && otherPages.length > 0 && 'La aventura comenzará en la escena #' + otherPages[0].number + '. '}
                 Puedes deshacerlo mientras el proyecto siga abierto.
@@ -113,10 +122,11 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
 
       {duplicateNumber && <div className="rounded border border-destructive p-3 text-sm space-y-2">
         <p>Otra escena también tiene el número {page.number}. Puedes cambiar el de esta escena sin perder sus enlaces.</p>
-        <Button size="sm" variant="outline" onClick={() => updatePage(page.id, {
-          number: freeNumber,
-          ...(provisionalTitle(page) ? { title: 'Escena ' + freeNumber, titleEdited: false } : {}),
-        })}>Asignar el número {freeNumber}</Button>
+        <Button size="sm" variant="outline" onClick={() => updateCurrent(book => ({
+          ...book, pages: refreshReferences(book.pages.map(p => p.id !== page.id ? p : {
+            ...p, number: freeNumber, title: provisionalTitle(p) ? 'Escena ' + freeNumber : p.title,
+          })),
+        }))}>Asignar el número {freeNumber}</Button>
       </div>}
 
       {/* Title */}
@@ -135,16 +145,18 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
 
       {/* Page Image */}
       {page.image && (
-        <div className="space-y-2">
+        <details key={'art-' + page.id} className="space-y-2">
+          <summary className="cursor-pointer rounded-md bg-muted/50 px-2 py-1 text-sm">
+            <img className="inline-block w-10 h-10 rounded object-cover mx-2" src={page.image.url} alt="" />
+            Ajustar ilustración
+          </summary>
           <div className="flex items-center justify-between">
             <Label className="text-sm">Imagen</Label>
             <Button variant="ghost" size="sm" className="h-7 text-sm text-destructive" onClick={() => updatePage(page.id, { image: null })}>
               <X className="h-3.5 w-3.5 mr-1" /> Quitar
             </Button>
           </div>
-          <div className="rounded-lg overflow-hidden border border-border">
-            <img src={page.image.url} alt={page.image.alt || ''} className="w-full max-h-40 object-cover" />
-          </div>
+          <img src={page.image.url} alt={page.image.alt || ''} className="w-full max-h-48 object-contain" />
           <Label htmlFor="image-alt">Texto alternativo</Label>
           <Input id="image-alt" value={page.image.alt ?? ''} placeholder="Déjalo vacío si la imagen es decorativa"
             onChange={e => updatePage(page.id, { image: { ...page.image!, alt: e.target.value } })} />
@@ -159,7 +171,7 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
               <SelectItem value="end-of-text">Al final del texto</SelectItem>
             </SelectContent>
           </Select>
-        </div>
+        </details>
       )}
 
       {!page.image && !showImageForm && (
@@ -187,45 +199,50 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
       {/* Rich Text Content */}
       <div className="space-y-3">
         <Label className="text-base font-display">Contenido</Label>
-        <RichTextEditor
+        <RichTextEditor key={page.id} allowReferences
           content={page.content}
           onChange={html => updatePage(page.id, { content: html })}
           placeholder="Escribe el contenido de esta escena..."
         />
       </div>
 
-      {/* Category & Ending */}
-      <div className="flex items-center gap-4">
-        <div className="space-y-2 flex-1">
-          <Label className="text-sm">Categoría</Label>
-          <Select
-            value={page.category}
-            onValueChange={v => updatePage(page.id, { category: v as PageCategory,
-              isEnding: v === 'death' || v === 'ending' })}
-          >
-            <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="normal">Normal</SelectItem>
-              <SelectItem value="ending">Final</SelectItem>
-              <SelectItem value="death">Muerte</SelectItem>
-              <SelectItem value="checkpoint">Checkpoint</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex items-center gap-2 pt-6">
-          <Switch
-            checked={page.isEnding}
-            onCheckedChange={v => updatePage(page.id, { isEnding: v,
-              category: page.category === 'checkpoint' ? 'checkpoint' : v ? 'ending' : 'normal' })}
-            id="ending"
-          />
-          <Label htmlFor="ending" className="text-sm">Fin</Label>
-        </div>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="text-sm space-y-2">Categoría
+          <select aria-label="Categoría" className="block h-9 w-full text-sm bg-background rounded-md border px-2"
+            value={page.isEnding ? (page.category === 'death' ? 'death' : page.category === 'checkpoint' ? 'lastCheckpoint' : 'ending') : page.category === 'checkpoint' ? 'checkpoint' : 'normal'}
+            onChange={e => {
+              const value = e.target.value;
+              updatePage(page.id, { category: value === 'lastCheckpoint' ? 'checkpoint' : value as PageCategory,
+                isEnding: ['death', 'ending', 'lastCheckpoint'].includes(value) });
+            }}>
+            <option value="normal">Normal</option>
+            <option value="ending">Final</option>
+            <option value="death">Muerte</option>
+            <option value="checkpoint">Checkpoint</option>
+            <option value="lastCheckpoint">Continuará (fin)</option>
+          </select>
+        </label>
+        <label className="text-sm space-y-2">Estado
+          <select aria-label="Estado de la escena" className="block h-9 w-full text-sm bg-background rounded-md border px-2"
+            value={page.reviewed ? 'reviewed' : 'draft'} onChange={e => updatePage(page.id, { reviewed: e.target.value === 'reviewed' })}>
+            <option value="draft">Borrador</option>
+            <option value="reviewed">Revisada</option>
+          </select>
+        </label>
       </div>
-
+      {page.category === 'checkpoint' && !page.isEnding && <p className="text-sm text-muted-foreground">Checkpoint destaca esta escena en el mapa. No guarda la partida.</p>}
+      <details className="text-sm space-y-2" key={'notes-' + page.id}>
+        <summary className="cursor-pointer font-medium">Zona y notas del autor{page.zone ? ' · ' + page.zone : ''}{page.notes ? ' · Con notas' : ''}</summary>
+        <Label htmlFor="zone" className="block">Capítulo o zona del mapa</Label>
+        <Input id="zone" list="zones" value={page.zone || ''} onChange={e => updatePage(page.id, { zone: e.target.value })} />
+        <datalist id="zones">{[...new Set(otherPages.map(p => p.zone).filter(Boolean))].map(z => <option key={z}>{z}</option>)}</datalist>
+        <Label className="block" htmlFor="notes">Notas privadas</Label>
+        <textarea id="notes" className="w-full bg-background rounded-md border p-3" rows={4} value={page.notes || ''}
+          onChange={e => updatePage(page.id, { notes: e.target.value })} />
+        <p className="text-muted-foreground">Solo para la edición. Las notas se guardan en la biblioteca, en .literactiva y en JSON. Se excluyen del libro publicado y de Word.</p>
+      </details>
       <Separator />
 
-      {page.category === 'checkpoint' && <p className="text-sm text-muted-foreground">Checkpoint destaca esta escena en el mapa. No guarda la partida. Activa Fin solo si aquí termina la ruta.</p>}
       {/* Choices */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
@@ -240,7 +257,7 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
         </div>
 
         {page.isEnding && (
-          <p className="text-sm text-muted-foreground italic">{page.choices.length ? 'Las decisiones quedan desactivadas en los finales. Desmarca Fin para recuperarlas.' : 'La aventura termina en esta escena.'}</p>
+          <p className="text-sm text-muted-foreground italic">{page.choices.length ? 'Las decisiones quedan desactivadas en los finales. Cambia a Normal o Checkpoint para recuperarlas.' : 'La aventura termina en esta escena.'}</p>
         )}
 
         {!page.isEnding && page.choices.map((choice, i) => (
@@ -260,20 +277,12 @@ export function PageEditor({ onExpand, onToggleList, focus }: { onExpand?: () =>
                 />
                 <div className="flex items-center gap-2">
                   <ArrowRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                  <Select
-                    value={choice.targetPageId || '_none'}
-                    onValueChange={v => updateChoice(page.id, choice.id, { targetPageId: v === '_none' ? null : v })}
-                  >
-                    <SelectTrigger aria-label={'Destino de la decisión ' + (i+1)} className="h-8 text-sm flex-1 min-w-0 [&>span]:truncate">
-                      <SelectValue placeholder="Destino..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="_none">Sin destino</SelectItem>
-                      {otherPages.map(p => (
-                        <SelectItem key={p.id} value={p.id}>#{p.number} {p.title}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <select value={choice.targetPageId || ''} aria-label={'Destino de la decisión ' + (i+1)}
+                    className="h-8 text-sm flex-1 min-w-0 bg-background border rounded-md px-2"
+                    onChange={e => updateChoice(page.id, choice.id, { targetPageId: e.target.value || null })}>
+                    <option value="">Sin destino</option>
+                    <Destinations pages={otherPages} />
+                  </select>
                   {choice.targetPageId && otherPages.some(p => p.id === choice.targetPageId) && (
                     <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0"
                       title="Ir a la escena de destino" onClick={() => selectPage(choice.targetPageId)}>

@@ -2,7 +2,7 @@ import { hyphenateSync } from 'hyphen/es';
 
 export type Face = 'normal' | 'bold' | 'italic' | 'boldItalic' | 'sans';
 export type Measure = (s: string, f: Face, size: number) => number;
-export type Span = { text: string; face: Face; line?: 'under' | 'strike' };
+export type Span = { sceneIndex?: number; text: string; face: Face; line?: 'under' | 'strike' };
 export type Block = {
   kind: 'text' | 'heading' | 'quote' | 'rule' | 'image' | 'list';
   spans: Span[];
@@ -52,7 +52,9 @@ export function blocks(html: string): Block[] {
     const italic = /^(i|em)$/.test(tag) || ['italic','boldItalic'].includes(style.face) || kind === 'quote';
     const face = bold ? (italic ? 'boldItalic' : 'bold') : italic ? 'italic' : 'normal';
     const line = el.className === 'underline' ? 'under' : el.className === 'strike' ? 'strike' : style.line;
-    node.childNodes.forEach(child => visit(child, kind, { face, line }, el.style?.textAlign || align));
+    const link = tag === 'a' && /^scene-(\d+)\.xhtml$/.exec(el.getAttribute('href') || '');
+    const sceneIndex = link ? Number(link[1]) - 1 : style.sceneIndex;
+    node.childNodes.forEach(child => visit(child, kind, { face, line, sceneIndex }, el.style?.textAlign || align));
     if (boundary) flush();
   }
   template.content.childNodes.forEach(child => visit(child, 'text', { face: 'normal' }));

@@ -1,3 +1,4 @@
+import { sceneIndex, references } from '@/lib/sceneReferences';
 import { provisionalTitle, sceneLabel } from '@/lib/edition';
 import type { Choice } from '@/types/project';
 import { previewText } from '@/lib/web/assets';
@@ -75,7 +76,14 @@ export function PreviewPanel({ openEditor }: { openEditor: () => void }) {
           )}
           <div
             className="font-narrative leading-relaxed text-foreground/90 mb-10 tiptap prose prose-invert prose-lg max-w-none"
-            dangerouslySetInnerHTML={{ __html: previewText(activePage.content, activePage.title) || '<p class="text-muted-foreground italic">(sin contenido)</p>' }}
+            onClick={event => {
+              const anchor = (event.target as Element).closest('a[data-scene-ref]');
+              if (!anchor) return;
+              event.preventDefault();
+              setTrail(previous => [...previous, activePage.id]);
+              setCurrentPageId(anchor.getAttribute('data-scene-ref'));
+            }}
+            dangerouslySetInnerHTML={{ __html: previewText(activePage.content, activePage.title, sceneIndex(currentProject.pages)) || '<p class="text-muted-foreground italic">(sin contenido)</p>' }}
           />
           {activePage.image?.position === 'end-of-text' && (
             <div className="mb-6">
@@ -111,7 +119,7 @@ export function PreviewPanel({ openEditor }: { openEditor: () => void }) {
                   <span className="text-base font-narrative">{choice.text || '(opción vacía)'}{!currentProject.pages.some(p => p.id === choice.targetPageId) && ' · Sin destino'}</span>
                 </button>
               ))}
-              {activePage.choices.length === 0 && (
+              {activePage.choices.length === 0 && !references(activePage.content).length && (
                 <p className="text-sm text-muted-foreground italic">No hay opciones definidas.</p>
               )}
             </div>

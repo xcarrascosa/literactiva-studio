@@ -1,3 +1,4 @@
+import { refreshReferences } from '../sceneReferences';
 import JSZip from 'jszip';
 import { xml } from '../epub/content';
 import { arrangeScenes } from '../validation';
@@ -96,6 +97,7 @@ export async function importWord(buffer: ArrayBuffer, fileName: string) {
   let current: BookPage;
   const targets = new Map<string, string>();
   const numbers = new Map<number, string>();
+  const referenceNumbers = new Map<string, Set<number>>();
   const pending: { page: BookPage; label: string; anchor: string; number?: number }[] = [];
   let priorImage: PageImage;
   let previousList = '';
@@ -146,6 +148,8 @@ export async function importWord(buffer: ArrayBuffer, fileName: string) {
       if (['credits','creditos'].includes(style)) { credits = true; continue; }
     }
     const anchor = attr(first(p, 'hyperlink'), 'anchor');
+    const inlineRef = attr(first(p, 'hyperlink'), 'tooltip') === 'Referencia de escena'
+      || (anchor && /^\d+$/.test(title));
     const choice = /^(.*?)\s*→\s*(?:(?:(?:Escena|Opción)\s+)?(\d+)|\[Sin destino\])$/i.exec(title)
       || (style==='decision' && /^(.*?)\s*→\s*.*?(\d+)$/.exec(title));
     if (current && ['restart','reiniciar'].includes(style)) continue;
@@ -154,7 +158,7 @@ export async function importWord(buffer: ArrayBuffer, fileName: string) {
       if (current.category === 'normal') current.category = title === 'Has muerto' ? 'death' : 'ending';
       continue;
     }
-    if (current && (style === 'decision' || choice || (anchor && title === textOf(first(p, 'hyperlink'))))) {
+    if (current && (style === 'decision' || (!inlineRef && (choice || (anchor && title === textOf(first(p, 'hyperlink'))))))) {
       const label = choice ? choice[1] : title;
       pending.push({ page: current, anchor, label: label === '[Sin texto]' ? '' : label, number: choice?.[2] ? Number(choice[2]) : undefined });
       previousList = '';
@@ -195,6 +199,13 @@ export async function importWord(buffer: ArrayBuffer, fileName: string) {
       if (enabled('strike')) value = '<s>' + value + '</s>';
       if (enabled('highlight')) value = '<mark>' + value + '</mark>';
       const link = run.closest('hyperlink');
+      const internal = attr(link, 'anchor');
+      if (current && internal && /^\d+$/.test(textOf(link))) {
+        if (!referenceNumbers.has(internal)) referenceNumbers.set(internal, new Set());
+        referenceNumbers.get(internal).add(Number(textOf(link)));
+        if (first(link, 'r') === run) parts.push('<span data-scene-ref="' + xml(internal) + '">' + textOf(link) + '</span>');
+        continue;
+      }
       const href = attr(relations.get(attr(link,'id')), 'Target');
       if (/^(https?:\/\/|mailto:)/i.test(href)) value = '<a href="' + xml(href) + '">' + value + '</a>';
       parts.push(value);
@@ -232,9 +243,15 @@ export async function importWord(buffer: ArrayBuffer, fileName: string) {
     page.choices.push({ id: 'decision-' + (++decisions), text: label, targetPageId });
   }
   if (!split) warnings.add('Sin encabezados de nivel 1, todo el texto se reunirá en una escena.');
-  if (!decisions) warnings.add('No se han identificado decisiones. Puedes añadirlas en el editor.');
+  if (!decisions && !referenceNumbers.size) warnings.add('No se han identificado decisiones. Puedes añadirlas en el editor.');
   if (!project.cover.titleText || project.cover.titleText === fileName.replace(/\.docx$/i, '')) project.cover.titleText = project.title;
   project.cover.authorText ||= project.author;
-  project.pages = arrangeScenes(project.pages);
+  project.pages = arrangeScenes(refreshReferences(project.pages, anchor => {
+    const target = targets.get(anchor);
+    if (!target) warnings.add('Hay referencias del texto sin destino. Revísalas en Validación.');
+    else if ([...referenceNumbers.get(anchor)].some(number => number !== byId.get(target)))
+      warnings.add('El número de una referencia del texto no coincide con su enlace. Se conserva el enlace a #' + byId.get(target) + '.');
+    return target || 'missing-' + anchor;
+  }));
   return { project, decisions, images, warnings: [...warnings] };
 }

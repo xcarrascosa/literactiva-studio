@@ -1,3 +1,4 @@
+import { ReferencePicker, SceneReference } from './SceneReference';
 import { Gallery } from './Gallery';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -9,12 +10,13 @@ import { Button } from '@/components/ui/button';
 import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough,
   Heading1, Heading2, Heading3, List, ListOrdered, Quote,
-  AlignLeft, AlignCenter, AlignRight, ImageIcon, Minus,
+  AlignLeft, AlignCenter, AlignRight, ImageIcon, Minus, AtSign,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 
 interface Props {
+  allowReferences?: boolean;
   content: string;
   onChange: (html: string) => void;
   placeholder?: string;
@@ -35,13 +37,15 @@ interface Props {
     </Button>
   );
 
-export function RichTextEditor({ content, onChange, placeholder }: Props) {
+export function RichTextEditor({ content, onChange, placeholder, allowReferences }: Props) {
+  const [picking, setPicking] = useState(false);
   const [gallery,showGallery]=useState(false);
   const isUpdatingRef = useRef(false);
 
   const editor = useEditor({
     shouldRerenderOnTransaction: true,
     extensions: [
+      ...(allowReferences ? [SceneReference] : []),
       StarterKit.configure({
         undoRedo: false,
         heading: { levels: [1, 2, 3] },
@@ -57,6 +61,14 @@ export function RichTextEditor({ content, onChange, placeholder }: Props) {
       }
     },
     editorProps: {
+      handleKeyDown(view, event) {
+        if (!allowReferences || event.key !== '@' || event.isComposing) return false;
+        const { $from, empty } = view.state.selection;
+        const before = $from.parent.textBetween(0, $from.parentOffset);
+        if (empty && /[\p{L}\p{N}_.-]$/u.test(before)) return false;
+        setPicking(true);
+        return true;
+      },
       attributes: {
         role: 'textbox', 'aria-label': 'Texto del manuscrito', 'aria-multiline': 'true',
         class: 'prose prose-invert prose-sm max-w-none min-h-[180px] px-4 py-3 focus:outline-none font-narrative leading-relaxed',
@@ -79,6 +91,13 @@ export function RichTextEditor({ content, onChange, placeholder }: Props) {
 
   return (
     <div className="writing-area rounded-lg border border-border bg-card">
+      {picking && <ReferencePicker done={scene => {
+        setPicking(false);
+        if (scene) editor.chain().focus().insertContent({
+          type: 'sceneReference', attrs: { target: scene.id, label: String(scene.number) },
+        }).run();
+        else editor.commands.focus();
+      }} />}
       {gallery && <Gallery close={()=>showGallery(false)} insert={(src,alt)=>editor.chain().focus().setImage({src,alt}).run()}/>}
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 px-2 py-1.5 rounded-t-lg border-b border-border bg-card">
         <ToolBtn active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} title="Negrita">
@@ -135,6 +154,9 @@ export function RichTextEditor({ content, onChange, placeholder }: Props) {
         <ToolBtn onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Divisor">
           <Minus className="h-3.5 w-3.5" />
         </ToolBtn>
+        {allowReferences && <ToolBtn title="Enlazar a una escena (@)" onClick={() => setPicking(true)}>
+          <AtSign className="h-4 w-4" />
+        </ToolBtn>}
         <ToolBtn onClick={()=>showGallery(true)} title="Insertar imagen">
           <ImageIcon className="h-3.5 w-3.5" />
         </ToolBtn>

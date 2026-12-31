@@ -14,6 +14,7 @@ export interface Choice {
   fromSide?: Side;
   toSide?: Side;
   targetPageId: string | null;
+  automaticLabel?: boolean;
 }
 
 export interface PageImage {
@@ -27,6 +28,10 @@ export interface BookPage {
   number: number;
   title: string;
   titleEdited?: boolean;
+  pinned?: boolean;
+  notes?: string;
+  reviewed?: boolean;
+  zone?: string;
   content: string;
   image: PageImage | null;
   position: { x: number; y: number };

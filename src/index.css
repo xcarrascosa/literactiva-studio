@@ -296,3 +296,22 @@
 .manuscript .writing-area > div:first-child { padding-left: 0; border-top: 1px solid hsl(var(--border)); border-radius: 0; }
 .manuscript .tiptap:focus-visible { outline: none; }
 .manuscript .writing-area:focus-within > div:first-child { border-bottom-color: hsl(var(--primary)); }
+
+.tiptap [data-scene-ref] {
+  color: hsl(var(--primary));
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.tiptap [data-scene-ref].ProseMirror-selectednode {
+  outline: 2px solid hsl(var(--primary));
+}
+
+@media (hover: hover) {
+  .react-flow__node:not(:hover):not(:focus-within):not(.selected) .scene-card .react-flow__handle:not(.connectingto):not(.connectingfrom) {
+    opacity: 0;
+  }
+  .react-flow:has(.react-flow__connection) .scene-card .react-flow__handle.target {
+    opacity: 1 !important;
+  }
+}

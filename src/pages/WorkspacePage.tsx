@@ -1,7 +1,7 @@
 import {FolderSave} from '@/components/FolderSave';
 import {folders} from '@/lib/folders';
-import {edition,sceneLabel} from '@/lib/edition';
-import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
+import {edition} from '@/lib/edition';
+import { NumberingDialog } from '@/components/NumberingDialog';
 import { libraryTitle } from '@/types/project';
 import { useProjectStore } from '@/stores/ProjectProvider';
 import { lazy, Suspense, useState, useCallback, useEffect } from 'react';
@@ -40,7 +40,7 @@ const WebExportDialog = lazy(() => import('@/components/WebExportDialog'));
 type Tab = 'map' | 'pages' | 'cover' | 'credits' | 'preview' | 'validation' | 'history';
 
 export default function WorkspacePage() {
-  const { currentProject, updateCurrent, closeProject, updateProjectTitle, saveNow, saveStatus, saveConflictCopy, selectedPageId, undo, redo, canUndo, canRedo } = useProjectStore();
+  const { currentProject, closeProject, updateProjectTitle, saveNow, saveStatus, saveConflictCopy, selectedPageId, undo, redo, canUndo, canRedo } = useProjectStore();
   const [activeTab, setActiveTab] = useState<Tab>('map');
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleValue, setTitleValue] = useState('');
@@ -54,7 +54,8 @@ export default function WorkspacePage() {
   const [wideMap, setWideMap] = useState(false);
   const [showList, setShowList] = useState(false);
   const [focus, setFocus] = useState(false);
-  const openEditor = () => { setShowList(false); setActiveTab('pages'); };
+  const openEditor = useCallback(() => { setShowList(false); setActiveTab('pages'); }, []);
+  const hideList = useCallback(() => setShowList(false), []);
   const title = currentProject?.title;
 
   useEffect(() => {
@@ -147,14 +148,7 @@ export default function WorkspacePage() {
       {webFormat && <Suspense fallback={<p role="status">Abriendo exportador…</p>}>
         <WebExportDialog format={webFormat} close={() => setWebFormat(null)} />
       </Suspense>}
-      <Dialog open={labels} onOpenChange={setLabels}><DialogContent>
-        <DialogTitle>Numeración de escenas</DialogTitle>
-        <DialogDescription>Se aplica a todas las exportaciones del libro. Deja el campo vacío para mostrar solo el número. Los títulos escritos se conservan.</DialogDescription>
-        <Input aria-label="Prefijo de escena" placeholder="Solo números" maxLength={24} value={currentProject.settings.prefix??'Escena'}
-          onChange={e=>{const prefix=e.target.value;updateCurrent(p=>({...p,settings:{...p.settings,prefix}}),'prefix')}}/>
-        <p>Ejemplo · {sceneLabel(currentProject,12)}</p>
-        <Button onClick={()=>setLabels(false)}>Hecho</Button>
-      </DialogContent></Dialog>
+      {labels && <NumberingDialog close={() => setLabels(false)} />}
       <header className="min-h-14 overflow-x-auto border-b border-border flex items-center px-1 sm:px-3 gap-0.5 sm:gap-2 shrink-0">
         <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Volver a la biblioteca" onClick={closeProject}>
           <ArrowLeft className="h-4 w-4" />
@@ -271,6 +265,7 @@ export default function WorkspacePage() {
         ))}
         <div className="flex-1" />
         <span className="text-sm text-muted-foreground whitespace-nowrap">
+          <button className="text-primary hover:underline mr-3" onClick={() => setLabels(true)}>Numeración</button>
           {currentProject.pages.length} escenas
         </span>
       </div>
@@ -303,7 +298,7 @@ export default function WorkspacePage() {
               <span className="text-xs self-center text-muted-foreground" role="status">{saveStatus === 'saved' ? 'Guardado' : saveStatus === 'saving' ? 'Guardando…' : 'Sin guardar'}</span>
             </div>
             <div className={cn("border-r border-border overflow-y-auto flex-1 md:w-60 md:flex-none", !showList && selectedPageId && 'hidden', !focus || !selectedPageId ? 'md:block' : 'md:hidden')}>
-              <PageList onPick={() => setShowList(false)} />
+              <PageList onPick={hideList} />
             </div>
             <div key={selectedPageId} className={cn("manuscript flex-1 min-w-0 overflow-y-auto", (showList || !selectedPageId) && "hidden md:block")}>
               {selectedPageId ? <PageEditor onToggleList={() => setFocus(!focus)} focus={focus} /> : (

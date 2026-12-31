@@ -1,3 +1,4 @@
+import { sceneIndex } from '@/lib/sceneReferences';
 import {sceneLabel} from '@/lib/edition';
 import JSZip from 'jszip';
 import type { Project } from '@/types/project';
@@ -54,6 +55,7 @@ export async function exportWord(book: Project) {
   const pictures = new Map<number, { width: number; height: number }>();
   let drawing = 0;
   let unfinished = 0;
+  const destinationsById = sceneIndex(book.pages);
   const scenes = new Map(book.pages.map((p, i) => [p.id, { anchor: 'LS_' + (i + 1) + '_' + p.category, number: p.number }]));
   const jump = (id: string, label: string) =>
     `<w:hyperlink w:anchor="${scenes.get(id).anchor}">${run(label, linkStyle)}</w:hyperlink>`;
@@ -84,7 +86,7 @@ export async function exportWord(book: Project) {
   // Build real runs, hyperlinks, paragraphs and lists. No flattened HTML or hidden manuscript.
   async function rich(html: string, context: string, title?: string) {
     const root = document.createElement('template');
-    root.innerHTML = await renderText(html, assets, context, title);
+    root.innerHTML = await renderText(html, assets, context, title, { scenes: destinationsById, format: 'word' });
     let output = '', line = '', style = 'Normal', props = '';
     function flush() {
       if (line) output += para(style, line, props);
@@ -99,6 +101,11 @@ export async function exportWord(book: Project) {
       }
       const el = node as HTMLElement;
       const tag = el.localName;
+      if (tag === 'a' && el.hasAttribute('data-scene-ref')) {
+        const target = scenes.get(el.getAttribute('data-scene-ref'));
+        line += `<w:hyperlink w:anchor="${target.anchor}" w:tooltip="Referencia de escena">${run(String(target.number), linkStyle + format)}</w:hyperlink>`;
+        return;
+      }
       if (tag === 'br') { line += '<w:r><w:br/></w:r>'; return; }
       if (tag === 'hr') { flush(); output += para('Separator', run('⁂')); return; }
       if (tag === 'img') {

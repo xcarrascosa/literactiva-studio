@@ -14,7 +14,7 @@ export function searchScenes(pages: BookPage[], query: string) {
   const term = normalize(query.trim());
   if (!term) return pages;
   if (/^#?\d+$/.test(term)) return pages.filter(page => page.number === Number(term.replace('#', '')));
-  return pages.filter(page => normalize(page.title).includes(term)
+  return pages.filter(page => normalize(page.title).includes(term) || normalize(page.zone || '').includes(term)
     || page.choices.some(choice => normalize(choice.text).includes(term))
     || normalize(plainText(page.content)).includes(term));
 }

@@ -1,4 +1,5 @@
 import type { BookPage, Project } from '@/types/project';
+import { outgoing, pageReferences } from './sceneReferences';
 import { plainText } from './sceneSearch';
 
 export interface ValidationIssue {
@@ -15,8 +16,7 @@ export function routes(pages: BookPage[]) {
   const edges = new Map(pages.map(page => [page.id, [] as string[]]));
   const parents = new Map(pages.map(page => [page.id, [] as string[]]));
   for (const page of pages) {
-    if (page.isEnding) continue;
-    for (const { targetPageId: target } of page.choices) {
+    for (const target of outgoing(page)) {
       if (!target || !edges.has(target)) continue;
       edges.get(page.id).push(target);
       parents.get(target).push(page.id);
@@ -72,8 +72,12 @@ export function validateProject(project: Project): ValidationIssue[] {
     seenNumbers.add(page.number);
     if (!reachable.has(page.id)) issue('warning', 'orphan', 'No se puede llegar desde el inicio.');
     if (!plainText(page.content) && !page.image && !/<img\b/i.test(page.content)) issue('warning', 'incomplete', 'Falta el contenido.');
+    const refs = pageReferences(page);
+    if (refs.some(id => !ids.has(id))) issue('error', 'structure', 'Hay una referencia sin destino en el texto. Sustituye el signo ? con @.');
+    if (refs.some(id => ids.has(id) && canFinish.has(page.id) && !canFinish.has(id)))
+      issue('warning', 'deadend', 'Una referencia del texto lleva a una ruta sin final.');
     if (page.isEnding) continue;
-    if (!page.choices.length) issue('error', 'deadend', 'Añade una decisión o marca esta escena como final.');
+    if (!page.choices.length && !refs.some(id => ids.has(id))) issue('error', 'deadend', 'Añade una decisión o marca esta escena como final.');
     if (cycles.has(page.id)) {
       if (canFinish.has(page.id)) issue('info', 'loop', 'Puedes volver a esta escena y también salir del recorrido para llegar a un final. Si esa repetición es intencionada, no hace falta corregirla.');
       else issue('warning', 'loop', 'Desde este bucle no se puede alcanzar ningún final.');

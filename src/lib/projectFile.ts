@@ -29,11 +29,13 @@ const schema = z.object({
   metadata: z.object({ libraryCopy: z.number().int().positive().optional(), created: z.string(), modified: z.string(), version: z.string().default('1.0') })
     .prefault(() => ({ created: new Date().toISOString(), modified: new Date().toISOString() })),
   pages: z.array(z.object({
-    id, number: z.number().int(), title: z.string(), titleEdited: z.boolean().optional(), content: z.string(), position: point,
+    id, number: z.number().int(), title: z.string(), titleEdited: z.boolean().optional(),
+    pinned: z.boolean().optional(), notes: z.string().optional(), reviewed: z.boolean().optional(),
+    zone: z.string().optional(), content: z.string(), position: point,
     image: z.object({ url: id, alt: z.string().optional(), position: imagePosition }).nullable().default(null),
     isEnding: z.boolean().default(false),
     category: z.enum(['normal', 'ending', 'death', 'checkpoint']).default('normal'),
-    choices: z.array(z.object({ id, fromSide:side, toSide:side, text: z.string(), targetPageId: id.nullable().default(null) })).default([]),
+    choices: z.array(z.object({ id, automaticLabel: z.boolean().optional(), fromSide:side, toSide:side, text: z.string(), targetPageId: id.nullable().default(null) })).default([]),
   })).refine(pages => new Set(pages.map(page => page.id)).size === pages.length),
 });
 

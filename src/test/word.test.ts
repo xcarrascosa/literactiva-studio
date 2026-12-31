@@ -104,3 +104,16 @@ it('warns if the visible scene number disagrees with the Word hyperlink', async 
   expect(project.pages[0].choices[0].targetPageId).toBe(project.pages[1].id);
   expect(warnings.join(' ')).toContain('indica #3, pero el enlace lleva a #2');
 });
+
+it('round trips inline links as references, even when the number is alone in a paragraph', async () => {
+  const book = createDefaultProject('Cruce', 'Ana', '', 'Aventura');
+  const end = createDefaultPage(47, 0, 200);
+  book.pages.push(end);
+  const ref = '<span data-scene-ref="' + end.id + '">47</span>';
+  book.pages[0].content = '<p>Ve al ' + ref + '.</p><p>' + ref + '</p>';
+  const {blob} = await exportWord(book);
+  const {project} = await importWord(await arrayBuffer(blob), 'viaje.docx');
+  const restored = '<span data-scene-ref="' + project.pages[1].id + '">47</span>';
+  expect(project.pages[0].content).toBe('<p>Ve al ' + restored + '.</p><p>' + restored + '</p>');
+  expect(project.pages[0].choices).toHaveLength(0);
+});

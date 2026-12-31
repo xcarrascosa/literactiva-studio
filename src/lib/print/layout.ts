@@ -84,6 +84,10 @@ export function layout(book: Manuscript, s: PrintSettings, measure: Measure, ima
       for (const f of row.fragments) {
         if (f.text !== ' ') {
           text(f.text, start, y + pt, pt, f.face);
+          if (digital && f.sceneIndex !== undefined && scenes[f.sceneIndex]) {
+            sheet.items.push({ kind: 'link', x: start, y, w: f.width, h: pt * 1.25, target: scenes[f.sceneIndex].page.id });
+            rule(y + pt * 1.12, start, start + f.width, 0);
+          }
           if (f.line) rule(y + pt * (f.line === 'under' ? 1.12 : 0.7), start, start + f.width, 0);
         }
         start += f.width + (f.text === ' ' ? extra : 0);
@@ -238,7 +242,7 @@ export function layout(book: Manuscript, s: PrintSettings, measure: Measure, ima
         y += 32;
         reference('Volver a empezar', scenes[0].page.id);
       } else {
-        if (!scene.choices.length) warnings.add(running + ' · No tiene decisiones ni está marcada como final.');
+        if (!scene.choices.length && !story.some(b => b.spans.some(span => span.sceneIndex !== undefined))) warnings.add(running + ' · No tiene decisiones ni está marcada como final.');
         if (scene.choices.length > 1) ensure(2 * (lh + 16));
         for (const choice of scene.choices) reference(choice.text, choice.targetPageId);
       }

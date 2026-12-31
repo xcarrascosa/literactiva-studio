@@ -67,6 +67,11 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      {import.meta.env.MODE === 'trial' && (
+        <p className="bg-primary text-primary-foreground px-5 py-2 text-sm text-center">
+          Prueba del editor · Biblioteca independiente. Importa una copia de tu libro o prueba la aventura de ejemplo.
+        </p>
+      )}
       {import.meta.env.MODE === 'website' && (
         <nav className="flex items-center justify-between bg-muted px-5 sm:px-10 py-2 text-sm" aria-label="Web de Literactiva">
           <a className="hover:underline" href="../">← Inicio</a>

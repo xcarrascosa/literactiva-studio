@@ -1,3 +1,4 @@
+import { sceneIndex } from '@/lib/sceneReferences';
 import {sceneLabel} from '@/lib/edition';
 import type { Project } from '@/types/project';
 import { WebAssets, renderText, type Illustration } from './web/assets';
@@ -67,10 +68,11 @@ export async function prepareWebBook(project: Project): Promise<WebBook> {
   if (hasCredits) sections.push(`<section class="sheet" id="credits" tabindex="-1" hidden>
     <h2>Créditos</h2><div class="prose">${credits}</div><button class="primary" data-go="cover">Volver a la portada</button></section>`);
 
+  const destinationsById = sceneIndex(project.pages);
   const indices = new Map(project.pages.map((page, i) => [page.id, i]));
   for (const [index, page] of project.pages.entries()) {
     const context = 'la escena ' + page.number;
-    const prose = await renderText(page.content, assets, context, page.title);
+    const prose = await renderText(page.content, assets, context, page.title, { scenes: destinationsById, format: 'web' });
     const image = page.image ? `<img alt="${escape(page.image.alt || '')}" data-asset="${await assets.add(page.image.url, context)}">` : '';
     const at = (pos: string) => page.image?.position === pos ? image : '';
     const choices = page.choices.map((choice, i) => {
@@ -84,7 +86,7 @@ export async function prepareWebBook(project: Project): Promise<WebBook> {
       ${at('before-title')}${page.title ? `<h2>${escape(page.title)}</h2>` : ''}${at('after-title')}
       <div class="prose">${prose}</div>${at('end-of-text')}
       <div class="divider"></div>
-      ${page.isEnding || !choices
+      ${!page.isEnding && !choices && prose.includes('data-go=') ? '' : page.isEnding || !choices
         ? `<div class="end"><p class="label">${page.isEnding ? ending : 'Sin decisiones'}</p><button class="primary" data-go="cover">Volver a la portada</button></div>`
         : `<div class="choices">${choices}</div>`}
     </section>`);

@@ -22,7 +22,8 @@ import (
 var distribution embed.FS
 
 // Keep the same origin between releases. IndexedDB is scoped to this origin.
-const address = "127.0.0.1:46971"
+var address = "127.0.0.1:46971"
+var profileFolder = "LiteractivaStudio"
 
 // Edge can hand the window to another process and immediately exit.
 // Track live documents instead of the PID. Allow time for a page reload.
@@ -133,7 +134,7 @@ func run() error {
 		listener, err = net.Listen("tcp4", address)
 	}
 	if err != nil {
-		return fmt.Errorf("Literactiva Studio ya está abierta o el puerto local 46971 está ocupado.")
+		return fmt.Errorf("Literactiva Studio ya está abierta o el puerto local %s está ocupado.", address)
 	}
 	defer listener.Close()
 	initial := time.Now().Add(90 * time.Second)
@@ -149,7 +150,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	profile := filepath.Join(folder, "LiteractivaStudio", "Profile")
+	profile := filepath.Join(folder, profileFolder, "Profile")
 	if err = os.MkdirAll(profile, 0700); err != nil {
 		return err
 	}
@@ -158,7 +159,7 @@ func run() error {
 	defer server.Close()
 	// A dedicated profile keeps the app separate from normal browser windows.
 	app := exec.Command(bin, "--user-data-dir="+profile, "--no-first-run", "--no-default-browser-check",
-		"--disable-background-mode", "--app=http://"+address+"/", "--class=LiteractivaStudio")
+		"--disable-background-mode", "--app=http://"+address+"/", "--class="+profileFolder)
 	if err := app.Start(); err != nil {
 		return fmt.Errorf("El navegador no pudo abrir la ventana de Literactiva Studio. %v", err)
 	}
